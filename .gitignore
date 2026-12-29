@@ -2,6 +2,9 @@
 pdfs/
 *.pdf
 
+# Third-party upstream repositories (cloned locally, not redistributed in git)
+third_party/
+
 # Python
 __pycache__/
 *.py[cod]
