@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VeriTrace DF — Forensic Deepfake Triage Dashboard</title>
+  <title>VeriTrace DF v2.0 — Live Multi-AI Deepfake Forensics</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111a2e;
-      --panel-alt: #17233d;
-      --border: #253454;
+      --bg: #070d19;
+      --panel: #0f182c;
+      --panel-alt: #16223b;
+      --border: #233354;
       --text: #e2e8f0;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -27,16 +27,16 @@
     }
     header {
       border-bottom: 1px solid var(--border);
-      padding: 1.25rem 2rem;
+      padding: 1.15rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      background: #0d1526;
+      background: #0a1223;
     }
-    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; }
-    .brand p { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.02em; }
+    .brand p { margin: 0.15rem 0 0; font-size: 0.84rem; color: var(--muted); }
     .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .badge {
       padding: 0.25rem 0.65rem;
@@ -46,8 +46,8 @@
       background: var(--panel);
       color: var(--muted);
     }
-    .badge.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
-    main { max-width: 1180px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+    .badge.ok { color: var(--ok); border-color: rgba(34,197,94,0.45); }
+    main { max-width: 1220px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -68,7 +68,7 @@
     }
     .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); }
     .upload-zone input[type="file"] { display: none; }
-    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
     .row input[type="text"] {
       flex: 1;
       min-width: 180px;
@@ -85,24 +85,48 @@
       border: none;
       border-radius: 8px;
       padding: 0.65rem 1.15rem;
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-sec {
-      background: var(--panel-alt);
-      color: var(--text);
+    .btn-sec { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    .verdict-banner {
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
       border: 1px solid var(--border);
+      background: var(--panel-alt);
     }
-    .kv { display: grid; grid-template-columns: 145px 1fr; gap: 0.45rem 0.75rem; font-size: 0.88rem; }
+    .verdict-banner.real { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.08); }
+    .verdict-banner.warn { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.08); }
+    .verdict-banner.fake { border-color: rgba(239,68,68,0.65); background: rgba(239,68,68,0.12); }
+    .verdict-title { font-size: 1.45rem; font-weight: 800; }
+    .kv { display: grid; grid-template-columns: 155px 1fr; gap: 0.45rem 0.75rem; font-size: 0.87rem; }
     .kv .k { color: var(--muted); }
-    .kv code {
+    code {
       background: var(--bg);
       padding: 0.12rem 0.38rem;
       border-radius: 4px;
       word-break: break-all;
       font-size: 0.8rem;
+    }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 0.4rem 0 0;
     }
     .stat-box {
       background: var(--panel-alt);
@@ -110,16 +134,24 @@
       border-radius: 10px;
       padding: 0.9rem 1rem;
     }
-    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
-    .stat-box .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.15rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 0.55rem 0.6rem; text-align: left; }
+    .stat-box .label { font-size: 0.76rem; color: var(--muted); }
+    .stat-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 0.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.52rem 0.6rem; text-align: left; }
     th { color: var(--muted); font-weight: 600; }
-    .pill-ok { color: var(--ok); }
-    .pill-warn { color: var(--warn); }
-    .pill-risk { color: var(--risk); }
+    .pill-ok { color: var(--ok); font-weight: 600; }
+    .pill-warn { color: var(--warn); font-weight: 600; }
+    .pill-risk { color: var(--risk); font-weight: 700; }
     #results { display: none; }
     #statusMsg { margin-top: 0.75rem; font-size: 0.88rem; color: var(--muted); }
+    .preview-img {
+      max-width: 100%;
+      max-height: 270px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    svg.chart { width: 100%; height: 150px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
     .disclaimer {
       font-size: 0.78rem;
       color: var(--muted);
@@ -127,17 +159,16 @@
       border-top: 1px solid var(--border);
       padding-top: 0.9rem;
     }
-    svg.chart { width: 100%; height: 150px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>VeriTrace DF</h1>
-      <p>Offline-First Deepfake Triage &amp; Media Forensics Platform</p>
+      <h1>VeriTrace DF <span style="font-size:0.8rem;color:var(--accent);font-weight:600;">v2.0 Live Multi-AI</span></h1>
+      <p>Multi-Model Deepfake Detection &amp; Digital Media Forensics Platform</p>
     </div>
-    <div class="badges" id="hookBadges">
-      <span class="badge ok">Mode: Offline-First</span>
+    <div class="badges">
+      <span class="badge ok">CORS API Ready</span>
       <span class="badge" id="badgeVisual">Visual: checking...</span>
       <span class="badge" id="badgeAudio">Audio: checking...</span>
       <span class="badge" id="badgeXai">XAI: checking...</span>
@@ -146,78 +177,115 @@
 
   <main>
     <section class="card">
-      <h2>1. Evidence Intake &amp; Analysis</h2>
+      <h2>1. Evidence Intake &amp; Live Multi-AI Scan</h2>
       <div class="upload-zone" id="dropZone">
         <input type="file" id="fileInput" accept="image/*,video/*,audio/*" />
         <p style="margin:0;font-weight:600;" id="fileLabel">Click or drop an image, video, or audio file here</p>
-        <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Computed locally: SHA-256 chain-of-custody, FFprobe/ExifTool checks, 2D FFT spectral energy &amp; risk timeline</p>
+        <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Runs: Multi-ViT Visual Ensemble · AASIST-L &amp; Wav2Vec2 Audio AI · Neural Saliency XAI · 2D FFT · SHA-256 Custody</p>
       </div>
       <div class="row">
         <input type="text" id="operatorInput" placeholder="Operator ID (e.g. analyst-01)" value="analyst-01" />
         <input type="text" id="notesInput" placeholder="Case reference / notes (optional)" />
-        <button id="analyzeBtn" disabled>Analyze Evidence</button>
+        <button id="analyzeBtn" disabled>Run Multi-AI Scan</button>
+        <a class="btn btn-sec" href="/embed" target="_blank">Website Widget Demo ↗</a>
       </div>
       <div id="statusMsg"></div>
     </section>
 
     <div id="results">
-      <div class="grid">
-        <div class="stat-box">
-          <div class="label">Triage Status</div>
-          <div class="value" id="statStatus">—</div>
+      <div class="verdict-banner" id="verdictBanner">
+        <div>
+          <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Multi-AI Forensic Verdict</div>
+          <div class="verdict-title" id="verdictText">—</div>
         </div>
-        <div class="stat-box">
-          <div class="label">Overall Risk Score</div>
-          <div class="value" id="statRisk">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">Metadata Anomalies</div>
-          <div class="value" id="statAnomalies">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">High-Freq Energy Ratio</div>
-          <div class="value" id="statHf">—</div>
+        <div style="text-align:right;">
+          <div style="font-size:0.78rem;color:var(--muted);">Ensemble Fake Risk</div>
+          <div style="font-size:1.75rem;font-weight:800;" id="verdictPct">—</div>
         </div>
       </div>
 
+      <div class="grid">
+        <div class="stat-box"><div class="label">Visual AI Engine</div><div class="value" id="statVis">—</div></div>
+        <div class="stat-box"><div class="label">Audio AI Engine</div><div class="value" id="statAud">—</div></div>
+        <div class="stat-box"><div class="label">Metadata Anomalies</div><div class="value" id="statAnomalies">0</div></div>
+        <div class="stat-box"><div class="label">High-Freq Energy Ratio</div><div class="value" id="statHf">—</div></div>
+      </div>
+
       <section class="card" style="margin-top:1.25rem;">
-        <h2>2. Chain of Custody (SHA-256)</h2>
-        <div class="kv" id="custodyKv"></div>
-        <div class="row">
-          <button class="btn-sec" id="dlHtmlBtn">Download HTML Report</button>
-          <button class="btn-sec" id="dlJsonBtn">Download JSON Report</button>
-          <button class="btn-sec" id="dlPdfBtn">Download PDF Report</button>
-        </div>
+        <h2>2. Per-Model AI Breakdown</h2>
+        <table>
+          <thead><tr><th>Modality</th><th>Model</th><th>Status</th><th>Fake Risk</th><th>Label</th></tr></thead>
+          <tbody id="modelsBody"></tbody>
+        </table>
       </section>
 
       <div class="grid">
         <section class="card">
-          <h2>3. Container &amp; Metadata Checks</h2>
-          <div id="metaSummary" style="font-size:0.88rem;color:var(--muted);margin-bottom:0.6rem;"></div>
-          <ul id="anomalyList" style="margin:0;padding-left:1.2rem;font-size:0.88rem;"></ul>
+          <h2>3. Explainable AI (XAI) Heatmap</h2>
+          <p style="margin:0 0 0.6rem;font-size:0.82rem;color:var(--muted);" id="xaiLabel">—</p>
+          <div style="text-align:center;">
+            <img id="xaiImg" class="preview-img" alt="XAI attribution heatmap" />
+          </div>
         </section>
 
         <section class="card">
-          <h2>4. Frame-by-Frame Risk Timeline</h2>
+          <h2>4. 2D FFT Log-Magnitude Spectrum</h2>
+          <div class="kv" id="spectralKv" style="margin-bottom:0.75rem;"></div>
+          <div style="text-align:center;">
+            <img id="fftImg" class="preview-img" alt="2D FFT spectrum" />
+          </div>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>5. Chain of Custody (SHA-256)</h2>
+          <div class="kv" id="custodyKv"></div>
+          <div class="row">
+            <button class="btn-sec" id="dlHtmlBtn">Download HTML Report</button>
+            <button class="btn-sec" id="dlJsonBtn">Download JSON Report</button>
+            <button class="btn-sec" id="dlPdfBtn">Download PDF Report</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>6. Frame-by-Frame Risk Timeline</h2>
           <svg class="chart" id="timelineChart" viewBox="0 0 500 150" preserveAspectRatio="none"></svg>
-          <table style="margin-top:0.75rem;">
-            <thead><tr><th>Frame</th><th>Time</th><th>Combined Risk</th><th>Status</th></tr></thead>
+          <table style="margin-top:0.65rem;">
+            <thead><tr><th>Frame</th><th>Time</th><th>Risk</th><th>Face</th><th>Status</th></tr></thead>
             <tbody id="timelineBody"></tbody>
           </table>
         </section>
       </div>
 
       <section class="card">
-        <h2>5. 2D FFT Spectral Summary &amp; XAI Heatmap</h2>
-        <div class="grid">
-          <div class="kv" id="spectralKv"></div>
-          <div id="xaiBox" style="text-align:center;">
-            <p style="margin:0 0 0.5rem;font-size:0.82rem;color:var(--muted);" id="xaiLabel">XAI Heatmap Overlay</p>
-            <img id="xaiImg" alt="XAI heatmap" style="display:none;max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--border);" />
-          </div>
-        </div>
+        <h2>7. Container &amp; Metadata Checks</h2>
+        <div id="metaSummary" style="font-size:0.86rem;color:var(--muted);margin-bottom:0.5rem;"></div>
+        <ul id="anomalyList" style="margin:0;padding-left:1.2rem;font-size:0.86rem;"></ul>
       </section>
     </div>
+
+    <section class="card">
+      <h2>Easy Website Integration (REST API + 2-Line Embed Widget)</h2>
+      <div class="grid">
+        <div>
+          <strong style="font-size:0.85rem;">Drop-in HTML Widget (any site)</strong>
+          <pre>&lt;div id="veritrace-df-widget"&gt;&lt;/div&gt;
+&lt;script src="{{ origin }}/embed.js" data-api="{{ origin }}"&gt;&lt;/script&gt;</pre>
+        </div>
+        <div>
+          <strong style="font-size:0.85rem;">JavaScript Fetch API</strong>
+          <pre>const fd = new FormData();
+fd.append("file", fileInput.files[0]);
+const res = await fetch("{{ origin }}/analyze", { method: "POST", body: fd });
+const verdict = await res.json();</pre>
+        </div>
+        <div>
+          <strong style="font-size:0.85rem;">cURL / Server-to-Server</strong>
+          <pre>curl -X POST {{ origin }}/analyze -F "file=@evidence.jpg" -F "operator=web"</pre>
+        </div>
+      </div>
+    </section>
 
     <section class="card">
       <h2>Connected Upstream Repositories</h2>
@@ -228,7 +296,7 @@
     </section>
 
     <p class="disclaimer">
-      <strong>Notice:</strong> VeriTrace DF is an independent research &amp; triage prototype. Automated scores are decision-support signals only — verify findings with a qualified forensic examiner. Upstream credits: <code>clovaai/aasist</code> (MIT), <code>selimsef/dfdc_deepfake_challenge</code> (MIT), <code>mapooon/SelfBlendedImages</code>, <code>SCLBD/DeepfakeBench</code>, <code>vikrampande7/deepfake-detection</code>, <code>rahulshendre/Deepfake_detector</code>, and <code>Daisy-Zhang/Awesome-Deepfakes-Detection</code>.
+      <strong>Notice:</strong> VeriTrace DF is an independent research &amp; forensic triage platform. First neural scan automatically downloads open weights once and caches them locally. Upstream credits: <code>clovaai/aasist</code> (MIT), <code>selimsef/dfdc_deepfake_challenge</code> (MIT), <code>mapooon/SelfBlendedImages</code>, <code>SCLBD/DeepfakeBench</code>, <code>vikrampande7/deepfake-detection</code>, <code>rahulshendre/Deepfake_detector</code>, <code>Daisy-Zhang/Awesome-Deepfakes-Detection</code>, plus Hugging Face models <code>prithivMLmods/Deep-Fake-Detector-v2-Model</code>, <code>dima806/deepfake_vs_real_image_detection</code>, <code>Wvolf/ViT_Deepfake_Detection</code>, and <code>MelodyMachine/Deepfake-audio-detection-V2</code>.
     </p>
   </main>
 
@@ -239,59 +307,57 @@
     const analyzeBtn = document.getElementById("analyzeBtn");
     const statusMsg = document.getElementById("statusMsg");
     const resultsDiv = document.getElementById("results");
-
     let selectedFile = null;
-    let lastReport = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function renderKv(elId, pairs) {
+      document.getElementById(elId).innerHTML = pairs
+        .map(([k, v, code]) => `<div class="k">${esc(k)}</div><div>${code ? `<code>${esc(v)}</code>` : esc(v)}</div>`)
+        .join("");
+    }
+    function fmtPct(v) {
+      return typeof v === "number" ? `${(v * 100).toFixed(1)}%` : "N/A";
+    }
 
     async function loadHealth() {
       try {
-        const res = await fetch("/health");
-        const data = await res.json();
-        const h = data.hooks || {};
-        document.getElementById("badgeVisual").textContent = "Visual: " + (h.visual ? "active" : "stub");
-        document.getElementById("badgeAudio").textContent = "Audio: " + (h.audio ? "active" : "stub");
-        document.getElementById("badgeXai").textContent = "XAI: " + (h.xai ? "active" : "stub");
-        document.getElementById("badgeVisual").classList.toggle("ok", !!h.visual);
-        document.getElementById("badgeAudio").classList.toggle("ok", !!h.audio);
-        document.getElementById("badgeXai").classList.toggle("ok", !!h.xai);
-      } catch (e) {
-        statusMsg.textContent = "Unable to reach /health endpoint.";
-      }
+        const d = await (await fetch("/health")).json();
+        const h = d.hooks || {};
+        ["Visual", "Audio", "Xai"].forEach((k) => {
+          const el = document.getElementById("badge" + k);
+          const on = !!h[k.toLowerCase()];
+          el.textContent = `${k.toUpperCase() === "XAI" ? "XAI" : k}: ${on ? "active" : "stub"}`;
+          el.classList.toggle("ok", on);
+        });
+      } catch {}
       try {
-        const eres = await fetch("/engines");
-        const edata = await eres.json();
-        const repos = edata.repositories || [];
-        document.getElementById("reposBody").innerHTML = repos.map((r) => `
+        const ed = await (await fetch("/engines")).json();
+        document.getElementById("reposBody").innerHTML = (ed.repositories || []).map((r) => `
           <tr>
-            <td><code>${escapeHtml(r.name || r.id || "")}</code></td>
-            <td>${escapeHtml(r.modality || "")}</td>
-            <td>${escapeHtml(r.role || "")}</td>
-            <td style="font-size:0.8rem;color:var(--muted);">${escapeHtml(r.license || r.license_note || "")}</td>
+            <td><code>${esc(r.name)}</code></td>
+            <td>${esc(r.modality)}</td>
+            <td>${esc(r.role)}</td>
+            <td style="font-size:0.78rem;color:var(--muted);">${esc(r.license_note)}</td>
             <td class="${r.present ? "pill-ok" : "pill-warn"}">${r.present ? "cloned" : "pending"}</td>
           </tr>`).join("");
-      } catch (e) {
-        document.getElementById("reposBody").innerHTML = `<tr><td colspan="5" class="pill-warn">Unable to load /engines registry.</td></tr>`;
-      }
+      } catch {}
     }
     loadHealth();
 
-    function setFile(file) {
-      if (!file) return;
-      selectedFile = file;
-      fileLabel.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    function setFile(f) {
+      if (!f) return;
+      selectedFile = f;
+      fileLabel.textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
       analyzeBtn.disabled = false;
       statusMsg.textContent = "";
     }
-
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => setFile(e.target.files[0]));
     dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
     dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("drag");
-      setFile(e.dataTransfer.files[0]);
-    });
+    dropZone.addEventListener("drop", (e) => { e.preventDefault(); dropZone.classList.remove("drag"); setFile(e.dataTransfer.files[0]); });
 
     function buildFormData(extra = {}) {
       const fd = new FormData();
@@ -300,16 +366,6 @@
       fd.append("notes", document.getElementById("notesInput").value || "");
       Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
       return fd;
-    }
-
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function renderKv(elId, pairs) {
-      document.getElementById(elId).innerHTML = pairs
-        .map(([k, v, code]) => `<div class="k">${escapeHtml(k)}</div><div>${code ? `<code>${escapeHtml(v)}</code>` : escapeHtml(v)}</div>`)
-        .join("");
     }
 
     function renderTimelineChart(timeline) {
@@ -324,89 +380,107 @@
       }).join(" ");
       svg.innerHTML = `
         <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" stroke-width="1" />
-        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1" />
+        <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#475569" stroke-dasharray="4 4" stroke-width="1" />
         <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
       `;
     }
 
     function renderReport(report) {
-      lastReport = report;
       resultsDiv.style.display = "block";
       const c = report.custody || {};
       const s = report.summary || {};
       const m = report.metadata || {};
       const sp = report.spectral || {};
+      const models = report.models || {};
+      const vis = models.visual || {};
+      const aud = models.audio || {};
+      const xai = models.xai || {};
       const tl = report.timeline || [];
 
-      document.getElementById("statStatus").textContent = s.status || "—";
-      document.getElementById("statRisk").textContent = s.overall_risk === null || s.overall_risk === undefined ? "Stub" : s.overall_risk;
+      const risk = s.overall_risk;
+      const vb = document.getElementById("verdictBanner");
+      vb.className = "verdict-banner " + (risk === null || risk === undefined ? "warn" : risk >= 0.6 ? "fake" : risk >= 0.4 ? "warn" : "real");
+      document.getElementById("verdictText").textContent =
+        risk === null || risk === undefined ? "TRIAGE ONLY (NO MODEL SCORE)"
+        : risk >= 0.6 ? "LIKELY DEEPFAKE / SYNTHETIC"
+        : risk >= 0.4 ? "SUSPICIOUS — REVIEW REQUIRED"
+        : "LIKELY AUTHENTIC / REAL";
+      document.getElementById("verdictPct").textContent = fmtPct(risk);
+
+      document.getElementById("statVis").textContent = fmtPct(vis.risk_score);
+      document.getElementById("statAud").textContent = fmtPct(aud.risk_score);
       document.getElementById("statAnomalies").textContent = s.anomaly_count ?? 0;
-      document.getElementById("statHf").textContent =
-        sp.skipped || sp.high_freq_energy_ratio === undefined
-          ? "N/A"
-          : Number(sp.high_freq_energy_ratio).toFixed(4);
+      document.getElementById("statHf").textContent = sp.skipped || sp.high_freq_energy_ratio === undefined ? "N/A" : Number(sp.high_freq_energy_ratio).toFixed(4);
+
+      const rows = [];
+      (vis.sub_models || []).forEach((sm) => rows.push(["Visual", sm.model, sm.loaded ? "live" : (sm.error || "offline"), fmtPct(sm.risk_score), sm.label || "—"]));
+      (aud.sub_models || []).forEach((sm) => rows.push(["Audio", sm.model, sm.loaded ? "live" : (sm.error || "offline"), fmtPct(sm.risk_score), sm.label || "—"]));
+      if (!rows.length) {
+        rows.push(["Visual", vis.model || "—", vis.engine_mode || "—", fmtPct(vis.risk_score), vis.label || "—"]);
+        rows.push(["Audio", aud.model || "—", aud.engine_mode || "—", fmtPct(aud.risk_score), aud.label || "—"]);
+      }
+      document.getElementById("modelsBody").innerHTML = rows.map(([mod, name, st, sc, lbl]) => `
+        <tr>
+          <td>${esc(mod)}</td>
+          <td><code>${esc(name)}</code></td>
+          <td class="${st === "live" ? "pill-ok" : "pill-warn"}">${esc(st)}</td>
+          <td>${esc(sc)}</td>
+          <td class="${lbl === "FAKE" ? "pill-risk" : lbl === "REAL" ? "pill-ok" : ""}">${esc(lbl)}</td>
+        </tr>`).join("");
+
+      const xaiImg = document.getElementById("xaiImg");
+      document.getElementById("xaiLabel").textContent = xai.method || "N/A";
+      if (xai.heatmap_data_url) { xaiImg.src = xai.heatmap_data_url; xaiImg.style.display = "inline-block"; }
+      else { xaiImg.style.display = "none"; }
+
+      const fftImg = document.getElementById("fftImg");
+      if (sp.spectrum_plot_data_url) { fftImg.src = sp.spectrum_plot_data_url; fftImg.style.display = "inline-block"; }
+      else { fftImg.style.display = "none"; }
+
+      if (sp.skipped) renderKv("spectralKv", [["Status", "Skipped", false], ["Reason", sp.reason || "", false]]);
+      else if (sp.error) renderKv("spectralKv", [["Status", "Unavailable", false], ["Error", sp.error, false]]);
+      else renderKv("spectralKv", [
+        ["Shape (H×W)", Array.isArray(sp.shape) ? sp.shape.join(" × ") : "N/A", false],
+        ["Mean Log Mag", sp.mean_log_magnitude !== undefined ? Number(sp.mean_log_magnitude).toFixed(4) : "N/A", false],
+        ["High-Freq Ratio", sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "N/A", false],
+      ]);
 
       renderKv("custodyKv", [
         ["Intake ID", c.intake_id || "N/A", true],
         ["UTC Timestamp", c.utc_timestamp || "N/A", false],
         ["Filename", c.filename || "N/A", false],
         ["Size (bytes)", c.file_size_bytes ?? "N/A", false],
-        ["Operator", c.operator || "N/A", false],
         ["SHA-256", c.sha256 || "N/A", true],
       ]);
+
+      renderTimelineChart(tl);
+      document.getElementById("timelineBody").innerHTML = tl.map((row) => `
+        <tr>
+          <td>${esc(row.frame_index)}</td>
+          <td>${esc(row.timestamp_sec)}s</td>
+          <td>${fmtPct(row.combined_risk)}</td>
+          <td>${row.face_detected ? "yes" : "—"}</td>
+          <td>${esc(row.status)}</td>
+        </tr>`).join("");
 
       document.getElementById("metaSummary").textContent =
         `ffprobe: ${m.ffprobe_available ? "available" : "not installed"} | exiftool: ${m.exiftool_available ? "available" : "not installed"}`;
       const anomalies = m.anomalies || [];
       document.getElementById("anomalyList").innerHTML = anomalies.length
-        ? anomalies.map((a) => `<li class="pill-warn">${escapeHtml(a)}</li>`).join("")
-        : `<li class="pill-ok">No metadata or re-encoding anomalies flagged</li>`;
-
-      renderTimelineChart(tl);
-      document.getElementById("timelineBody").innerHTML = tl.map((row) => `
-        <tr>
-          <td>${escapeHtml(row.frame_index)}</td>
-          <td>${escapeHtml(row.timestamp_sec)}s</td>
-          <td>${escapeHtml(row.combined_risk)}</td>
-          <td>${escapeHtml(row.status)}</td>
-        </tr>`).join("");
-
-      if (sp.skipped) {
-        renderKv("spectralKv", [["Status", "Skipped", false], ["Reason", sp.reason || "", false]]);
-      } else if (sp.error) {
-        renderKv("spectralKv", [["Status", "Unavailable", false], ["Error", sp.error, false]]);
-      } else {
-        renderKv("spectralKv", [
-          ["Shape (H×W)", Array.isArray(sp.shape) ? sp.shape.join(" × ") : (sp.shape || "N/A"), false],
-          ["Mean Log Magnitude", sp.mean_log_magnitude !== undefined ? Number(sp.mean_log_magnitude).toFixed(4) : "N/A", false],
-          ["Std Log Magnitude", sp.std_log_magnitude !== undefined ? Number(sp.std_log_magnitude).toFixed(4) : "N/A", false],
-          ["High-Freq Energy Ratio", sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "N/A", false],
-        ]);
-      }
-
-      const xai = (report.models && report.models.xai) || {};
-      const xaiImg = document.getElementById("xaiImg");
-      const xaiLabel = document.getElementById("xaiLabel");
-      if (xai.heatmap_data_url) {
-        xaiImg.src = xai.heatmap_data_url;
-        xaiImg.style.display = "inline-block";
-        xaiLabel.textContent = `XAI Heatmap (${xai.method || "active"})`;
-      } else {
-        xaiImg.style.display = "none";
-        xaiLabel.textContent = `XAI Heatmap: ${xai.method || "not applicable for this file type"}`;
-      }
+        ? anomalies.map((a) => `<li class="pill-warn">${esc(a)}</li>`).join("")
+        : `<li class="pill-ok">No container or re-encoding anomalies flagged</li>`;
     }
 
     analyzeBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
       analyzeBtn.disabled = true;
-      statusMsg.textContent = "Analyzing evidence locally...";
+      statusMsg.textContent = "Running multi-AI ensemble scan (first run downloads cached model weights once)...";
       try {
         const res = await fetch("/analyze", { method: "POST", body: buildFormData() });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Analysis failed");
         renderReport(data);
-        statusMsg.textContent = "Analysis complete.";
+        statusMsg.textContent = "Live multi-AI scan complete.";
       } catch (err) {
         statusMsg.textContent = "Error: " + err.message;
       } finally {
@@ -416,22 +490,15 @@
 
     async function downloadReport(fmt) {
       if (!selectedFile) return;
-      statusMsg.textContent = `Generating ${fmt.toUpperCase()} report...`;
       const res = await fetch("/analyze/report", { method: "POST", body: buildFormData({ format: fmt }) });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        statusMsg.textContent = "Report error: " + (err.error || res.statusText);
-        return;
-      }
+      if (!res.ok) { statusMsg.textContent = "Report generation failed."; return; }
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `veritrace_report.${fmt}`;
       a.click();
       URL.revokeObjectURL(a.href);
-      statusMsg.textContent = `${fmt.toUpperCase()} report downloaded.`;
     }
-
     document.getElementById("dlHtmlBtn").addEventListener("click", () => downloadReport("html"));
     document.getElementById("dlJsonBtn").addEventListener("click", () => downloadReport("json"));
     document.getElementById("dlPdfBtn").addEventListener("click", () => downloadReport("pdf"));
