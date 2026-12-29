@@ -1,0 +1,25 @@
+# Third-party research papers (not redistributed in git)
+pdfs/
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+
+# Model checkpoints & large weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# OS & editor files
+.DS_Store
+Thumbs.db
