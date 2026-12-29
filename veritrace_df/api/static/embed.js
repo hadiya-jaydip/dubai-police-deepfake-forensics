@@ -47,6 +47,8 @@
       .vt-warn { color: #f59e0b; }
       .vt-fake { color: #ef4444; }
       .vt-meta { color: #94a3b8; font-size: 11px; word-break: break-all; }
+      .vt-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(56,189,248,0.25); border-top-color: #38bdf8; border-radius: 50%; animation: vt-r 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+      @keyframes vt-r { to { transform: rotate(360deg); } }
     </style>
     <div class="vt-box">
       <div class="vt-title">VeriTrace DF Live Scanner</div>
@@ -105,7 +107,7 @@
     btn.disabled = true;
     btn.textContent = "Scanning...";
     out.style.display = "block";
-    out.innerHTML = `<span class="vt-meta">Running AI ensemble on ${file.name}...</span>`;
+    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Running AI ensemble on ${file.name}...</span>`;
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -128,7 +130,7 @@
     urlBtn.disabled = true;
     urlBtn.textContent = "Scanning...";
     out.style.display = "block";
-    out.innerHTML = `<span class="vt-meta">Fetching &amp; scanning direct link...</span>`;
+    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Fetching &amp; scanning direct link...</span>`;
     try {
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/analyze/url`, {
         method: "POST",
