@@ -168,6 +168,52 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
 
         return jsonify(report), 200
 
+    @app.post("/analyze/url/report")
+    def analyze_url_report():
+        data = request.get_json(silent=True) or {}
+        raw_url = str(data.get("url") or request.form.get("url") or "").strip()
+        fmt = str(data.get("format") or request.form.get("format") or "html").lower()
+        operator = str(data.get("operator") or request.form.get("operator") or "api-url")
+        notes = str(data.get("notes") or request.form.get("notes") or "")
+        if fmt not in {"html", "json", "pdf"}:
+            return jsonify({"error": "Unsupported format. Use html, json, or pdf."}), 400
+        if not raw_url:
+            return jsonify({"error": "Missing 'url' field."}), 400
+        try:
+            safe_url = _validate_public_url(raw_url)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+        with tempfile.TemporaryDirectory(prefix="veritrace_url_") as tmp_dir:
+            try:
+                dest = _download_url_to_file(safe_url, Path(tmp_dir))
+            except Exception as exc:
+                return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
+            report = active_pipeline.analyze(dest, operator=operator, notes=(notes or f"source_url={safe_url}"))
+            report["source_url"] = safe_url
+
+            if fmt == "json":
+                return Response(
+                    render_json_report(report),
+                    mimetype="application/json",
+                    headers={"Content-Disposition": "attachment; filename=veritrace_url_report.json"},
+                )
+            if fmt == "html":
+                return Response(
+                    render_html_report(report),
+                    mimetype="text/html",
+                    headers={"Content-Disposition": "attachment; filename=veritrace_url_report.html"},
+                )
+            pdf_path = Path(tmp_dir) / "veritrace_url_report.pdf"
+            created = save_pdf_report(report, pdf_path)
+            if not created:
+                return jsonify({"error": "PDF generation requires reportlab."}), 501
+            return Response(
+                Path(created).read_bytes(),
+                mimetype="application/pdf",
+                headers={"Content-Disposition": "attachment; filename=veritrace_url_report.pdf"},
+            )
+
     @app.post("/analyze/report")
     def analyze_report():
         if "file" not in request.files:
