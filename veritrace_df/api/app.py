@@ -1,11 +1,11 @@
-"""Flask REST API & Web Dashboard for VeriTrace DF forensic triage."""
+"""Flask REST API, Web Dashboard & Embeddable Widget for VeriTrace DF."""
 
 from __future__ import annotations
 
 import tempfile
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 
 from ..engines.registry import build_combined_pipeline, list_upstream_repos
@@ -14,14 +14,53 @@ from ..reports.triage_report import render_html_report, render_json_report, save
 
 
 def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
-    """Create and configure the Flask application."""
-    template_dir = Path(__file__).parent / "templates"
-    app = Flask(__name__, template_folder=str(template_dir))
+    """Create and configure the Flask application with CORS and embeddable widget."""
+    api_dir = Path(__file__).parent
+    template_dir = api_dir / "templates"
+    static_dir = api_dir / "static"
+    app = Flask(__name__, template_folder=str(template_dir), static_folder=str(static_dir))
+    app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB upload limit
+
+    # Enable CORS so any external website can embed VeriTrace DF via /embed.js or /analyze
+    try:
+        from flask_cors import CORS
+
+        CORS(app)
+    except ImportError:
+        @app.after_request
+        def _add_cors_headers(resp: Response) -> Response:
+            resp.headers["Access-Control-Allow-Origin"] = "*"
+            resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            return resp
+
     active_pipeline = pipeline or build_combined_pipeline()
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        origin = request.host_url.rstrip("/")
+        return render_template("index.html", origin=origin)
+
+    @app.get("/embed")
+    def embed_demo():
+        origin = request.host_url.rstrip("/")
+        return render_template("embed_demo.html", origin=origin)
+
+    @app.get("/embed.js")
+    def embed_script():
+        return send_from_directory(str(static_dir), "embed.js", mimetype="application/javascript")
+
+    @app.get("/health")
+    def health():
+        return jsonify(
+            {
+                "status": "ok",
+                "service": "veritrace-df",
+                "version": "2.0-live-ai",
+                "mode": "offline-first-multi-ai",
+                "hooks": active_pipeline.hooks_status(),
+            }
+        )
 
     @app.get("/engines")
     def engines():
@@ -30,17 +69,6 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
                 "service": "veritrace-df",
                 "hooks": active_pipeline.hooks_status(),
                 "repositories": list_upstream_repos(),
-            }
-        )
-
-    @app.get("/health")
-    def health():
-        return jsonify(
-            {
-                "status": "ok",
-                "service": "veritrace-df",
-                "mode": "offline-first",
-                "hooks": active_pipeline.hooks_status(),
             }
         )
 
@@ -120,5 +148,6 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    print("VeriTrace DF running at http://127.0.0.1:5000")
+    print("VeriTrace DF v2.0 (Live Multi-AI) running at http://127.0.0.1:5000")
+    print("Website embed demo: http://127.0.0.1:5000/embed")
     app.run(host="127.0.0.1", port=5000, debug=False)
