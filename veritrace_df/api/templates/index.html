@@ -297,26 +297,33 @@
     </div>
 
     <section class="card">
-      <h2>Easy Website Integration (REST API + 2-Line Embed Widget)</h2>
-      <div class="grid">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <h2 style="margin:0;">Easy Website Integration &amp; Live Widget Preview</h2>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" class="btn-sec" id="copyEmbedBtn" style="padding:0.42rem 0.85rem;font-size:0.8rem;">Copy 2-Line Embed Code</button>
+          <a class="btn btn-sec" href="/embed" style="padding:0.42rem 0.85rem;font-size:0.8rem;">Open Standalone Demo ↗</a>
+        </div>
+      </div>
+      <div class="grid" style="align-items:start;">
         <div>
           <strong style="font-size:0.85rem;">Drop-in HTML Widget (any site)</strong>
-          <pre>&lt;div id="veritrace-df-widget"&gt;&lt;/div&gt;
+          <pre id="embedCodeBlock">&lt;div id="veritrace-df-widget"&gt;&lt;/div&gt;
 &lt;script src="{{ origin }}/embed.js" data-api="{{ origin }}"&gt;&lt;/script&gt;</pre>
-        </div>
-        <div>
-          <strong style="font-size:0.85rem;">JavaScript Fetch API</strong>
+          <strong style="font-size:0.85rem;display:block;margin-top:0.85rem;">JavaScript Fetch API</strong>
           <pre>const fd = new FormData();
 fd.append("file", fileInput.files[0]);
 const res = await fetch("{{ origin }}/analyze", { method: "POST", body: fd });
 const verdict = await res.json();</pre>
+          <strong style="font-size:0.85rem;display:block;margin-top:0.85rem;">cURL / Server-to-Server</strong>
+          <pre>curl -X POST {{ origin }}/analyze -F "file=@evidence.jpg" -F "operator=web"</pre>
         </div>
         <div>
-          <strong style="font-size:0.85rem;">cURL / Server-to-Server</strong>
-          <pre>curl -X POST {{ origin }}/analyze -F "file=@evidence.jpg" -F "operator=web"</pre>
+          <strong style="font-size:0.85rem;display:block;margin-bottom:0.5rem;">Live Embedded Widget (Connected to {{ origin }})</strong>
+          <div id="veritrace-df-widget"></div>
         </div>
       </div>
     </section>
+    <script src="/embed.js" data-api="{{ origin }}"></script>
 
     <section class="card">
       <h2>Connected Upstream Repositories</h2>
@@ -617,6 +624,20 @@ const verdict = await res.json();</pre>
     document.getElementById("dlHtmlBtn").addEventListener("click", () => downloadReport("html"));
     document.getElementById("dlJsonBtn").addEventListener("click", () => downloadReport("json"));
     document.getElementById("dlPdfBtn").addEventListener("click", () => downloadReport("pdf"));
+
+    const copyBtn = document.getElementById("copyEmbedBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const snippet = document.getElementById("embedCodeBlock").textContent;
+        try {
+          await navigator.clipboard.writeText(snippet);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy 2-Line Embed Code"; }, 1800);
+        } catch {
+          statusMsg.textContent = "Copy failed — select and copy the embed snippet manually.";
+        }
+      });
+    }
   </script>
 </body>
 </html>
