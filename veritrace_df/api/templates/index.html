@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriTrace DF — Forensic Deepfake Triage Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-alt: #17233d;
+      --border: #253454;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --risk: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: #0d1526;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; }
+    .brand p { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+    main { max-width: 1180px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 { margin: 0 0 0.85rem; font-size: 1rem; color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+      text-align: center;
+      background: var(--panel-alt);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); }
+    .upload-zone input[type="file"] { display: none; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    .row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.9rem;
+    }
+    button, .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.15rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sec {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .kv { display: grid; grid-template-columns: 145px 1fr; gap: 0.45rem 0.75rem; font-size: 0.88rem; }
+    .kv .k { color: var(--muted); }
+    .kv code {
+      background: var(--bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      word-break: break-all;
+      font-size: 0.8rem;
+    }
+    .stat-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.55rem 0.6rem; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill-ok { color: var(--ok); }
+    .pill-warn { color: var(--warn); }
+    .pill-risk { color: var(--risk); }
+    #results { display: none; }
+    #statusMsg { margin-top: 0.75rem; font-size: 0.88rem; color: var(--muted); }
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+    }
+    svg.chart { width: 100%; height: 150px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>VeriTrace DF</h1>
+      <p>Offline-First Deepfake Triage &amp; Media Forensics Platform</p>
+    </div>
+    <div class="badges" id="hookBadges">
+      <span class="badge ok">Mode: Offline-First</span>
+      <span class="badge" id="badgeVisual">Visual: checking...</span>
+      <span class="badge" id="badgeAudio">Audio: checking...</span>
+      <span class="badge" id="badgeXai">XAI: checking...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Evidence Intake &amp; Analysis</h2>
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*,video/*,audio/*" />
+        <p style="margin:0;font-weight:600;" id="fileLabel">Click or drop an image, video, or audio file here</p>
+        <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Computed locally: SHA-256 chain-of-custody, FFprobe/ExifTool checks, 2D FFT spectral energy &amp; risk timeline</p>
+      </div>
+      <div class="row">
+        <input type="text" id="operatorInput" placeholder="Operator ID (e.g. analyst-01)" value="analyst-01" />
+        <input type="text" id="notesInput" placeholder="Case reference / notes (optional)" />
+        <button id="analyzeBtn" disabled>Analyze Evidence</button>
+      </div>
+      <div id="statusMsg"></div>
+    </section>
+
+    <div id="results">
+      <div class="grid">
+        <div class="stat-box">
+          <div class="label">Triage Status</div>
+          <div class="value" id="statStatus">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Overall Risk Score</div>
+          <div class="value" id="statRisk">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Metadata Anomalies</div>
+          <div class="value" id="statAnomalies">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">High-Freq Energy Ratio</div>
+          <div class="value" id="statHf">—</div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top:1.25rem;">
+        <h2>2. Chain of Custody (SHA-256)</h2>
+        <div class="kv" id="custodyKv"></div>
+        <div class="row">
+          <button class="btn-sec" id="dlHtmlBtn">Download HTML Report</button>
+          <button class="btn-sec" id="dlJsonBtn">Download JSON Report</button>
+          <button class="btn-sec" id="dlPdfBtn">Download PDF Report</button>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>3. Container &amp; Metadata Checks</h2>
+          <div id="metaSummary" style="font-size:0.88rem;color:var(--muted);margin-bottom:0.6rem;"></div>
+          <ul id="anomalyList" style="margin:0;padding-left:1.2rem;font-size:0.88rem;"></ul>
+        </section>
+
+        <section class="card">
+          <h2>4. Frame-by-Frame Risk Timeline</h2>
+          <svg class="chart" id="timelineChart" viewBox="0 0 500 150" preserveAspectRatio="none"></svg>
+          <table style="margin-top:0.75rem;">
+            <thead><tr><th>Frame</th><th>Time</th><th>Combined Risk</th><th>Status</th></tr></thead>
+            <tbody id="timelineBody"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>5. 2D FFT Spectral Summary</h2>
+        <div class="kv" id="spectralKv"></div>
+      </section>
+    </div>
+
+    <p class="disclaimer">
+      <strong>Notice:</strong> VeriTrace DF is an independent research &amp; triage prototype. Automated scores are decision-support signals only — verify findings with a qualified forensic examiner. Upstream credits: <code>clovaai/aasist</code> (MIT), <code>selimsef/dfdc_deepfake_challenge</code> (MIT), <code>mapooon/SelfBlendedImages</code>, <code>SCLBD/DeepfakeBench</code>, <code>vikrampande7/deepfake-detection</code>, <code>rahulshendre/Deepfake_detector</code>, and <code>Daisy-Zhang/Awesome-Deepfakes-Detection</code>.
+    </p>
+  </main>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileLabel = document.getElementById("fileLabel");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const resultsDiv = document.getElementById("results");
+
+    let selectedFile = null;
+    let lastReport = null;
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        const h = data.hooks || {};
+        document.getElementById("badgeVisual").textContent = "Visual: " + (h.visual ? "loaded" : "stub");
+        document.getElementById("badgeAudio").textContent = "Audio: " + (h.audio ? "loaded" : "stub");
+        document.getElementById("badgeXai").textContent = "XAI: " + (h.xai ? "loaded" : "stub");
+      } catch (e) {
+        statusMsg.textContent = "Unable to reach /health endpoint.";
+      }
+    }
+    loadHealth();
+
+    function setFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileLabel.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      analyzeBtn.disabled = false;
+      statusMsg.textContent = "";
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag");
+      setFile(e.dataTransfer.files[0]);
+    });
+
+    function buildFormData(extra = {}) {
+      const fd = new FormData();
+      fd.append("file", selectedFile);
+      fd.append("operator", document.getElementById("operatorInput").value || "analyst-01");
+      fd.append("notes", document.getElementById("notesInput").value || "");
+      Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
+      return fd;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderKv(elId, pairs) {
+      document.getElementById(elId).innerHTML = pairs
+        .map(([k, v, code]) => `<div class="k">${escapeHtml(k)}</div><div>${code ? `<code>${escapeHtml(v)}</code>` : escapeHtml(v)}</div>`)
+        .join("");
+    }
+
+    function renderTimelineChart(timeline) {
+      const svg = document.getElementById("timelineChart");
+      if (!timeline || !timeline.length) { svg.innerHTML = ""; return; }
+      const w = 500, h = 150, pad = 18;
+      const pts = timeline.map((row, i) => {
+        const x = timeline.length === 1 ? w / 2 : pad + (i / (timeline.length - 1)) * (w - pad * 2);
+        const r = Number(row.combined_risk ?? 0);
+        const y = h - pad - Math.max(0, Math.min(1, r)) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#334155" stroke-width="1" />
+        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
+      `;
+    }
+
+    function renderReport(report) {
+      lastReport = report;
+      resultsDiv.style.display = "block";
+      const c = report.custody || {};
+      const s = report.summary || {};
+      const m = report.metadata || {};
+      const sp = report.spectral || {};
+      const tl = report.timeline || [];
+
+      document.getElementById("statStatus").textContent = s.status || "—";
+      document.getElementById("statRisk").textContent = s.overall_risk === null || s.overall_risk === undefined ? "Stub" : s.overall_risk;
+      document.getElementById("statAnomalies").textContent = s.anomaly_count ?? 0;
+      document.getElementById("statHf").textContent =
+        sp.skipped || sp.high_freq_energy_ratio === undefined
+          ? "N/A"
+          : Number(sp.high_freq_energy_ratio).toFixed(4);
+
+      renderKv("custodyKv", [
+        ["Intake ID", c.intake_id || "N/A", true],
+        ["UTC Timestamp", c.utc_timestamp || "N/A", false],
+        ["Filename", c.filename || "N/A", false],
+        ["Size (bytes)", c.file_size_bytes ?? "N/A", false],
+        ["Operator", c.operator || "N/A", false],
+        ["SHA-256", c.sha256 || "N/A", true],
+      ]);
+
+      document.getElementById("metaSummary").textContent =
+        `ffprobe: ${m.ffprobe_available ? "available" : "not installed"} | exiftool: ${m.exiftool_available ? "available" : "not installed"}`;
+      const anomalies = m.anomalies || [];
+      document.getElementById("anomalyList").innerHTML = anomalies.length
+        ? anomalies.map((a) => `<li class="pill-warn">${escapeHtml(a)}</li>`).join("")
+        : `<li class="pill-ok">No metadata or re-encoding anomalies flagged</li>`;
+
+      renderTimelineChart(tl);
+      document.getElementById("timelineBody").innerHTML = tl.map((row) => `
+        <tr>
+          <td>${escapeHtml(row.frame_index)}</td>
+          <td>${escapeHtml(row.timestamp_sec)}s</td>
+          <td>${escapeHtml(row.combined_risk)}</td>
+          <td>${escapeHtml(row.status)}</td>
+        </tr>`).join("");
+
+      if (sp.skipped) {
+        renderKv("spectralKv", [["Status", "Skipped", false], ["Reason", sp.reason || "", false]]);
+      } else if (sp.error) {
+        renderKv("spectralKv", [["Status", "Unavailable", false], ["Error", sp.error, false]]);
+      } else {
+        renderKv("spectralKv", [
+          ["Shape (H×W)", Array.isArray(sp.shape) ? sp.shape.join(" × ") : (sp.shape || "N/A"), false],
+          ["Mean Log Magnitude", sp.mean_log_magnitude !== undefined ? Number(sp.mean_log_magnitude).toFixed(4) : "N/A", false],
+          ["Std Log Magnitude", sp.std_log_magnitude !== undefined ? Number(sp.std_log_magnitude).toFixed(4) : "N/A", false],
+          ["High-Freq Energy Ratio", sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "N/A", false],
+        ]);
+      }
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      analyzeBtn.disabled = true;
+      statusMsg.textContent = "Analyzing evidence locally...";
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: buildFormData() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Analysis failed");
+        renderReport(data);
+        statusMsg.textContent = "Analysis complete.";
+      } catch (err) {
+        statusMsg.textContent = "Error: " + err.message;
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    async function downloadReport(fmt) {
+      if (!selectedFile) return;
+      statusMsg.textContent = `Generating ${fmt.toUpperCase()} report...`;
+      const res = await fetch("/analyze/report", { method: "POST", body: buildFormData({ format: fmt }) });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        statusMsg.textContent = "Report error: " + (err.error || res.statusText);
+        return;
+      }
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `veritrace_report.${fmt}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      statusMsg.textContent = `${fmt.toUpperCase()} report downloaded.`;
+    }
+
+    document.getElementById("dlHtmlBtn").addEventListener("click", () => downloadReport("html"));
+    document.getElementById("dlJsonBtn").addEventListener("click", () => downloadReport("json"));
+    document.getElementById("dlPdfBtn").addEventListener("click", () => downloadReport("pdf"));
+  </script>
+</body>
+</html>
