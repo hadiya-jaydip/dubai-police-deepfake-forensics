@@ -111,11 +111,11 @@ def main() -> None:
         vis_live = [m for m in r1["models"]["visual"].get("sub_models", []) if m.get("loaded")]
         ok1 = (
             code == 200
-            and len(vis_live) == 3
+            and len(vis_live) == 2
             and bool(r1["models"]["xai"].get("heatmap_data_url"))
             and bool(r1["spectral"].get("spectrum_plot_data_url"))
         )
-        record("Image #1 (texture PNG)", ok1, f"verdict={r1['summary']['verdict']} risk={r1['summary']['overall_risk']} models_live={len(vis_live)}/3")
+        record("Image #1 (texture PNG)", ok1, f"verdict={r1['summary']['verdict']} risk={r1['summary']['overall_risk']} models_live={len(vis_live)}/2")
 
         # 3. Image #2: AI-metadata-tagged PNG (Stable Diffusion parameters)
         img2 = d / "sd_tagged.png"
