@@ -6,8 +6,6 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import numpy as np
-
 
 @dataclass
 class SpectralReport:
@@ -26,23 +24,28 @@ class SpectralReport:
         return asdict(self)
 
 
-def _load_grayscale(path: str | Path) -> np.ndarray:
+def _load_grayscale(path: str | Path) -> Any:
     """Load an image file as a float32 grayscale array."""
+    import numpy as np
     from PIL import Image
 
     with Image.open(path) as img:
         return np.asarray(img.convert("L"), dtype=np.float32)
 
 
-def compute_log_magnitude_spectrum(image: np.ndarray) -> np.ndarray:
+def compute_log_magnitude_spectrum(image: Any) -> Any:
     """Compute the shifted 2D FFT log-magnitude spectrum of a 2D array."""
+    import numpy as np
+
     fft = np.fft.fft2(image)
     shifted = np.fft.fftshift(fft)
     return np.log1p(np.abs(shifted))
 
 
-def _radial_profile(spectrum: np.ndarray, bins: int = 32) -> List[float]:
+def _radial_profile(spectrum: Any, bins: int = 32) -> List[float]:
     """Compute mean spectral energy across concentric radial bins."""
+    import numpy as np
+
     h, w = spectrum.shape
     cy, cx = h // 2, w // 2
     y, x = np.ogrid[:h, :w]
@@ -67,6 +70,11 @@ def analyze_image_spectrum(
     target = Path(path).expanduser().resolve()
     if not target.is_file():
         return SpectralReport(source=str(target), error=f"File not found: {target}")
+
+    try:
+        import numpy as np
+    except ImportError:
+        return SpectralReport(source=str(target), error="numpy is not installed; run `pip install -r veritrace_df/requirements.txt`.")
 
     try:
         gray = _load_grayscale(target)
