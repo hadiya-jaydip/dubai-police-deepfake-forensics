@@ -54,6 +54,7 @@
       border-radius: 12px;
       padding: 1.25rem 1.5rem;
       margin-bottom: 1.25rem;
+      overflow-x: auto;
     }
     .card h2 { margin: 0 0 0.85rem; font-size: 1rem; color: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
@@ -136,8 +137,8 @@
     }
     .stat-box .label { font-size: 0.76rem; color: var(--muted); }
     .stat-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 0.15rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 0.52rem 0.6rem; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; table-layout: auto; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.52rem 0.6rem; text-align: left; word-break: break-word; overflow-wrap: anywhere; }
     th { color: var(--muted); font-weight: 600; }
     .pill-ok { color: var(--ok); font-weight: 600; }
     .pill-warn { color: var(--warn); font-weight: 600; }
