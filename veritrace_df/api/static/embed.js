@@ -1,0 +1,100 @@
+/**
+ * VeriTrace DF — Drop-In Embeddable Deepfake Scanner Widget
+ *
+ * Usage on ANY website (2 lines of HTML):
+ *   <div id="veritrace-df-widget"></div>
+ *   <script src="http://127.0.0.1:5000/embed.js" data-api="http://127.0.0.1:5000"></script>
+ */
+(function () {
+  const scriptEl = document.currentScript || document.querySelector('script[src*="embed.js"]');
+  const apiBase = (scriptEl && scriptEl.getAttribute("data-api")) || (window.location.origin);
+  const targetId = (scriptEl && scriptEl.getAttribute("data-target")) || "veritrace-df-widget";
+  const host = document.getElementById(targetId);
+  if (!host) return;
+
+  const shadow = host.attachShadow({ mode: "open" });
+  shadow.innerHTML = `
+    <style>
+      .vt-box {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 16px;
+        max-width: 460px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      }
+      .vt-title { font-weight: 700; font-size: 15px; margin: 0 0 4px; color: #38bdf8; }
+      .vt-sub { font-size: 12px; color: #94a3b8; margin: 0 0 12px; }
+      .vt-row { display: flex; gap: 8px; align-items: center; }
+      .vt-file { flex: 1; font-size: 12px; color: #cbd5e1; }
+      .vt-btn {
+        background: #38bdf8;
+        color: #082f49;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .vt-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      .vt-out { margin-top: 12px; font-size: 12px; border-top: 1px solid #1e293b; padding-top: 10px; display: none; }
+      .vt-verdict { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+      .vt-real { color: #22c55e; }
+      .vt-warn { color: #f59e0b; }
+      .vt-fake { color: #ef4444; }
+      .vt-meta { color: #94a3b8; font-size: 11px; word-break: break-all; }
+    </style>
+    <div class="vt-box">
+      <div class="vt-title">VeriTrace DF Live Scanner</div>
+      <div class="vt-sub">Multi-AI deepfake check (Image · Video · Audio)</div>
+      <div class="vt-row">
+        <input class="vt-file" type="file" id="vtFile" accept="image/*,video/*,audio/*" />
+        <button class="vt-btn" id="vtBtn" disabled>Scan</button>
+      </div>
+      <div class="vt-out" id="vtOut"></div>
+    </div>
+  `;
+
+  const fileInput = shadow.getElementById("vtFile");
+  const btn = shadow.getElementById("vtBtn");
+  const out = shadow.getElementById("vtOut");
+
+  fileInput.addEventListener("change", () => {
+    btn.disabled = !(fileInput.files && fileInput.files.length);
+  });
+
+  btn.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    btn.disabled = true;
+    btn.textContent = "Scanning...";
+    out.style.display = "block";
+    out.innerHTML = `<span class="vt-meta">Running AI ensemble on ${file.name}...</span>`;
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("operator", "web-widget");
+      const res = await fetch(`${apiBase.replace(/\/$/, "")}/analyze`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Scan failed");
+
+      const risk = data.summary && data.summary.overall_risk;
+      const cls = risk === null || risk === undefined ? "vt-warn" : risk >= 0.6 ? "vt-fake" : risk >= 0.4 ? "vt-warn" : "vt-real";
+      const label = risk === null || risk === undefined ? "TRIAGE ONLY" : risk >= 0.6 ? "LIKELY FAKE" : risk >= 0.4 ? "SUSPICIOUS" : "LIKELY REAL";
+      const pct = risk === null || risk === undefined ? "N/A" : `${(risk * 100).toFixed(1)}% fake risk`;
+      const sha = (data.custody && data.custody.sha256) ? data.custody.sha256.slice(0, 16) + "…" : "N/A";
+      out.innerHTML = `
+        <div class="vt-verdict ${cls}">${label} (${pct})</div>
+        <div class="vt-meta">SHA-256: ${sha} | Status: ${(data.summary && data.summary.status) || "ok"}</div>
+      `;
+    } catch (err) {
+      out.innerHTML = `<div class="vt-verdict vt-fake">Error</div><div class="vt-meta">${err.message}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Scan";
+    }
+  });
+})();
