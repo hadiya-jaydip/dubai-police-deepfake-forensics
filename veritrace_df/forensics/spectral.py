@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import io
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -17,6 +19,7 @@ class SpectralReport:
     std_log_magnitude: float = 0.0
     high_freq_energy_ratio: float = 0.0
     radial_profile: List[float] = field(default_factory=list)
+    spectrum_plot_data_url: Optional[str] = None
     error: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
@@ -92,6 +95,27 @@ def analyze_image_spectrum(
     total_energy = float(np.sum(spectrum)) or 1.0
     high_energy = float(np.sum(spectrum[high_mask]))
 
+    # Render compact 2D FFT log-magnitude PNG data URI via Pillow (no matplotlib required)
+    plot_url: Optional[str] = None
+    try:
+        from PIL import Image
+
+        s_min = float(np.min(spectrum))
+        s_max = float(np.max(spectrum))
+        norm = (spectrum - s_min) / (s_max - s_min if s_max > s_min else 1.0)
+        # Magma-like thermal palette
+        r = np.clip(1.6 * norm, 0.0, 1.0)
+        g = np.clip(2.0 * norm - 0.55, 0.0, 1.0)
+        b = np.clip(1.2 - 1.5 * np.abs(norm - 0.35), 0.0, 1.0)
+        rgb = (np.stack([r, g, b], axis=-1) * 255.0).astype(np.uint8)
+        img_out = Image.fromarray(rgb, mode="RGB")
+        img_out.thumbnail((320, 320), Image.Resampling.BILINEAR)
+        buf = io.BytesIO()
+        img_out.save(buf, format="PNG", optimize=True)
+        plot_url = f"data:image/png;base64,{base64.b64encode(buf.getvalue()).decode('ascii')}"
+    except Exception:
+        plot_url = None
+
     return SpectralReport(
         source=str(target),
         shape=[int(h), int(w)],
@@ -99,6 +123,7 @@ def analyze_image_spectrum(
         std_log_magnitude=float(np.std(spectrum)),
         high_freq_energy_ratio=high_energy / total_energy,
         radial_profile=_radial_profile(spectrum, bins=radial_bins),
+        spectrum_plot_data_url=plot_url,
     )
 
 
