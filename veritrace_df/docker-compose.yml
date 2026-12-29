@@ -1,0 +1,15 @@
+services:
+  veritrace-df:
+    build:
+      context: ..
+      dockerfile: veritrace_df/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - HF_HOME=/models/hf
+    volumes:
+      - hf_cache:/models/hf
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
