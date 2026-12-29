@@ -13,17 +13,11 @@ VisualHook = Callable[[Path], Dict[str, Any]]
 AudioHook = Callable[[Path], Dict[str, Any]]
 XAIHook = Callable[[Path], Dict[str, Any]]
 
-_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff"}
+_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
 
 
 class VeriTracePipeline:
-    """Combines custody, metadata, spectral analysis, and pluggable model hooks.
-
-    Supported pluggable hooks (all optional for offline-first operation):
-    - ``visual_hook``: e.g. SelfBlendedImages / DeepfakeBench / dfdc_deepfake_challenge
-    - ``audio_hook``: e.g. clovaai/aasist (AASIST-L)
-    - ``xai_hook``: e.g. Grad-CAM heatmap generator
-    """
+    """Combines custody, metadata/AI-signature scan, spectral analysis, and AI hooks."""
 
     def __init__(
         self,
@@ -36,7 +30,6 @@ class VeriTracePipeline:
         self.xai_hook = xai_hook
 
     def hooks_status(self) -> Dict[str, bool]:
-        """Return whether each optional inference hook is loaded."""
         return {
             "visual": self.visual_hook is not None,
             "audio": self.audio_hook is not None,
@@ -44,7 +37,6 @@ class VeriTracePipeline:
         }
 
     def _build_timeline_stub(self) -> List[Dict[str, Any]]:
-        """Return a deterministic offline timeline stub when weights aren't loaded."""
         return [
             {
                 "frame_index": idx,
@@ -63,7 +55,6 @@ class VeriTracePipeline:
         operator: str = "system",
         notes: str = "",
     ) -> Dict[str, Any]:
-        """Run the full triage pipeline on a single media file."""
         target = Path(file_path).expanduser().resolve()
         custody = create_custody_record(target, operator=operator, notes=notes)
         metadata = inspect_metadata(target)
@@ -99,16 +90,41 @@ class VeriTracePipeline:
             else self._build_timeline_stub()
         )
 
-        risk_scores = [
-            s
+        # Combine neural scores + forensic provenance evidence (never downplay strong AI tags)
+        model_scores = [
+            float(s)
             for s in (visual_result.get("risk_score"), audio_result.get("risk_score"))
             if isinstance(s, (int, float))
         ]
-        overall_risk = round(sum(risk_scores) / len(risk_scores), 4) if risk_scores else None
+        evidence_signals: List[str] = []
+        base_risk: Optional[float] = (
+            round(max(model_scores), 4) if model_scores else None
+        )
+
+        if metadata.ai_signatures:
+            evidence_signals.append(f"Explicit AI metadata signature(s): {', '.join(metadata.ai_signatures)}")
+            base_risk = max(base_risk or 0.0, 0.90)
+        elif metadata.provenance_markers:
+            evidence_signals.append(f"Provenance marker(s) detected: {', '.join(metadata.provenance_markers)}")
+            if base_risk is not None and base_risk >= 0.25:
+                base_risk = min(1.0, round(base_risk + 0.15, 4))
+
+        if metadata.has_camera_exif is False and target.suffix.lower() in _IMAGE_EXTENSIONS:
+            evidence_signals.append("No camera hardware EXIF tags found (common in AI images & social-media downloads).")
+
+        overall_risk = round(float(base_risk), 4) if base_risk is not None else None
+        if overall_risk is None:
+            verdict = "TRIAGE_ONLY"
+        elif overall_risk >= 0.50:
+            verdict = "LIKELY_FAKE"
+        elif overall_risk >= 0.30:
+            verdict = "SUSPICIOUS"
+        else:
+            verdict = "LIKELY_REAL"
 
         return {
             "service": "veritrace-df",
-            "mode": "offline-first",
+            "mode": "offline-first-multi-ai",
             "custody": custody.to_dict(),
             "metadata": metadata.to_dict(),
             "spectral": spectral,
@@ -121,7 +137,10 @@ class VeriTracePipeline:
             "timeline": timeline,
             "summary": {
                 "overall_risk": overall_risk,
+                "verdict": verdict,
+                "evidence_signals": evidence_signals,
                 "anomaly_count": len(metadata.anomalies),
+                "ai_signature_count": len(metadata.ai_signatures),
                 "status": "model_scored" if overall_risk is not None else "triage_only",
             },
         }
