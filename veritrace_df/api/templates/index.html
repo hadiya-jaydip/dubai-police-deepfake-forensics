@@ -617,13 +617,17 @@ const verdict = await res.json();</pre>
         ["High-Freq Ratio", sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "N/A", false],
       ]);
 
-      renderKv("custodyKv", [
+      const custodyPairs = [
         ["Intake ID", c.intake_id || "N/A", true],
         ["UTC Timestamp", c.utc_timestamp || "N/A", false],
         ["Filename", c.filename || "N/A", false],
         ["Size (bytes)", c.file_size_bytes ?? "N/A", false],
         ["SHA-256", c.sha256 || "N/A", true],
-      ]);
+      ];
+      if (report.source_url) {
+        custodyPairs.push(["Source Media Link", report.source_url, true]);
+      }
+      renderKv("custodyKv", custodyPairs);
 
       renderTimelineChart(tl);
       document.getElementById("timelineBody").innerHTML = tl.map((row) => `
