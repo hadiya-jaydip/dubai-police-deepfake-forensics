@@ -42,6 +42,11 @@ def _download_url_to_file(url: str, dest_dir: Path) -> Path:
     req = urllib.request.Request(url, headers={"User-Agent": "VeriTraceDF/2.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype in {"text/html", "application/xhtml+xml"}:
+            raise ValueError(
+                "That link is an HTML webpage, not a direct image/video/audio file. "
+                "Right-click the image -> 'Copy image address', or download it and use Upload File."
+            )
         parsed_name = Path(urllib.parse.urlparse(resp.geturl()).path).name
         ext = Path(parsed_name).suffix.lower()
         if not ext and ctype:
