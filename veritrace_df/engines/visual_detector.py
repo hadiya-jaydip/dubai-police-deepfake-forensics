@@ -1,12 +1,12 @@
 """Multi-model live visual deepfake detection engine for VeriTrace DF.
 
 Uses ONLY already-cached local Hugging Face weights (`local_files_only=True`):
-1. prithivMLmods/Deep-Fake-Detector-v2-Model  (weight 0.45 — ViT face-swap/synthetic)
-2. umm-maybe/AI-image-detector                (weight 0.35 — Swin AI-art vs human, 0.50 spread)
-3. dima806/deepfake_vs_real_image_detection   (weight 0.20 — ViT real-photo anchor)
+1. prithivMLmods/Deep-Fake-Detector-v2-Model  (weight 0.55 — ViT face-swap/synthetic)
+2. umm-maybe/AI-image-detector                (weight 0.45 — Swin AI-art vs human, 0.50 spread)
 
-Removed after side-by-side benchmarks:
-- Wvolf/ViT_Deepfake_Detection (redundant ViT with higher false positives than dima806)
+Removed after benchmarks & live testing:
+- dima806/deepfake_vs_real_image_detection (under-scored modern AI images)
+- Wvolf/ViT_Deepfake_Detection (redundant ViT with higher false positives)
 - prithivMLmods/Deepfake-Detect-Siglip2 (false-positive collapse: 91–99.99% on real photos)
 
 Key accuracy upgrades (zero new model downloads):
@@ -32,13 +32,11 @@ _THIRD_PARTY = PROJECT_ROOT / "third_party"
 VISUAL_MODEL_IDS: List[str] = [
     "prithivMLmods/Deep-Fake-Detector-v2-Model",
     "umm-maybe/AI-image-detector",
-    "dima806/deepfake_vs_real_image_detection",
 ]
 
 _MODEL_WEIGHTS: Dict[str, float] = {
-    "prithivMLmods/Deep-Fake-Detector-v2-Model": 0.45,
-    "umm-maybe/AI-image-detector": 0.35,
-    "dima806/deepfake_vs_real_image_detection": 0.20,
+    "prithivMLmods/Deep-Fake-Detector-v2-Model": 0.55,
+    "umm-maybe/AI-image-detector": 0.45,
 }
 
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
@@ -307,7 +305,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
 
     if not target.is_file():
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
             "loaded": False,
             "engine_mode": "error_file_not_found",
             "risk_score": None,
@@ -319,7 +317,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
     if ext in _VIDEO_EXTENSIONS:
         if not (availability["cv2_available"] and availability["neural_ready"]):
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_requires_opencv_torch",
                 "risk_score": None,
@@ -330,7 +328,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             frames = _extract_video_keyframes(target, max_frames=_MAX_VIDEO_FRAMES)
         except Exception as exc:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_decode_error",
                 "risk_score": None,
@@ -340,7 +338,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             }
         if not frames:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_no_frames",
                 "risk_score": None,
@@ -373,7 +371,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             )
         video_risk = round(_confident_strategy(frame_scores), 4) if frame_scores else None
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
             "loaded": video_risk is not None,
             "engine_mode": "neural_video_ensemble_live" if video_risk is not None else "neural_unavailable",
             "aggregation": "dfdc_confident_strategy_plus_max_escalation",
@@ -389,7 +387,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
 
     if ext not in _IMAGE_EXTENSIONS:
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
             "loaded": availability["neural_ready"],
             "engine_mode": "skipped_non_image",
             "risk_score": None,
@@ -406,7 +404,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             score = res["risk_score"]
             if score is not None:
                 return {
-                    "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+                    "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
                     "loaded": True,
                     "engine_mode": "neural_dual_view_ensemble_live",
                     "fusion_strategy": res["fusion_strategy"],
@@ -435,7 +433,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
                 }
         except Exception as exc:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "neural_error",
                 "risk_score": None,
@@ -445,7 +443,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             }
 
     return {
-        "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector + dima806)",
+        "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
         "loaded": False,
         "engine_mode": "neural_unavailable",
         "risk_score": None,
