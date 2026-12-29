@@ -189,6 +189,10 @@
         <button id="analyzeBtn" disabled>Run Multi-AI Scan</button>
         <a class="btn btn-sec" href="/embed" target="_blank">Website Widget Demo ↗</a>
       </div>
+      <div class="row" style="margin-top:0.65rem;">
+        <input type="text" id="urlInput" placeholder="Or paste a direct media link (https://example.com/photo.jpg, .mp4, .wav)" />
+        <button class="btn-sec" id="analyzeUrlBtn">Scan Link / URL</button>
+      </div>
       <div id="statusMsg"></div>
     </section>
 
@@ -483,7 +487,7 @@ const verdict = await res.json();</pre>
     analyzeBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
       analyzeBtn.disabled = true;
-      statusMsg.textContent = "Running multi-AI ensemble scan (first run downloads cached model weights once)...";
+      statusMsg.textContent = "Running multi-AI ensemble scan...";
       try {
         const res = await fetch("/analyze", { method: "POST", body: buildFormData() });
         const data = await res.json();
@@ -494,6 +498,33 @@ const verdict = await res.json();</pre>
         statusMsg.textContent = "Error: " + err.message;
       } finally {
         analyzeBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("analyzeUrlBtn").addEventListener("click", async () => {
+      const urlVal = (document.getElementById("urlInput").value || "").trim();
+      if (!urlVal) { statusMsg.textContent = "Enter a valid http:// or https:// direct media URL."; return; }
+      const urlBtn = document.getElementById("analyzeUrlBtn");
+      urlBtn.disabled = true;
+      statusMsg.textContent = "Fetching media URL and running multi-AI ensemble scan...";
+      try {
+        const res = await fetch("/analyze/url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: urlVal,
+            operator: document.getElementById("operatorInput").value || "analyst-01",
+            notes: document.getElementById("notesInput").value || "",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "URL analysis failed");
+        renderReport(data);
+        statusMsg.textContent = "Live multi-AI URL scan complete.";
+      } catch (err) {
+        statusMsg.textContent = "Error: " + err.message;
+      } finally {
+        urlBtn.disabled = false;
       }
     });
 
