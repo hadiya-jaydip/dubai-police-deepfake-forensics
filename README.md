@@ -51,6 +51,7 @@ flowchart LR
 | [docs/03_generalization_ssl_robustness.md](docs/03_generalization_ssl_robustness.md) | Cross-dataset generalization, self-supervised representations, and compression/perturbation robustness |
 | [docs/04_multimodal_bio_identity.md](docs/04_multimodal_bio_identity.md) | Multimodal audio-visual detectors, biological/rPPG cues, and identity-aware forensics |
 | [docs/05_explainability_localization_security_realworld.md](docs/05_explainability_localization_security_realworld.md) | Explainability (XAI), spatial/temporal localization, adversarial attacks/defenses, and real-world deployment |
+| [docs/06_baseline_dfdc_winner.md](docs/06_baseline_dfdc_winner.md) | Baseline visual detector adoption plan (`selimsef/dfdc_deepfake_challenge`, MIT) & planned upgrades |
 | [papers/INDEX.md](papers/INDEX.md) | Complete index of all **73 referenced PDFs** (486.56 MB local archive) grouped by category with file sizes |
 | [ROADMAP.md](ROADMAP.md) | Phased engineering roadmap from benchmark harness to forensic API & analyst dashboard |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guidelines for adding notes, benchmarks, or tooling |
