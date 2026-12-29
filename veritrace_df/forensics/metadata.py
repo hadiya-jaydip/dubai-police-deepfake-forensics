@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _REENCODE_MARKERS = ("lavf", "handbrake", "ffmpeg", "x264", "x265", "libx264")
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
+_VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
 
 # Explicit AI / generative provenance markers scanned in file metadata chunks (pure Python)
 _STRONG_AI_MARKERS: List[Tuple[str, str]] = [
@@ -207,6 +208,7 @@ def _detect_anomalies(
     ffprobe_data: Optional[Dict[str, Any]],
     exiftool_data: Optional[Dict[str, Any]],
     ai_scan: Dict[str, Any],
+    is_video: bool = False,
 ) -> List[str]:
     """Flag basic re-encoding, missing camera EXIF, or AI provenance anomalies."""
     anomalies: List[str] = []
@@ -230,7 +232,7 @@ def _detect_anomalies(
         if isinstance(streams, list):
             has_video = any(s.get("codec_type") == "video" for s in streams)
             has_audio = any(s.get("codec_type") == "audio" for s in streams)
-            if has_video and not has_audio:
+            if is_video and has_video and not has_audio:
                 anomalies.append("video_without_audio_stream")
 
     if exiftool_data:
@@ -302,5 +304,10 @@ def inspect_metadata(path: str | Path, timeout: int = 30) -> MetadataReport:
     else:
         report.errors.append("exiftool not installed; using pure-Python metadata/EXIF scan")
 
-    report.anomalies = _detect_anomalies(report.ffprobe, report.exiftool, ai_scan)
+    report.anomalies = _detect_anomalies(
+        report.ffprobe,
+        report.exiftool,
+        ai_scan,
+        is_video=(target.suffix.lower() in _VIDEO_EXTENSIONS),
+    )
     return report
