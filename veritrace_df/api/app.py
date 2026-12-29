@@ -37,10 +37,23 @@ def _validate_public_url(raw_url: str) -> str:
     return parsed.geturl()
 
 
+def _build_ssl_context():
+    """Use certifi CA bundle if available so Windows Python verifies HTTPS cleanly."""
+    import ssl
+
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def _download_url_to_file(url: str, dest_dir: Path) -> Path:
     """Safely fetch a direct media URL to a temporary file with size & timeout caps."""
     req = urllib.request.Request(url, headers={"User-Agent": "VeriTraceDF/2.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    ctx = _build_ssl_context()
+    with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
         ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if ctype in {"text/html", "application/xhtml+xml"}:
             raise ValueError(
