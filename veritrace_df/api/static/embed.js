@@ -82,13 +82,27 @@
       if (!res.ok) throw new Error(data.error || "Scan failed");
 
       const risk = data.summary && data.summary.overall_risk;
-      const cls = risk === null || risk === undefined ? "vt-warn" : risk >= 0.6 ? "vt-fake" : risk >= 0.4 ? "vt-warn" : "vt-real";
-      const label = risk === null || risk === undefined ? "TRIAGE ONLY" : risk >= 0.6 ? "LIKELY FAKE" : risk >= 0.4 ? "SUSPICIOUS" : "LIKELY REAL";
+      const verdict = (data.summary && data.summary.verdict) || "";
+      const signals = (data.summary && data.summary.evidence_signals) || [];
+      const cls = risk === null || risk === undefined ? "vt-warn" : risk >= 0.50 ? "vt-fake" : risk >= 0.30 ? "vt-warn" : "vt-real";
+      const label = verdict === "LIKELY_FAKE" ? "LIKELY AI / FAKE"
+        : verdict === "SUSPICIOUS" ? "SUSPICIOUS — REVIEW"
+        : verdict === "LIKELY_REAL" ? "LIKELY REAL"
+        : (risk === null || risk === undefined ? "TRIAGE ONLY" : risk >= 0.50 ? "LIKELY AI / FAKE" : risk >= 0.30 ? "SUSPICIOUS — REVIEW" : "LIKELY REAL");
       const pct = risk === null || risk === undefined ? "N/A" : `${(risk * 100).toFixed(1)}% fake risk`;
       const sha = (data.custody && data.custody.sha256) ? data.custody.sha256.slice(0, 16) + "…" : "N/A";
+      const visSubs = (data.models && data.models.visual && data.models.visual.sub_models) || [];
+      const audSubs = (data.models && data.models.audio && data.models.audio.sub_models) || [];
+      const miniRows = [...visSubs, ...audSubs]
+        .filter((m) => m.loaded && typeof m.risk_score === "number")
+        .map((m) => `<div>${m.model.split("/").pop()}: <strong>${(m.risk_score * 100).toFixed(1)}%</strong> (${m.label || ""})</div>`)
+        .join("");
+      const sigHtml = signals.length ? `<div style="margin-top:6px;color:#fbbf24;">${signals.join(" · ")}</div>` : "";
       out.innerHTML = `
         <div class="vt-verdict ${cls}">${label} (${pct})</div>
-        <div class="vt-meta">SHA-256: ${sha} | Status: ${(data.summary && data.summary.status) || "ok"}</div>
+        <div class="vt-meta">SHA-256: ${sha}</div>
+        ${miniRows ? `<div style="margin-top:6px;font-size:11px;color:#cbd5e1;">${miniRows}</div>` : ""}
+        ${sigHtml}
       `;
     } catch (err) {
       out.innerHTML = `<div class="vt-verdict vt-fake">Error</div><div class="vt-meta">${err.message}</div>`;
