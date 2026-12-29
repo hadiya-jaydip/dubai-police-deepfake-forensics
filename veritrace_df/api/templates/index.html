@@ -208,10 +208,24 @@
       </div>
 
       <section class="card">
-        <h2>5. 2D FFT Spectral Summary</h2>
-        <div class="kv" id="spectralKv"></div>
+        <h2>5. 2D FFT Spectral Summary &amp; XAI Heatmap</h2>
+        <div class="grid">
+          <div class="kv" id="spectralKv"></div>
+          <div id="xaiBox" style="text-align:center;">
+            <p style="margin:0 0 0.5rem;font-size:0.82rem;color:var(--muted);" id="xaiLabel">XAI Heatmap Overlay</p>
+            <img id="xaiImg" alt="XAI heatmap" style="display:none;max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--border);" />
+          </div>
+        </div>
       </section>
     </div>
+
+    <section class="card">
+      <h2>Connected Upstream Repositories</h2>
+      <table>
+        <thead><tr><th>Repository</th><th>Modality</th><th>Role</th><th>License / Caveat</th><th>Status</th></tr></thead>
+        <tbody id="reposBody"><tr><td colspan="5" style="color:var(--muted);">Loading registry...</td></tr></tbody>
+      </table>
+    </section>
 
     <p class="disclaimer">
       <strong>Notice:</strong> VeriTrace DF is an independent research &amp; triage prototype. Automated scores are decision-support signals only — verify findings with a qualified forensic examiner. Upstream credits: <code>clovaai/aasist</code> (MIT), <code>selimsef/dfdc_deepfake_challenge</code> (MIT), <code>mapooon/SelfBlendedImages</code>, <code>SCLBD/DeepfakeBench</code>, <code>vikrampande7/deepfake-detection</code>, <code>rahulshendre/Deepfake_detector</code>, and <code>Daisy-Zhang/Awesome-Deepfakes-Detection</code>.
@@ -234,11 +248,29 @@
         const res = await fetch("/health");
         const data = await res.json();
         const h = data.hooks || {};
-        document.getElementById("badgeVisual").textContent = "Visual: " + (h.visual ? "loaded" : "stub");
-        document.getElementById("badgeAudio").textContent = "Audio: " + (h.audio ? "loaded" : "stub");
-        document.getElementById("badgeXai").textContent = "XAI: " + (h.xai ? "loaded" : "stub");
+        document.getElementById("badgeVisual").textContent = "Visual: " + (h.visual ? "active" : "stub");
+        document.getElementById("badgeAudio").textContent = "Audio: " + (h.audio ? "active" : "stub");
+        document.getElementById("badgeXai").textContent = "XAI: " + (h.xai ? "active" : "stub");
+        document.getElementById("badgeVisual").classList.toggle("ok", !!h.visual);
+        document.getElementById("badgeAudio").classList.toggle("ok", !!h.audio);
+        document.getElementById("badgeXai").classList.toggle("ok", !!h.xai);
       } catch (e) {
         statusMsg.textContent = "Unable to reach /health endpoint.";
+      }
+      try {
+        const eres = await fetch("/engines");
+        const edata = await eres.json();
+        const repos = edata.repositories || [];
+        document.getElementById("reposBody").innerHTML = repos.map((r) => `
+          <tr>
+            <td><code>${escapeHtml(r.name || r.id || "")}</code></td>
+            <td>${escapeHtml(r.modality || "")}</td>
+            <td>${escapeHtml(r.role || "")}</td>
+            <td style="font-size:0.8rem;color:var(--muted);">${escapeHtml(r.license || r.license_note || "")}</td>
+            <td class="${r.present ? "pill-ok" : "pill-warn"}">${r.present ? "cloned" : "pending"}</td>
+          </tr>`).join("");
+      } catch (e) {
+        document.getElementById("reposBody").innerHTML = `<tr><td colspan="5" class="pill-warn">Unable to load /engines registry.</td></tr>`;
       }
     }
     loadHealth();
@@ -350,6 +382,18 @@
           ["Std Log Magnitude", sp.std_log_magnitude !== undefined ? Number(sp.std_log_magnitude).toFixed(4) : "N/A", false],
           ["High-Freq Energy Ratio", sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "N/A", false],
         ]);
+      }
+
+      const xai = (report.models && report.models.xai) || {};
+      const xaiImg = document.getElementById("xaiImg");
+      const xaiLabel = document.getElementById("xaiLabel");
+      if (xai.heatmap_data_url) {
+        xaiImg.src = xai.heatmap_data_url;
+        xaiImg.style.display = "inline-block";
+        xaiLabel.textContent = `XAI Heatmap (${xai.method || "active"})`;
+      } else {
+        xaiImg.style.display = "none";
+        xaiLabel.textContent = `XAI Heatmap: ${xai.method || "not applicable for this file type"}`;
       }
     }
 
