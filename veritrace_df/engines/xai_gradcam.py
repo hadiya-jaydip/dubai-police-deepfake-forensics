@@ -105,8 +105,9 @@ def _compute_vit_patch_gradcam(pil_rgb: Any) -> Optional[Dict[str, Any]]:
         if not hidden_states:
             return None
 
-        # Use second-to-last & last encoder blocks for smoother spatial localization
-        target_hs = hidden_states[-1]
+        # Use hidden_states[-2] (penultimate block): ViT's classification head only reads
+        # [CLS] from hidden_states[-1], so gradients wrt patch tokens in [-1] are zero!
+        target_hs = hidden_states[-2] if len(hidden_states) >= 2 else hidden_states[-1]
         if not target_hs.requires_grad:
             return None
         target_hs.retain_grad()
