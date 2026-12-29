@@ -399,13 +399,17 @@ const verdict = await res.json();</pre>
 
       const risk = s.overall_risk;
       const vb = document.getElementById("verdictBanner");
-      vb.className = "verdict-banner " + (risk === null || risk === undefined ? "warn" : risk >= 0.6 ? "fake" : risk >= 0.4 ? "warn" : "real");
+      vb.className = "verdict-banner " + (risk === null || risk === undefined ? "warn" : risk >= 0.50 ? "fake" : risk >= 0.30 ? "warn" : "real");
+      const ev = (s.evidence_signals || []).length ? ` — ${s.evidence_signals[0]}` : "";
       document.getElementById("verdictText").textContent =
         risk === null || risk === undefined ? "TRIAGE ONLY (NO MODEL SCORE)"
-        : risk >= 0.6 ? "LIKELY DEEPFAKE / SYNTHETIC"
-        : risk >= 0.4 ? "SUSPICIOUS — REVIEW REQUIRED"
+        : risk >= 0.50 ? "LIKELY AI / DEEPFAKE"
+        : risk >= 0.30 ? "SUSPICIOUS — REVIEW REQUIRED"
         : "LIKELY AUTHENTIC / REAL";
       document.getElementById("verdictPct").textContent = fmtPct(risk);
+      if (ev) {
+        statusMsg.textContent = "Evidence signal: " + s.evidence_signals.join(" | ");
+      }
 
       document.getElementById("statVis").textContent = fmtPct(vis.risk_score);
       document.getElementById("statAud").textContent = fmtPct(aud.risk_score);
@@ -413,7 +417,12 @@ const verdict = await res.json();</pre>
       document.getElementById("statHf").textContent = sp.skipped || sp.high_freq_energy_ratio === undefined ? "N/A" : Number(sp.high_freq_energy_ratio).toFixed(4);
 
       const rows = [];
-      (vis.sub_models || []).forEach((sm) => rows.push(["Visual", sm.model, sm.loaded ? "live" : (sm.error || "offline"), fmtPct(sm.risk_score), sm.label || "—"]));
+      (vis.sub_models || []).forEach((sm) => {
+        const viewNote = sm.full_frame_risk !== undefined
+          ? ` (full ${fmtPct(sm.full_frame_risk)}${sm.face_crop_risk !== null && sm.face_crop_risk !== undefined ? `, crop ${fmtPct(sm.face_crop_risk)}` : ""})`
+          : "";
+        rows.push(["Visual", sm.model + viewNote, sm.loaded ? "live" : (sm.error || "offline"), fmtPct(sm.risk_score), sm.label || "—"]);
+      });
       (aud.sub_models || []).forEach((sm) => rows.push(["Audio", sm.model, sm.loaded ? "live" : (sm.error || "offline"), fmtPct(sm.risk_score), sm.label || "—"]));
       if (!rows.length) {
         rows.push(["Visual", vis.model || "—", vis.engine_mode || "—", fmtPct(vis.risk_score), vis.label || "—"]);
