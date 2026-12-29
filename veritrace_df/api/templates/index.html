@@ -151,6 +151,19 @@
       border: 1px solid var(--border);
       display: none;
     }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
+    .tab-btn {
+      background: var(--panel-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .link-preview { max-width: 260px; max-height: 180px; border-radius: 8px; border: 1px solid var(--border); margin-top: 0.75rem; display: none; }
     svg.chart { width: 100%; height: 150px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
     .disclaimer {
       font-size: 0.78rem;
@@ -178,20 +191,33 @@
   <main>
     <section class="card">
       <h2>1. Evidence Intake &amp; Live Multi-AI Scan</h2>
-      <div class="upload-zone" id="dropZone">
-        <input type="file" id="fileInput" accept="image/*,video/*,audio/*" />
-        <p style="margin:0;font-weight:600;" id="fileLabel">Click or drop an image, video, or audio file here</p>
-        <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Runs: Multi-ViT Visual Ensemble · AASIST-L &amp; Wav2Vec2 Audio AI · Neural Saliency XAI · 2D FFT · SHA-256 Custody</p>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabFileBtn">Upload File</button>
+        <button type="button" class="tab-btn" id="tabUrlBtn">Direct Image / Media Link</button>
+        <a class="btn btn-sec" href="/embed" target="_blank" style="margin-left:auto;padding:0.45rem 0.9rem;font-size:0.82rem;">Website Widget Demo ↗</a>
       </div>
+
+      <div id="panelFile">
+        <div class="upload-zone" id="dropZone">
+          <input type="file" id="fileInput" accept="image/*,video/*,audio/*" />
+          <p style="margin:0;font-weight:600;" id="fileLabel">Click or drop an image, video, or audio file here</p>
+          <p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--muted);">Runs: Multi-ViT Visual Ensemble · AASIST-L &amp; Wav2Vec2 Audio AI · Neural Saliency XAI · 2D FFT · SHA-256 Custody</p>
+        </div>
+      </div>
+
+      <div id="panelUrl" style="display:none;">
+        <p style="margin:0 0 0.5rem;font-size:0.86rem;color:var(--muted);">Paste a direct public <code>https://</code> image, video, or audio URL (e.g. <code>.jpg</code>, <code>.png</code>, <code>.webp</code>, <code>.mp4</code>, <code>.wav</code>):</p>
+        <div class="row" style="margin-top:0;">
+          <input type="text" id="urlInput" placeholder="https://example.com/photo.jpg" />
+          <button type="button" id="analyzeUrlBtn">Scan Direct Link</button>
+        </div>
+        <img id="urlPreview" class="link-preview" alt="Direct image link preview" />
+      </div>
+
       <div class="row">
         <input type="text" id="operatorInput" placeholder="Operator ID (e.g. analyst-01)" value="analyst-01" />
         <input type="text" id="notesInput" placeholder="Case reference / notes (optional)" />
         <button id="analyzeBtn" disabled>Run Multi-AI Scan</button>
-        <a class="btn btn-sec" href="/embed" target="_blank">Website Widget Demo ↗</a>
-      </div>
-      <div class="row" style="margin-top:0.65rem;">
-        <input type="text" id="urlInput" placeholder="Or paste a direct media link (https://example.com/photo.jpg, .mp4, .wav)" />
-        <button class="btn-sec" id="analyzeUrlBtn">Scan Link / URL</button>
       </div>
       <div id="statusMsg"></div>
     </section>
@@ -312,6 +338,37 @@ const verdict = await res.json();</pre>
     const statusMsg = document.getElementById("statusMsg");
     const resultsDiv = document.getElementById("results");
     let selectedFile = null;
+    let lastSourceUrl = null;
+
+    const tabFileBtn = document.getElementById("tabFileBtn");
+    const tabUrlBtn = document.getElementById("tabUrlBtn");
+    const panelFile = document.getElementById("panelFile");
+    const panelUrl = document.getElementById("panelUrl");
+    const urlInput = document.getElementById("urlInput");
+    const urlPreview = document.getElementById("urlPreview");
+
+    function switchTab(mode) {
+      const isUrl = mode === "url";
+      tabFileBtn.classList.toggle("active", !isUrl);
+      tabUrlBtn.classList.toggle("active", isUrl);
+      panelFile.style.display = isUrl ? "none" : "block";
+      panelUrl.style.display = isUrl ? "block" : "none";
+      analyzeBtn.style.display = isUrl ? "none" : "inline-block";
+    }
+    tabFileBtn.addEventListener("click", () => switchTab("file"));
+    tabUrlBtn.addEventListener("click", () => switchTab("url"));
+    urlInput.addEventListener("input", () => {
+      const v = urlInput.value.trim();
+      if (/^https?:\/\/.+\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(v)) {
+        urlPreview.src = v;
+        urlPreview.style.display = "block";
+      } else {
+        urlPreview.style.display = "none";
+      }
+    });
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("analyzeUrlBtn").click(); }
+    });
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -492,6 +549,7 @@ const verdict = await res.json();</pre>
         const res = await fetch("/analyze", { method: "POST", body: buildFormData() });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Analysis failed");
+        lastSourceUrl = null;
         renderReport(data);
         statusMsg.textContent = "Live multi-AI scan complete.";
       } catch (err) {
@@ -502,8 +560,8 @@ const verdict = await res.json();</pre>
     });
 
     document.getElementById("analyzeUrlBtn").addEventListener("click", async () => {
-      const urlVal = (document.getElementById("urlInput").value || "").trim();
-      if (!urlVal) { statusMsg.textContent = "Enter a valid http:// or https:// direct media URL."; return; }
+      const urlVal = (urlInput.value || "").trim();
+      if (!urlVal) { statusMsg.textContent = "Enter a valid http:// or https:// direct image/media URL."; return; }
       const urlBtn = document.getElementById("analyzeUrlBtn");
       urlBtn.disabled = true;
       statusMsg.textContent = "Fetching media URL and running multi-AI ensemble scan...";
@@ -519,6 +577,7 @@ const verdict = await res.json();</pre>
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "URL analysis failed");
+        lastSourceUrl = urlVal;
         renderReport(data);
         statusMsg.textContent = "Live multi-AI URL scan complete.";
       } catch (err) {
@@ -529,8 +588,23 @@ const verdict = await res.json();</pre>
     });
 
     async function downloadReport(fmt) {
-      if (!selectedFile) return;
-      const res = await fetch("/analyze/report", { method: "POST", body: buildFormData({ format: fmt }) });
+      let res;
+      if (lastSourceUrl) {
+        res = await fetch("/analyze/url/report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: lastSourceUrl,
+            format: fmt,
+            operator: document.getElementById("operatorInput").value || "analyst-01",
+            notes: document.getElementById("notesInput").value || "",
+          }),
+        });
+      } else if (selectedFile) {
+        res = await fetch("/analyze/report", { method: "POST", body: buildFormData({ format: fmt }) });
+      } else {
+        return;
+      }
       if (!res.ok) { statusMsg.textContent = "Report generation failed."; return; }
       const blob = await res.blob();
       const a = document.createElement("a");
