@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from werkzeug.utils import secure_filename
 
+from ..engines.registry import build_combined_pipeline, list_upstream_repos
 from ..forensics.pipeline import VeriTracePipeline
 from ..reports.triage_report import render_html_report, render_json_report, save_pdf_report
 
@@ -16,11 +17,21 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
     """Create and configure the Flask application."""
     template_dir = Path(__file__).parent / "templates"
     app = Flask(__name__, template_folder=str(template_dir))
-    active_pipeline = pipeline or VeriTracePipeline()
+    active_pipeline = pipeline or build_combined_pipeline()
 
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.get("/engines")
+    def engines():
+        return jsonify(
+            {
+                "service": "veritrace-df",
+                "hooks": active_pipeline.hooks_status(),
+                "repositories": list_upstream_repos(),
+            }
+        )
 
     @app.get("/health")
     def health():
