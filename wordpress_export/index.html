@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriTrace DF — AI Deepfake Detection &amp; Media Forensics</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f182c;
+      --panel-alt: #16223b;
+      --border: #233354;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { border-bottom: 1px solid var(--border); padding: 1.15rem 2rem; background: #0a1223; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text); }
+    .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--ok)); display: inline-flex; align-items: center; justify-content: center; color: #082f49; font-weight: 900; font-size: 0.9rem; }
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .brand span { color: var(--accent); }
+    nav a { color: var(--text); text-decoration: none; margin-left: 1.2rem; font-size: 0.9rem; font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--accent); }
+    main { max-width: 1140px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+    .hero { text-align: center; padding: 2.75rem 1rem 2.5rem; }
+    .pill { display: inline-block; padding: 0.28rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: var(--accent); background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 1rem; }
+    .hero h2 { font-size: 2.35rem; margin: 0 0 0.9rem; line-height: 1.18; }
+    .hero p { max-width: 740px; margin: 0 auto 1.65rem; color: var(--muted); font-size: 1.05rem; }
+    .cta-row { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 0.78rem 1.4rem; border-radius: 9px; font-weight: 700; text-decoration: none; font-size: 0.94rem; border: none; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2.5rem 0; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; text-align: center; }
+    .stat .num { font-size: 1.85rem; font-weight: 800; color: var(--accent); }
+    .stat .lbl { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+    section { margin-top: 3rem; }
+    section h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin: 0 0 1.25rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem 1.5rem; }
+    .card h3 { margin: 0 0 0.45rem; color: var(--accent); font-size: 1.04rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; }
+    .step { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .step .snum { font-size: 0.75rem; font-weight: 800; color: var(--ok); text-transform: uppercase; letter-spacing: 0.06em; }
+    .step h4 { margin: 0.25rem 0 0.35rem; font-size: 0.98rem; }
+    .step p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .tool-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-top: 1.25rem; }
+    .tool-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem; }
+    .hash-out { margin-top: 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; font-family: monospace; font-size: 0.82rem; color: var(--ok); word-break: break-all; display: none; }
+    .note { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; padding: 1rem 1.25rem; color: #fde68a; font-size: 0.88rem; margin-top: 1.75rem; }
+    footer { border-top: 1px solid var(--border); padding: 1.75rem 2rem; text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 3rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <span class="brand-mark">VT</span>
+      <h1>VeriTrace <span>DF</span></h1>
+    </a>
+    <nav>
+      <a class="active" href="index.html">Home</a>
+      <a href="models.html">AI Models</a>
+      <a href="integration.html">API &amp; Embed</a>
+      <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="pill">v2.0 · Offline-First Digital Media Forensics</span>
+      <h2>Live Multi-AI Deepfake Detection &amp; Forensic Triage Platform</h2>
+      <p>Built as an independent research foundation for the Dubai Police deepfake forensics initiative. Combines ViT &amp; Swin visual detectors, AASIST-L &amp; Wav2Vec2 audio anti-spoofing, ViT Patch-Level Grad-CAM explainability, 2D FFT spectral plots, C2PA/AI metadata scanning, and SHA-256 chain-of-custody reporting.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="integration.html">Deploy &amp; Embed Guide</a>
+        <a class="btn btn-secondary" href="models.html">Explore AI Models &amp; Benchmarks</a>
+        <a class="btn btn-secondary" href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics/tree/main/veritrace_df" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">4</div><div class="lbl">Curated Live AI Models (ViT, Swin, AASIST-L, Wav2Vec2)</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Integrated Open-Source Repositories</div></div>
+      <div class="stat"><div class="num">73</div><div class="lbl">Indexed Peer-Reviewed &amp; arXiv Papers</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Triage Report Formats (HTML, JSON, PDF)</div></div>
+    </div>
+
+    <section>
+      <h2>5-Stage Forensic Analysis Pipeline</h2>
+      <div class="pipeline">
+        <div class="step"><div class="snum">Stage 1</div><h4>Evidence Intake</h4><p>SHA-256 cryptographic hashing, UTC intake timestamp, operator ID, and safe URL fetching with SSRF guards.</p></div>
+        <div class="step"><div class="snum">Stage 2</div><h4>Provenance Scan</h4><p>Pure-Python PNG/JPEG/XMP/JUMBF inspection for C2PA, SynthID, Midjourney, ComfyUI, Stable Diffusion, and camera EXIF.</p></div>
+        <div class="step"><div class="snum">Stage 3</div><h4>Multi-AI Ensemble</h4><p>Dual-view (full-frame + face-crop) visual scoring, video keyframe extraction, and 16 kHz audio anti-spoofing.</p></div>
+        <div class="step"><div class="snum">Stage 4</div><h4>XAI &amp; 2D FFT</h4><p>Penultimate-layer ViT Patch Grad-CAM (14×14 grid) with selective thermal overlay plus 2D FFT spectrum plot.</p></div>
+        <div class="step"><div class="snum">Stage 5</div><h4>Forensic Verdict</h4><p>Risk-aware fusion score, calibrated verdict banner, frame risk timeline, and downloadable HTML/JSON/PDF reports.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key Capabilities</h2>
+      <div class="grid">
+        <div class="card"><h3>Images, Videos, Audio &amp; Links</h3><p>Supports file uploads (<code>.jpg</code>, <code>.png</code>, <code>.webp</code>, <code>.mp4</code>, <code>.wav</code>, <code>.mp3</code>) plus direct public HTTPS media links with live preview and HTML-webpage rejection.</p></div>
+        <div class="card"><h3>CPU-Friendly Design</h3><p>Curated lightweight ensemble capped at 4 CPU threads with redundant models pruned after live benchmarking — saving ~1 GB of disk and memory.</p></div>
+        <div class="card"><h3>Explainable AI (Grad-CAM)</h3><p>Hooks ViT <code>hidden_states[-2]</code> to produce crisp patch-level attribution heatmaps highlighting the regions driving synthetic risk scores.</p></div>
+        <div class="card"><h3>2-Line Website Embed</h3><p>Drop a Shadow-DOM scanner widget onto WordPress, React, Next.js, Shopify, or plain HTML without CSS conflicts.</p></div>
+        <div class="card"><h3>Chain-of-Custody Integrity</h3><p>Every analyzed file receives an immutable SHA-256 hash and intake ID embedded inside JSON, HTML, and PDF forensic triage reports.</p></div>
+        <div class="card"><h3>License-Safe Architecture</h3><p>Clearly separates permissive runtime components (<code>clovaai/aasist</code> MIT, <code>dfdc_deepfake_challenge</code> MIT) from research-only upstream repositories.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Try Instant Client-Side SHA-256 Evidence Hashing</h2>
+      <p style="color:var(--muted);margin-top:0;">This tool runs <strong>100% inside your browser</strong> (no file leaves your device) to generate a forensic chain-of-custody SHA-256 hash — the first stage of VeriTrace DF intake.</p>
+      <div class="tool-box">
+        <div class="tool-row">
+          <input type="file" id="hashFileInput" style="color:var(--text);" />
+          <button class="btn btn-primary" type="button" id="hashBtn">Compute SHA-256 Custody Hash</button>
+        </div>
+        <div class="hash-out" id="hashOut"></div>
+      </div>
+      <div class="note">
+        <strong>Platform note:</strong> WordPress.com hosts this public showcase, documentation, and client-side intake utility. To enable live PyTorch multi-AI scanning for public visitors, deploy the Dockerized Python API (<code>veritrace_df/Dockerfile</code>) on a cloud host and connect it via the <a href="integration.html" style="color:#38bdf8;">API &amp; Embed Guide</a>.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Disclaimer:</strong> Independent research compilation prepared for the Dubai Police project initiative. Not an official endorsement, product, or statement by Dubai Police.</p>
+    <p><a href="index.html">Home</a> · <a href="models.html">AI Models</a> · <a href="integration.html">API &amp; Embed</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub Repository</a></p>
+  </footer>
+
+  <script>
+    document.getElementById("hashBtn").addEventListener("click", async () => {
+      const f = document.getElementById("hashFileInput").files[0];
+      const out = document.getElementById("hashOut");
+      if (!f) { out.style.display = "block"; out.textContent = "Please select an image, video, or audio file first."; return; }
+      const buf = await f.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      out.style.display = "block";
+      out.textContent = `File: ${f.name} (${f.size} bytes)\nUTC: ${new Date().toISOString()}\nSHA-256: ${hex}`;
+    });
+  </script>
+</body>
+</html>
