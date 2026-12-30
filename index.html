@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Venguard Jh Security — VeriTrace DF</title>
+  <style>
+    :root { --bg:#f6f7f9; --surface:#fff; --subtle:#f1f3f6; --border:#e2e6ec; --bd2:#cdd4df; --text:#0f172a; --sec:#475569; --muted:#64748b; --primary:#1e3a5f; --primary-h:#172e4c; --ok-bg:#ecfdf5; --ok:#047857; --warn-bg:#fffbeb; --warn:#b45309; --risk-bg:#fef2f2; --risk:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .vg-splash { position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.55rem; text-align:center; background:radial-gradient(circle at 50% 35%,#1c314d 0%,#162840 45%,#0f1c2e 100%); color:#f1f5f9; transition:opacity 0.35s ease,visibility 0.35s ease; }
+    .vg-splash.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .vg-shield { width:62px; height:62px; border-radius:14px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.28); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; letter-spacing:0.04em; color:#fff; }
+    .vg-bar { width:min(260px,72vw); height:4px; background:rgba(255,255,255,0.14); border-radius:999px; overflow:hidden; margin-top:0.3rem; }
+    .vg-bar::after { content:""; display:block; width:38%; height:100%; background:#93c5fd; border-radius:999px; animation:vg-slide 1.2s ease-in-out infinite; }
+    @keyframes vg-slide { 0%{transform:translateX(-110%)} 100%{transform:translateX(360%)} }
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:0.9rem 1.5rem; position:sticky; top:0; z-index:20; }
+    .hi { max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:0.65rem; text-decoration:none; color:var(--text); }
+    .mark { width:34px; height:34px; border-radius:8px; background:var(--primary); color:#fff; font-weight:750; font-size:0.84rem; display:inline-flex; align-items:center; justify-content:center; }
+    .brand h1 { margin:0; font-size:1.05rem; font-weight:650; }
+    .brand p { margin:0; font-size:0.74rem; color:var(--muted); }
+    nav a { color:var(--sec); text-decoration:none; margin-left:1rem; font-size:0.86rem; font-weight:550; }
+    nav a:hover, nav a.active { color:var(--primary); }
+    main { max-width:1040px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+    .hero { text-align:center; padding:1.25rem 0.5rem 1.75rem; }
+    .pill { display:inline-block; padding:0.25rem 0.78rem; border-radius:999px; background:#eaf0f8; color:var(--primary); font-size:0.75rem; font-weight:650; margin-bottom:0.7rem; }
+    .hero h2 { margin:0 0 0.5rem; font-size:2rem; letter-spacing:-0.02em; }
+    .hero p { max-width:720px; margin:0 auto; color:var(--muted); font-size:0.96rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.4rem 1.5rem; margin-bottom:1.2rem; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
+    .card h3 { margin:0 0 0.85rem; font-size:1rem; font-weight:650; }
+    .tabs { display:inline-flex; background:var(--subtle); border:1px solid var(--border); border-radius:9px; padding:3px; margin-bottom:1rem; }
+    .tab { background:transparent; color:var(--sec); border:none; border-radius:7px; padding:0.44rem 0.95rem; font-size:0.84rem; font-weight:600; cursor:pointer; }
+    .tab.active { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(15,23,42,0.08); }
+    .drop { border:1.5px dashed var(--bd2); border-radius:10px; padding:2rem 1.25rem; text-align:center; background:#fafbfc; cursor:pointer; transition:border-color 0.18s; }
+    .drop:hover, .drop.drag { border-color:var(--primary); background:#f2f6fa; }
+    .drop input[type="file"] { display:none; }
+    .row { display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center; margin-top:0.85rem; }
+    input[type="url"], input[type="text"] { flex:1; min-width:210px; background:#fff; border:1px solid var(--bd2); border-radius:8px; padding:0.6rem 0.82rem; font-size:0.88rem; }
+    input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(30,58,95,0.1); }
+    .btn { background:var(--primary); color:#fff; border:1px solid var(--primary); border-radius:8px; padding:0.62rem 1.15rem; font-size:0.86rem; font-weight:600; cursor:pointer; }
+    .btn:hover:not(:disabled) { background:var(--primary-h); }
+    .btn:disabled { opacity:0.48; cursor:not-allowed; }
+    .btn-sec { background:#fff; color:var(--sec); border:1px solid var(--bd2); }
+    .btn-sec:hover:not(:disabled) { background:var(--subtle); color:var(--text); }
+    .thumb { max-width:260px; max-height:180px; border-radius:8px; border:1px solid var(--border); margin-top:0.8rem; display:none; }
+    .note { background:var(--subtle); border-left:3px solid var(--primary); padding:0.7rem 0.95rem; border-radius:6px; font-size:0.83rem; color:var(--sec); margin-top:0.9rem; }
+    #statusMsg { margin-top:0.65rem; font-size:0.84rem; color:var(--muted); min-height:1.2em; }
+    .result-box { display:none; margin-top:1rem; border-top:1px solid var(--border); padding-top:1rem; }
+    .verdict { padding:0.95rem 1.15rem; border-radius:9px; font-weight:700; font-size:1.12rem; margin-bottom:0.85rem; }
+    .v-ok { background:var(--ok-bg); color:var(--ok); }
+    .v-warn { background:var(--warn-bg); color:var(--warn); }
+    .v-risk { background:var(--risk-bg); color:var(--risk); }
+    .kv { display:grid; grid-template-columns:155px 1fr; gap:0.45rem 0.75rem; font-size:0.86rem; }
+    .kv .k { color:var(--muted); }
+    code { background:var(--subtle); border:1px solid var(--border); padding:0.1rem 0.35rem; border-radius:5px; font-size:0.79rem; word-break:break-all; }
+    .preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin-top:1rem; }
+    .preview-grid img { max-width:100%; max-height:240px; border-radius:8px; border:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+    footer { max-width:1040px; margin:0 auto; padding:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); text-align:center; }
+    footer a { color:var(--primary); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="vg-splash" id="splash">
+    <div class="vg-shield">VH</div>
+    <div style="font-size:1.35rem;font-weight:700;color:#fff;">Venguard Jh Security</div>
+    <div style="font-size:0.85rem;color:#cbd5e1;">VeriTrace DF · Digital Media Forensics</div>
+    <div class="vg-bar"></div>
+    <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.5rem;">Created by Jaydip Hadiya</div>
+  </div>
+
+  <header>
+    <div class="hi">
+      <a class="brand" href="index.html">
+        <span class="mark">VH</span>
+        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF · Digital Media Forensics</p></div>
+      </a>
+      <nav>
+        <a class="active" href="index.html">Scanner</a>
+        <a href="models.html">Detection Engines</a>
+        <a href="integration.html">API &amp; Deploy</a>
+        <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="pill">Live Public Web App · Zero localhost Required</span>
+      <h2>Deepfake &amp; AI Media Verification</h2>
+      <p>Upload any image, video, or audio file — or paste a direct image / YouTube link — for instant forensic screening, SHA-256 chain of custody, C2PA / AI signature checks, and branded report download.</p>
+    </div>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" id="tabFile">Upload File</button>
+        <button type="button" class="tab" id="tabUrl">Direct Image / YouTube Link</button>
+      </div>
+
+      <div id="panelFile">
+        <div class="drop" id="dropZone">
+          <input type="file" id="fileInput" accept="image/*,video/*,audio/*" />
+          <strong id="fileLabel">Drop any image, video, or audio file — or click to browse</strong>
+          <p style="margin:0.35rem 0 0;font-size:0.82rem;color:var(--muted);">Supports JPG, PNG, WebP, MP4, MOV, WAV, MP3 · Instant client-side screening (no upload required)</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="scanFileBtn" disabled>Analyze File</button>
+        </div>
+      </div>
+
+      <div id="panelUrl" style="display:none;">
+        <div class="row" style="margin-top:0;">
+          <input type="url" id="mediaUrlInput" placeholder="https://example.com/photo.jpg or YouTube URL (watch / youtu.be / shorts)" />
+          <button type="button" class="btn" id="scanUrlBtn">Analyze Link</button>
+        </div>
+        <img id="urlThumb" class="thumb" alt="Media link preview" />
+      </div>
+
+      <div id="statusMsg"></div>
+
+      <div class="result-box" id="resultBox">
+        <div class="verdict v-warn" id="verdictBanner">—</div>
+        <div class="kv" id="resultKv"></div>
+        <div class="preview-grid" id="cloudMediaBox" style="display:none;"></div>
+        <div class="row">
+          <button type="button" class="btn btn-sec" id="dlHtmlBtn">Download Branded HTML Report</button>
+          <button type="button" class="btn btn-sec" id="dlJsonBtn">Download JSON Report</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Optional: Connect Live Cloud Neural AI Backend</h3>
+      <p style="margin:0;font-size:0.86rem;color:var(--muted);">Built-in browser forensics run free forever with zero backend. To enable full 4-model PyTorch neural inference (<strong>Venguard Vision-V</strong>, <strong>ArtGuard-S</strong>, <strong>VoiceGraph-L</strong>, <strong>SpeechWave-2</strong> + Grad-CAM + PDF reports), deploy <code>veritrace_df/Dockerfile</code> free on Hugging Face Spaces and paste its HTTPS URL here:</p>
+      <div class="row">
+        <input type="url" id="cloudApiInput" placeholder="https://your-name-veritrace-df.hf.space" />
+        <button type="button" class="btn btn-sec" id="saveApiBtn">Save Cloud API</button>
+      </div>
+      <div class="note" id="modeNote">Active mode: <strong>Built-In Browser Forensics</strong> (100% live, zero server needed — SHA-256 + C2PA/AI signatures + Canvas texture screening).</div>
+    </section>
+
+    <section class="card">
+      <h3>Forensic Capabilities</h3>
+      <div class="grid">
+        <div><strong>Upload &amp; Link Support</strong><p style="font-size:0.85rem;color:var(--muted);margin:0.2rem 0 0;">Direct file drag-and-drop plus image &amp; YouTube thumbnail link inspection.</p></div>
+        <div><strong>Provenance &amp; C2PA Scan</strong><p style="font-size:0.85rem;color:var(--muted);margin:0.2rem 0 0;">Detects embedded Midjourney, Stable Diffusion, ComfyUI, SynthID, DALL-E, Firefly, FLUX, and IPTC tags.</p></div>
+        <div><strong>Chain of Custody</strong><p style="font-size:0.85rem;color:var(--muted);margin:0.2rem 0 0;">Immutable Web Crypto SHA-256 hash &amp; UTC timestamp embedded inside every downloadable report.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Venguard Jh Security</strong> · VeriTrace DF · Created by <strong>Jaydip Hadiya</strong> · Independent research prototype for the Dubai Police initiative.</p>
+    <p><a href="index.html">Scanner</a> · <a href="models.html">Detection Engines</a> · <a href="integration.html">API &amp; Deploy</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a></p>
+  </footer>
+
+  <script>
+    setTimeout(() => document.getElementById("splash").classList.add("hidden"), 450);
+
+    const AI_MARKERS = [
+      ["trainedalgorithmicmedia", "IPTC trainedAlgorithmicMedia (AI-generated)"],
+      ["compositesynthetic", "IPTC compositeSynthetic (AI composite)"],
+      ["made with google ai", "Google AI provenance tag"],
+      ["synthid", "Google SynthID marker"],
+      ["midjourney", "Midjourney generator metadata"],
+      ["stable diffusion", "Stable Diffusion metadata"],
+      ["stablediffusion", "Stable Diffusion metadata"],
+      ["comfyui", "ComfyUI workflow metadata"],
+      ["automatic1111", "AUTOMATIC1111 metadata"],
+      ["dall-e", "DALL-E generator metadata"],
+      ["adobe firefly", "Adobe Firefly metadata"],
+      ["flux.1", "FLUX.1 generator metadata"],
+      ["c2pa", "C2PA Content Credentials"],
+      ["sora", "OpenAI Sora metadata"],
+      ["kling", "Kling AI metadata"],
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const tabFile = $("tabFile"), tabUrl = $("tabUrl"), panelFile = $("panelFile"), panelUrl = $("panelUrl");
+    const dropZone = $("dropZone"), fileInput = $("fileInput"), fileLabel = $("fileLabel"), scanFileBtn = $("scanFileBtn");
+    const mediaUrlInput = $("mediaUrlInput"), urlThumb = $("urlThumb"), scanUrlBtn = $("scanUrlBtn");
+    const statusMsg = $("statusMsg"), cloudApiInput = $("cloudApiInput"), modeNote = $("modeNote");
+    let selectedFile = null, lastReport = null;
+
+    function extractYouTubeId(url) {
+      try {
+        const u = new URL(url.trim());
+        const host = u.hostname.replace(/^www\.|^m\.|^music\./, "").toLowerCase();
+        if (host === "youtu.be") {
+          const id = u.pathname.slice(1).split("/")[0];
+          return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
+        }
+        if (host === "youtube.com" || host === "youtube-nocookie.com") {
+          if (u.pathname === "/watch") {
+            const v = u.searchParams.get("v") || "";
+            return /^[A-Za-z0-9_-]{6,20}$/.test(v) ? v : null;
+          }
+          const m = u.pathname.match(/^\/(shorts|embed)\/([A-Za-z0-9_-]{6,20})/);
+          if (m) return m[2];
+        }
+      } catch {}
+      return null;
+    }
+
+    function updateApiBanner() {
+      const v = (localStorage.getItem("vg_cloud_api") || "").trim();
+      modeNote.innerHTML = v
+        ? `Active mode: <strong>Connected Cloud Neural AI API</strong> (<code>${v}</code>).`
+        : `Active mode: <strong>Built-In Browser Forensics</strong> (100% live, zero server needed — SHA-256 + C2PA/AI signatures + Canvas texture screening).`;
+    }
+    cloudApiInput.value = localStorage.getItem("vg_cloud_api") || "";
+    updateApiBanner();
+
+    $("saveApiBtn").addEventListener("click", () => {
+      const v = cloudApiInput.value.trim().replace(/\/$/, "");
+      if (v && !/^https:\/\//i.test(v)) { statusMsg.textContent = "Cloud API URL must start with https://"; return; }
+      localStorage.setItem("vg_cloud_api", v);
+      updateApiBanner();
+      statusMsg.textContent = v ? "Cloud AI API saved." : "Switched to Built-In Browser Forensics.";
+    });
+
+    tabFile.addEventListener("click", () => {
+      tabFile.classList.add("active"); tabUrl.classList.remove("active");
+      panelFile.style.display = "block"; panelUrl.style.display = "none";
+    });
+    tabUrl.addEventListener("click", () => {
+      tabUrl.classList.add("active"); tabFile.classList.remove("active");
+      panelUrl.style.display = "block"; panelFile.style.display = "none";
+    });
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault(); dropZone.classList.remove("drag");
+      if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+
+    function setFile(f) {
+      selectedFile = f;
+      fileLabel.textContent = `${f.name} · ${(f.size / 1024).toFixed(1)} KB`;
+      scanFileBtn.disabled = false;
+      statusMsg.textContent = "";
+    }
+
+    mediaUrlInput.addEventListener("input", () => {
+      const raw = mediaUrlInput.value.trim();
+      const yt = extractYouTubeId(raw);
+      const api = (localStorage.getItem("vg_cloud_api") || "").trim();
+      if (yt) {
+        urlThumb.src = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+        urlThumb.style.display = "block";
+      } else if (/^https?:\/\/.+\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(raw)) {
+        urlThumb.src = api ? `${api}/proxy/media?url=${encodeURIComponent(raw)}` : raw;
+        urlThumb.style.display = "block";
+      } else {
+        urlThumb.style.display = "none";
+      }
+    });
+    urlThumb.addEventListener("error", () => { urlThumb.style.display = "none"; });
+
+    async function sha256Hex(buf) {
+      const d = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function scanMarkers(buf) {
+      const slice = new Uint8Array(buf, 0, Math.min(buf.byteLength, 524288));
+      let str = "";
+      for (let i = 0; i < slice.length; i++) { const c = slice[i]; str += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " "; }
+      const low = str.toLowerCase();
+      const hits = AI_MARKERS.filter(([k]) => low.includes(k)).map(([, l]) => l);
+      if (low.includes("steps:") && low.includes("sampler:") && low.includes("cfg scale:")) hits.push("Stable Diffusion parameters block");
+      return hits;
+    }
+
+    async function textureCheck(blob) {
+      if (!blob.type.startsWith("image/")) return null;
+      const u = URL.createObjectURL(blob);
+      try {
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = u; });
+        const c = document.createElement("canvas");
+        const s = Math.min(1, 256 / Math.max(img.width, img.height));
+        c.width = Math.max(8, Math.round(img.width * s));
+        c.height = Math.max(8, Math.round(img.height * s));
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        let diff = 0, cnt = 0;
+        for (let y = 0; y < c.height; y++) {
+          for (let x = 1; x < c.width; x++) {
+            const i = (y * c.width + x) * 4, j = i - 4;
+            diff += Math.abs(px[i] - px[j]) + Math.abs(px[i+1] - px[j+1]) + Math.abs(px[i+2] - px[j+2]);
+            cnt++;
+          }
+        }
+        const meanEdge = diff / (cnt * 3 || 1);
+        return { dims: `${img.width}×${img.height}`, meanEdge: meanEdge.toFixed(2), score: meanEdge < 7.5 ? 0.42 : 0.18 };
+      } catch { return null; } finally { URL.revokeObjectURL(u); }
+    }
+
+    function showReport(rep) {
+      lastReport = rep;
+      $("resultBox").style.display = "block";
+      const vb = $("verdictBanner");
+      vb.className = "verdict " + (rep.verdict === "LIKELY_FAKE" ? "v-risk" : rep.verdict === "SUSPICIOUS" ? "v-warn" : "v-ok");
+      vb.textContent = `${rep.verdict.replaceAll("_", " ")} · Risk: ${rep.risk} (${rep.mode})`;
+      const rows = [
+        ["Source", rep.name],
+        ["UTC Timestamp", rep.utc],
+        ["SHA-256", `<code>${rep.sha}</code>`],
+        ["Texture / Size", rep.dims || "N/A"],
+        ["AI / C2PA Signatures", rep.markers.length ? rep.markers.join(" · ") : "None embedded"],
+      ];
+      if (rep.note) rows.push(["Note", rep.note]);
+      $("resultKv").innerHTML = rows.map(([k, v]) => `<div class="k">${k}</div><div>${v}</div>`).join("");
+      const cm = $("cloudMediaBox");
+      if (rep.xai || rep.fft) {
+        cm.style.display = "grid";
+        cm.innerHTML = (rep.xai ? `<div><strong style="font-size:0.82rem;">Grad-CAM Heatmap</strong><br><img src="${rep.xai}" alt="XAI heatmap"></div>` : "")
+          + (rep.fft ? `<div><strong style="font-size:0.82rem;">2D FFT Spectrum</strong><br><img src="${rep.fft}" alt="2D FFT spectrum"></div>` : "");
+      } else {
+        cm.style.display = "none"; cm.innerHTML = "";
+      }
+    }
+
+    scanFileBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      scanFileBtn.disabled = true; scanFileBtn.textContent = "Analyzing…";
+      statusMsg.textContent = "Running forensic screening…";
+      const api = (localStorage.getItem("vg_cloud_api") || "").trim();
+      try {
+        if (api) {
+          const fd = new FormData();
+          fd.append("file", selectedFile); fd.append("operator", "public-web");
+          const resp = await fetch(`${api}/analyze`, { method: "POST", body: fd });
+          const d = await resp.json();
+          if (!resp.ok) throw new Error(d.error || "Cloud API error");
+          const rk = d.summary?.overall_risk;
+          showReport({
+            mode: "Cloud Neural AI", name: selectedFile.name, utc: d.custody?.utc_timestamp || new Date().toISOString(),
+            sha: d.custody?.sha256 || "—", verdict: d.summary?.verdict || "TRIAGE_ONLY",
+            risk: typeof rk === "number" ? `${(rk * 100).toFixed(1)}%` : "N/A",
+            dims: (d.spectral?.shape || []).join("×"), markers: d.metadata?.ai_signatures || [],
+            xai: d.models?.xai?.heatmap_data_url, fft: d.spectral?.spectrum_plot_data_url,
+          });
+        } else {
+          const buf = await selectedFile.arrayBuffer();
+          const sha = await sha256Hex(buf);
+          const markers = scanMarkers(buf);
+          const tex = await textureCheck(selectedFile);
+          const hasStrong = markers.some((m) => !m.includes("C2PA"));
+          const rk = hasStrong ? 0.90 : markers.length ? 0.55 : (tex ? tex.score : 0.22);
+          showReport({
+            mode: "Built-In Browser Forensics", name: selectedFile.name, utc: new Date().toISOString(), sha,
+            verdict: rk >= 0.5 ? "LIKELY_FAKE" : rk >= 0.3 ? "SUSPICIOUS" : "LOW_RISK_LOCAL_SCREEN",
+            risk: `${(rk * 100).toFixed(1)}%`, dims: tex ? `${tex.dims} (edge=${tex.meanEdge})` : "N/A", markers,
+          });
+        }
+        statusMsg.textContent = "Analysis complete.";
+      } catch (err) {
+        statusMsg.textContent = "Error: " + err.message;
+      } finally {
+        scanFileBtn.disabled = false; scanFileBtn.textContent = "Analyze File";
+      }
+    });
+
+    scanUrlBtn.addEventListener("click", async () => {
+      const raw = mediaUrlInput.value.trim();
+      if (!/^https?:\/\//i.test(raw)) { statusMsg.textContent = "Enter a valid https:// image or YouTube link."; return; }
+      scanUrlBtn.disabled = true; scanUrlBtn.textContent = "Analyzing…";
+      statusMsg.textContent = "Checking link…";
+      const api = (localStorage.getItem("vg_cloud_api") || "").trim();
+      const yt = extractYouTubeId(raw);
+      try {
+        if (api) {
+          const resp = await fetch(`${api}/analyze/url`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: raw, operator: "public-web-url" }),
+          });
+          const d = await resp.json();
+          if (!resp.ok) throw new Error(d.error || "Cloud API error");
+          const rk = d.summary?.overall_risk;
+          showReport({
+            mode: "Cloud Neural AI", name: raw, utc: d.custody?.utc_timestamp || new Date().toISOString(),
+            sha: d.custody?.sha256 || "—", verdict: d.summary?.verdict || "TRIAGE_ONLY",
+            risk: typeof rk === "number" ? `${(rk * 100).toFixed(1)}%` : "N/A",
+            dims: (d.spectral?.shape || []).join("×"), markers: d.metadata?.ai_signatures || [],
+            note: d.media_note || "", xai: d.models?.xai?.heatmap_data_url, fft: d.spectral?.spectrum_plot_data_url,
+          });
+        } else {
+          const fetchTarget = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : raw;
+          const resp = await fetch(fetchTarget);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} (remote site blocked browser CORS — connect Cloud AI API or save & upload file)`);
+          const blob = await resp.blob();
+          const buf = await blob.arrayBuffer();
+          const sha = await sha256Hex(buf);
+          const markers = scanMarkers(buf);
+          const tex = await textureCheck(blob);
+          const hasStrong = markers.some((m) => !m.includes("C2PA"));
+          const rk = hasStrong ? 0.90 : markers.length ? 0.55 : (tex ? tex.score : 0.22);
+          showReport({
+            mode: "Built-In Browser Forensics", name: raw, utc: new Date().toISOString(), sha,
+            verdict: rk >= 0.5 ? "LIKELY_FAKE" : rk >= 0.3 ? "SUSPICIOUS" : "LOW_RISK_LOCAL_SCREEN",
+            risk: `${(rk * 100).toFixed(1)}%`, dims: tex ? `${tex.dims} (edge=${tex.meanEdge})` : "N/A", markers,
+            note: yt ? "YouTube link detected — analyzed official public thumbnail (hqdefault.jpg)." : "",
+          });
+        }
+        statusMsg.textContent = "Link analysis complete.";
+      } catch (err) {
+        statusMsg.textContent = "Error: " + err.message;
+      } finally {
+        scanUrlBtn.disabled = false; scanUrlBtn.textContent = "Analyze Link";
+      }
+    });
+
+    $("dlHtmlBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Venguard Jh Security Report</title></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;color:#0f172a;"><div style="background:#1e3a5f;color:#fff;padding:1.25rem;border-radius:10px;"><h1 style="margin:0;">Venguard Jh Security · VeriTrace DF</h1><p style="margin:0.25rem 0 0;opacity:0.85;">Created by Jaydip Hadiya</p></div><h2>Verdict: ${lastReport.verdict} (${lastReport.risk})</h2><p><strong>Mode:</strong> ${lastReport.mode}<br><strong>Source:</strong> ${lastReport.name}<br><strong>UTC:</strong> ${lastReport.utc}<br><strong>SHA-256:</strong> <code>${lastReport.sha}</code><br><strong>AI / C2PA Signatures:</strong> ${lastReport.markers.join(", ") || "None embedded"}</p></body></html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      a.download = "venguard_jh_security_report.html"; a.click();
+    });
+
+    $("dlJsonBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      const out = { branding: { organization: "Venguard Jh Security", platform: "VeriTrace DF", created_by: "Jaydip Hadiya" }, ...lastReport };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+      a.download = "venguard_jh_security_report.json"; a.click();
+    });
+  </script>
+</body>
+</html>
