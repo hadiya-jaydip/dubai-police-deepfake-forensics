@@ -235,14 +235,15 @@ def _run_single_view(processor: Any, model: Any, rgb_img: Any) -> Tuple[float, D
 
 
 def _fuse_model_scores(weighted_items: List[Tuple[str, float]]) -> float:
-    """Weighted average + max-detector escalation so one strong hit isn't drowned out."""
+    """Calibrated weighted consensus to avoid single-model false positives on real photos."""
     if not weighted_items:
         return 0.0
     total_w = sum(_MODEL_WEIGHTS.get(mid, 0.25) for mid, _ in weighted_items) or 1.0
     w_avg = sum(_MODEL_WEIGHTS.get(mid, 0.25) * score for mid, score in weighted_items) / total_w
-    max_score = max(score for _, score in weighted_items)
-    if max_score >= 0.60:
-        return min(1.0, max(w_avg, 0.70 * max_score + 0.30 * w_avg))
+    scores = [score for _, score in weighted_items]
+    # Only escalate slightly when ALL active models agree the image is likely synthetic
+    if len(scores) >= 2 and min(scores) >= 0.55:
+        return min(1.0, max(w_avg, 0.65 * max(scores) + 0.35 * w_avg))
     return w_avg
 
 
@@ -289,7 +290,7 @@ def score_pil_image(pil_img: Any, model_ids: Optional[List[str]] = None) -> Dict
                     "full_frame_risk": round(full_prob, 4),
                     "face_crop_risk": round(crop_prob, 4) if crop_prob is not None else None,
                     "view_used": view_used,
-                    "label": "FAKE" if final_prob >= 0.50 else ("SUSPICIOUS" if final_prob >= 0.30 else "REAL"),
+                    "label": "FAKE" if final_prob >= 0.72 else ("SUSPICIOUS" if final_prob >= 0.45 else "REAL"),
                     "raw_labels": raw_full,
                 }
             )
@@ -438,7 +439,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             "faces_detected_frames": faces_seen,
             "risk_score": video_risk,
             "real_score": round(1.0 - video_risk, 4) if video_risk is not None else None,
-            "label": ("FAKE" if video_risk >= 0.50 else ("SUSPICIOUS" if video_risk >= 0.30 else "REAL")) if video_risk is not None else "UNKNOWN",
+            "label": ("FAKE" if video_risk >= 0.72 else ("SUSPICIOUS" if video_risk >= 0.45 else "REAL")) if video_risk is not None else "UNKNOWN",
             "sub_models": last_sub_models,
             "timeline": timeline,
             "availability": _check_availability(),
@@ -472,7 +473,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
                     "face_detected": res["face_detected"],
                     "risk_score": score,
                     "real_score": round(1.0 - score, 4),
-                    "label": "FAKE" if score >= 0.50 else ("SUSPICIOUS" if score >= 0.30 else "REAL"),
+                    "label": "FAKE" if score >= 0.72 else ("SUSPICIOUS" if score >= 0.45 else "REAL"),
                     "sub_models": res["sub_models"],
                     "timeline": [
                         {
