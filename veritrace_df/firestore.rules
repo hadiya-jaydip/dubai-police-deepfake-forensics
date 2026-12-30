@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// ===============================================================
+// Venguard Jh Security — VeriTrace DF
+// Cloud Firestore Security Rules (v2 Prototype)
+// ===============================================================
+//
+// Privacy & Data Minimization Invariant:
+//   Online storage contains ONLY privacy-safe numeric scan metrics
+//   and aggregate counters. NO raw media, NO base64 images, NO URLs,
+//   NO filenames, NO file hashes, and NO PII may be stored here.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (must match request.auth.uid)
+// Purpose: Owner-scoped numeric scan summary counters (NO role/PII fields).
+// Access: Authenticated owner read / create / update; delete denied.
+// Fields (exact schema, all required):
+//   - totalScans: int (required, 0..1000000000) - Total completed scans by owner
+//   - flaggedCount: int (required, 0..totalScans) - Total flagged scans
+//   - escalatedCount: int (required, 0..totalScans) - Total escalated scans
+//   - avgLatencyMs: number (required, 0..600000) - Average scan latency in ms
+//   - updatedAt: timestamp (required, recent <= request.time, non-decreasing on update)
+//
+// Collection: metrics
+// Document ID: {metricId} (auto-generated or client-provided ID)
+// Purpose: Append-only, privacy-safe numeric scan telemetry per user.
+// Access: Authenticated owner create / read (including uid-scoped queries);
+//         update and delete denied (immutable audit metrics).
+// Fields (exact schema, all required):
+//   - uid: string (required, immutable, must equal request.auth.uid, 1..128 chars)
+//   - riskScore: number (required, 0.0..1.0) - Combined forensic risk score
+//   - latencyMs: number (required, 0..600000) - Scan latency in milliseconds
+//   - anomalyCount: int (required, 0..1000) - Count of detected anomalies
+//   - channel: string (required, allowlisted enum, 1..40 chars) - Intake channel label
+//   - verdict: string (required, enum: LIKELY_REAL | SUSPICIOUS | LIKELY_FAKE | TRIAGE_ONLY)
+//   - createdAt: timestamp (required, immutable, recent <= request.time)
+//
+// Collection: globalStats
+// Document ID: summary (singleton document only; all other IDs denied)
+// Purpose: Read-only system-wide aggregate counters updated solely by
+//          trusted backend / Firebase Admin SDK.
+// Access: Authenticated read; all client writes denied.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated caller owns the path-scoped user document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated caller owns the existing document via its uid field.
+    // Kept concise so Firestore's static query planner validates where('uid', '==', uid) queries.
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Verify uid on create matches the authenticated caller
+    function uidUnchanged() {
+      return 'uid' in request.resource.data &&
+             request.resource.data.uid is string &&
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is never modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate exact schema keys (all required fields present, no extraneous fields)
+    function hasExactKeys(data, fields) {
+      return data.keys().hasAll(fields) &&
+             data.keys().hasOnly(fields);
+    }
+
+    // Validate bounded timestamp (prevents past/future timestamp spoofing).
+    // Use FieldValue.serverTimestamp() from clients so timestamp == request.time.
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(5, 'm') &&
+             time <= request.time;
+    }
+
+    // Validate integer counter within inclusive bounds
+    function isBoundedInt(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    // Validate numeric value (int or float) within inclusive bounds
+    // Note: comparisons automatically evaluate to false for NaN / out-of-range values.
+    function isBoundedNumber(value, minVal, maxVal) {
+      return value is number && value >= minVal && value <= maxVal;
+    }
+
+    // Validate short allowlisted intake channel string (no URLs, filenames, or base64)
+    function isValidChannel(channel) {
+      return channel is string &&
+             channel.size() > 0 &&
+             channel.size() <= 40 &&
+             channel in [
+               'Citizen Portal',
+               'X / Twitter',
+               'Instagram',
+               'TikTok',
+               'Telegram / Broadcast',
+               'Direct Upload',
+               'Direct URL',
+               'Web Upload',
+               'YouTube',
+               'WhatsApp',
+               'Facebook',
+               'Embed Widget',
+               'API',
+               'CLI',
+               'Other'
+             ];
+    }
+
+    // Validate forensic triage verdict enum (aligned with pipeline.py)
+    function isValidVerdict(verdict) {
+      return verdict is string &&
+             verdict in [
+               'LIKELY_REAL',
+               'SUSPICIOUS',
+               'LIKELY_FAKE',
+               'TRIAGE_ONLY'
+             ];
+    }
+
+    // ===============================================================
+    // Domain Validators (called on BOTH create and update)
+    // ===============================================================
+
+    // Strict validator for users/{uid} numeric summary document.
+    // Explicitly forbids role/permission fields, PII, media, URLs, and filenames.
+    function isValidUserSummary(data) {
+      return hasExactKeys(data, [
+               'totalScans',
+               'flaggedCount',
+               'escalatedCount',
+               'avgLatencyMs',
+               'updatedAt'
+             ]) &&
+             isBoundedInt(data.totalScans, 0, 1000000000) &&
+             isBoundedInt(data.flaggedCount, 0, data.totalScans) &&
+             isBoundedInt(data.escalatedCount, 0, data.totalScans) &&
+             isBoundedNumber(data.avgLatencyMs, 0, 600000) &&
+             isRecent(data.updatedAt);
+    }
+
+    // Strict validator for metrics/{metricId} immutable scan telemetry document.
+    function isValidMetric(data) {
+      return hasExactKeys(data, [
+               'uid',
+               'riskScore',
+               'latencyMs',
+               'anomalyCount',
+               'channel',
+               'verdict',
+               'createdAt'
+             ]) &&
+             data.uid is string &&
+             data.uid.size() > 0 &&
+             data.uid.size() <= 128 &&
+             data.uid == request.auth.uid &&
+             isBoundedNumber(data.riskScore, 0.0, 1.0) &&
+             isBoundedNumber(data.latencyMs, 0, 600000) &&
+             isBoundedInt(data.anomalyCount, 0, 1000) &&
+             isValidChannel(data.channel) &&
+             isValidVerdict(data.verdict) &&
+             isRecent(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User numeric profile summary (owner-only; no role self-escalation; no delete)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+                       isValidUserSummary(request.resource.data);
+      allow update: if isOwner(uid) &&
+                       isValidUserSummary(request.resource.data) &&
+                       request.resource.data.updatedAt >= resource.data.updatedAt;
+      allow delete: if false;
+    }
+
+    // Privacy-safe scan telemetry metrics (owner create/read; immutable audit log)
+    // Supports queries scoped with: where('uid', '==', request.auth.uid)
+    match /metrics/{metricId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() &&
+                       uidUnchanged() &&
+                       isValidMetric(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // System-wide aggregate counters (authenticated read-only; backend Admin SDK writes only)
+    match /globalStats/summary {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Default-Deny Catch-All
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
