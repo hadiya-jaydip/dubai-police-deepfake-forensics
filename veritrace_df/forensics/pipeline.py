@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import copy
+import threading
+import time
+from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .custody import create_custody_record
 from .metadata import inspect_metadata
@@ -14,6 +18,17 @@ AudioHook = Callable[[Path], Dict[str, Any]]
 XAIHook = Callable[[Path], Dict[str, Any]]
 
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
+_PIPELINE_MODE = "offline-first-multi-ai"
+_CACHE_MAX_SIZE = 32
+_CACHE_LOCK = threading.Lock()
+_RESULT_CACHE: "OrderedDict[Tuple[str, str], Dict[str, Any]]" = OrderedDict()
+_UNCACHEABLE_ENGINE_MODES = {"error_file_not_found", "neural_error", "video_decode_error"}
+
+
+def clear_result_cache() -> None:
+    """Clear the in-memory SHA-256 analysis result cache."""
+    with _CACHE_LOCK:
+        _RESULT_CACHE.clear()
 
 
 class VeriTracePipeline:
@@ -49,14 +64,41 @@ class VeriTracePipeline:
             for idx in range(5)
         ]
 
+    def _cache_mode_key(self) -> str:
+        return (
+            f"{_PIPELINE_MODE}"
+            f":v{int(self.visual_hook is not None)}"
+            f"a{int(self.audio_hook is not None)}"
+            f"x{int(self.xai_hook is not None)}"
+        )
+
     def analyze(
         self,
         file_path: str | Path,
         operator: str = "system",
         notes: str = "",
+        use_cache: bool = True,
     ) -> Dict[str, Any]:
+        t0 = time.perf_counter()
         target = Path(file_path).expanduser().resolve()
         custody = create_custody_record(target, operator=operator, notes=notes)
+        cache_key = (custody.sha256, self._cache_mode_key())
+
+        if use_cache:
+            with _CACHE_LOCK:
+                cached = _RESULT_CACHE.get(cache_key)
+                if cached is not None:
+                    _RESULT_CACHE.move_to_end(cache_key)
+                    hit = copy.deepcopy(cached)
+            if cached is not None:
+                hit["custody"] = custody.to_dict()
+                if isinstance(hit.get("spectral"), dict) and "source" in hit["spectral"]:
+                    hit["spectral"]["source"] = str(target)
+                hit_summary = hit.setdefault("summary", {})
+                hit_summary["cache_hit"] = True
+                hit_summary["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+                return hit
+
         metadata = inspect_metadata(target)
 
         if target.suffix.lower() in _IMAGE_EXTENSIONS:
@@ -122,9 +164,10 @@ class VeriTracePipeline:
         else:
             verdict = "LIKELY_REAL"
 
-        return {
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        result: Dict[str, Any] = {
             "service": "veritrace-df",
-            "mode": "offline-first-multi-ai",
+            "mode": _PIPELINE_MODE,
             "custody": custody.to_dict(),
             "metadata": metadata.to_dict(),
             "spectral": spectral,
@@ -142,5 +185,23 @@ class VeriTracePipeline:
                 "anomaly_count": len(metadata.anomalies),
                 "ai_signature_count": len(metadata.ai_signatures),
                 "status": "model_scored" if overall_risk is not None else "triage_only",
+                "elapsed_ms": elapsed_ms,
+                "cache_hit": False,
             },
         }
+
+        should_cache = (
+            use_cache
+            and not (isinstance(spectral, dict) and spectral.get("error"))
+            and visual_result.get("engine_mode") not in _UNCACHEABLE_ENGINE_MODES
+            and audio_result.get("engine_mode") not in _UNCACHEABLE_ENGINE_MODES
+        )
+        if should_cache:
+            snapshot = copy.deepcopy(result)
+            with _CACHE_LOCK:
+                _RESULT_CACHE[cache_key] = snapshot
+                _RESULT_CACHE.move_to_end(cache_key)
+                while len(_RESULT_CACHE) > _CACHE_MAX_SIZE:
+                    _RESULT_CACHE.popitem(last=False)
+
+        return result
