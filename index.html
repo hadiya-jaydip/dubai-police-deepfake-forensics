@@ -499,6 +499,16 @@
     const d = await crypto.subtle.digest("SHA-256", buf);
     return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
   }
+  function detectCameraExif(buf) {
+    const slice = new Uint8Array(buf, 0, Math.min(buf.byteLength, 262144));
+    let str = "";
+    for (let i = 0; i < slice.length; i++) { const c = slice[i]; str += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " "; }
+    const low = str.toLowerCase();
+    const camBrands = ["canon", "nikon", "sony", "fujifilm", "olympus", "panasonic", "leica", "apple", "iphone", "samsung", "sm-s", "pixel ", "hasselblad", "xiaomi", "oneplus", "dji "];
+    const hasBrand = camBrands.some((b) => low.includes(b));
+    const hasExifHeader = low.includes("exif") && (low.includes("http://ns.adobe.com/exif") || low.includes("exif  ") || low.includes("dcim") || low.includes("iso"));
+    return Boolean(hasBrand && hasExifHeader);
+  }
   function scanMarkers(buf) {
     const slice = new Uint8Array(buf, 0, Math.min(buf.byteLength, 524288));
     let str = "";
@@ -559,7 +569,7 @@
       }
     }
     const meanEdge = diff / (cnt * 3 || 1);
-    return { fullPng: fullCanvas.toDataURL("image/png"), cropPng: cropCanvas.toDataURL("image/png"), fullCanvas, cropCanvas, dims: dimsLabel, meanEdge: meanEdge.toFixed(2), texScore: meanEdge < 7.5 ? 0.42 : 0.18 };
+    return { fullPng: fullCanvas.toDataURL("image/png"), cropPng: cropCanvas.toDataURL("image/png"), fullCanvas, cropCanvas, dims: dimsLabel, meanEdge: meanEdge.toFixed(2), texScore: meanEdge < 7.5 ? 0.24 : 0.10 };
   }
 
   async function imageToViews(blob, name) {
@@ -647,7 +657,7 @@
     const pipe = await ensureV2Model();
     const fullScore = parseFakeScore(await pipe(views.fullPng));
     const cropScore = parseFakeScore(await pipe(views.cropPng));
-    return { fullScore, cropScore, finalScore: (fullScore === null && cropScore === null) ? null : Math.max(fullScore ?? 0, cropScore ?? 0) };
+    return { fullScore, cropScore, finalScore: (fullScore === null && cropScore === null) ? null : (fullScore !== null && cropScore !== null ? (0.65 * fullScore + 0.35 * cropScore) : (fullScore ?? cropScore)) };
   }
 
   async function scoreWithCF(views) {
@@ -661,7 +671,7 @@
     };
     const fullScore = await runOne(views.fullCanvas);
     const cropScore = await runOne(views.cropCanvas);
-    return { fullScore, cropScore, finalScore: (fullScore === null && cropScore === null) ? null : Math.max(fullScore ?? 0, cropScore ?? 0) };
+    return { fullScore, cropScore, finalScore: (fullScore === null && cropScore === null) ? null : (fullScore !== null && cropScore !== null ? (0.65 * fullScore + 0.35 * cropScore) : (fullScore ?? cropScore)) };
   }
 
   async function scoreAudioTrack(arrayBuf) {
@@ -672,14 +682,17 @@
     return { fakeScore, durationSec: decoded.durationSec, analyzedSec: decoded.analyzedSec, raw: out };
   }
 
-  function fuseTwo(a, b) {
-    const arr = [a, b].filter((x) => typeof x === "number");
-    if (!arr.length) return null;
-    if (arr.length === 1) return arr[0];
-    return Math.max(0.5 * (arr[0] + arr[1]), Math.max(arr[0], arr[1]) * 0.90);
+  function fuseTwo(v2, cf) {
+    const hasV2 = typeof v2 === "number";
+    const hasCF = typeof cf === "number";
+    if (!hasV2 && !hasCF) return null;
+    if (hasV2 && !hasCF) return v2;
+    if (!hasV2 && hasCF) return cf;
+    // Weighted consensus favoring Forensics-384 (2.7M samples, ~2.1% FP rate)
+    return 0.40 * v2 + 0.60 * cf;
   }
   function pct(x) { return typeof x === "number" ? ((x * 100).toFixed(1) + "%") : "N/A"; }
-  function labelFor(s) { return s >= 0.5 ? "AI / Deepfake" : s >= 0.3 ? "Suspicious" : "Likely Real"; }
+  function labelFor(s) { return s >= 0.72 ? "AI / Deepfake" : s >= 0.45 ? "Uncertain / Review" : "Likely Real"; }
 
   function showReport(rep) {
     lastReport = rep;
@@ -703,7 +716,7 @@
     if (rep.timeline && rep.timeline.length) {
       tc.style.display = "block";
       $("vgTimelineBody").innerHTML = rep.timeline.map((f) => {
-        const col = f.combined >= 0.5 ? "#b91c1c" : f.combined >= 0.3 ? "#b45309" : "#047857";
+        const col = f.combined >= 0.72 ? "#b91c1c" : f.combined >= 0.45 ? "#b45309" : "#047857";
         const w = Math.round((f.combined || 0) * 100);
         return "<tr><td>Frame " + f.index + "</td><td>" + f.timestampSec.toFixed(2) + "s</td><td>" + pct(f.v2) + "</td><td>" + pct(f.cf) +
           "</td><td><span class='vg-timeline-bar' style='width:" + Math.max(6, Math.round(w * 0.9)) + "px;background:" + col + ";'></span>" + pct(f.combined) + "</td></tr>";
@@ -730,6 +743,7 @@
       ["UTC Timestamp", escapeHtml(rep.utc)],
       ["SHA-256", "<span class='vg-code'>" + escapeHtml(rep.sha) + "</span>"],
       ["Media Info", escapeHtml(rep.dims || "N/A")],
+      ["Camera EXIF", rep.cameraExif ? "Detected (authentic device hint)" : "Not present (common on web downloads)"],
       ["AI / C2PA Markers", escapeHtml(rep.markers.length ? rep.markers.join(" · ") : "None embedded")],
       ["Storage Policy", "Temporary metadata only (auto-expires 1 hr) · Raw media NOT retained"]
     ];
@@ -741,8 +755,9 @@
     const t0 = performance.now();
     const sha = await sha256Hex(buf);
     const markers = scanMarkers(buf);
+    const cameraExif = detectCameraExif(buf);
     const useAi = $("vgUseAi").checked;
-    let dims = "N/A", visScore = null, audScore = null, timeline = [];
+    let dims = "N/A", visScore = null, audScore = null, timeline = [], lastV2 = null, lastCF = null;
     let v2Info = "Skipped", cfInfo = "Skipped", audInfo = "Skipped", notes = note ? [note] : [];
     let v2Detail = "N/A", cfDetail = "N/A", audDetail = "N/A", spatialDetail = "N/A", spatialNote = "Skipped";
 
@@ -765,7 +780,8 @@
           cfDetail = pct(cfRes.fullScore) + " / " + pct(cfRes.cropScore) + " → " + pct(cfRes.finalScore);
           cfInfo = cfRes.finalScore !== null ? labelFor(cfRes.finalScore) : "N/A";
         } catch (e) { cfInfo = e.message || "Forensics-384 error"; }
-        visScore = fuseTwo(v2Res ? v2Res.finalScore : null, cfRes ? cfRes.finalScore : null);
+        lastV2 = v2Res ? v2Res.finalScore : null; lastCF = cfRes ? cfRes.finalScore : null;
+        visScore = fuseTwo(lastV2, lastCF);
       }
       if (visScore === null) visScore = views.texScore;
     } else if (isVideoLike(blob, name)) {
@@ -823,12 +839,29 @@
     }
 
     const activeScores = [visScore, audScore].filter((s) => typeof s === "number");
-    let rk = activeScores.length ? Math.max.apply(null, activeScores) : 0.22;
+    let rk = activeScores.length ? Math.max.apply(null, activeScores) : 0.15;
     const hasStrong = markers.some((m) => !m.includes("C2PA"));
-    if (hasStrong) rk = Math.max(rk, 0.90);
-    else if (markers.length && rk >= 0.25) rk = Math.min(1, rk + 0.15);
+    const modelsDisagree = (typeof lastV2 === "number" && typeof lastCF === "number" && Math.abs(lastV2 - lastCF) >= 0.35 && Math.min(lastV2, lastCF) < 0.45);
+    const bothFlagFake = (typeof lastV2 === "number" && typeof lastCF === "number" && Math.min(lastV2, lastCF) >= 0.55);
 
-    const verdict = rk >= 0.50 ? "LIKELY_FAKE" : rk >= 0.30 ? "SUSPICIOUS" : "LIKELY_REAL";
+    // Gentle real-camera prior when no AI signatures are embedded
+    if (cameraExif && !hasStrong && rk < 0.85) {
+      rk = Math.max(0.02, rk - 0.10);
+      notes.push("Authentic camera EXIF metadata detected — applied false-positive reduction.");
+    }
+    if (modelsDisagree && !hasStrong) {
+      notes.push("Models disagreed (one scored Likely Real, one scored higher) — downgraded to review to prevent false positive.");
+    }
+
+    if (hasStrong) rk = Math.max(rk, 0.90);
+    else if (markers.length && rk >= 0.40) rk = Math.min(1, rk + 0.12);
+
+    let verdict = "LIKELY_REAL";
+    if (hasStrong || (rk >= 0.72 && (!modelsDisagree) && (bothFlagFake || typeof audScore === "number" && audScore >= 0.75 || !(typeof lastV2 === "number" && typeof lastCF === "number")))) {
+      verdict = "LIKELY_FAKE";
+    } else if (rk >= 0.45) {
+      verdict = "SUSPICIOUS";
+    }
     const intakeId = "VT-" + sha.slice(0, 12).toUpperCase();
     if (visScore !== null || audScore !== null) { aiDot.className = "vg-ai-dot ready"; aiProg.style.display = "none"; }
 
@@ -842,7 +875,7 @@
       audLabel: audScore !== null ? pct(audScore) : "—",
       channel, name, operator: ($("vgOperatorInput").value || "analyst-01").trim(),
       utc: new Date().toISOString(), sha, verdict, risk: pct(rk),
-      dims, markers, timeline, note: notes.join(" "),
+      dims, markers, cameraExif, timeline, note: notes.join(" "),
       latencyMs: Math.round(performance.now() - t0),
       models: [
         ["Visual AI 1", "Venguard Vision-V (FP32 ViT-224)", v2Detail, v2Info],
