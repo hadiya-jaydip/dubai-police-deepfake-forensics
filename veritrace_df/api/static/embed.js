@@ -1,13 +1,13 @@
 /**
- * VeriTrace DF — Drop-In Embeddable Deepfake Scanner Widget
+ * VeriTrace DF — Clean Embeddable Deepfake Scanner Widget
  *
- * Usage on ANY website (2 lines of HTML):
+ * Usage on any website:
  *   <div id="veritrace-df-widget"></div>
  *   <script src="http://127.0.0.1:5000/embed.js" data-api="http://127.0.0.1:5000"></script>
  */
 (function () {
   const scriptEl = document.currentScript || document.querySelector('script[src*="embed.js"]');
-  const apiBase = (scriptEl && scriptEl.getAttribute("data-api")) || (window.location.origin);
+  const apiBase = (scriptEl && scriptEl.getAttribute("data-api")) || window.location.origin;
   const targetId = (scriptEl && scriptEl.getAttribute("data-target")) || "veritrace-df-widget";
   const host = document.getElementById(targetId);
   if (!host) return;
@@ -16,50 +16,53 @@
   shadow.innerHTML = `
     <style>
       .vt-box {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: #0f172a;
-        color: #e2e8f0;
-        border: 1px solid #334155;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #e2e6ec;
         border-radius: 12px;
-        padding: 16px;
-        max-width: 460px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+        padding: 18px;
+        max-width: 480px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       }
-      .vt-title { font-weight: 700; font-size: 15px; margin: 0 0 4px; color: #38bdf8; }
-      .vt-sub { font-size: 12px; color: #94a3b8; margin: 0 0 12px; }
+      .vt-title { font-weight: 650; font-size: 15px; margin: 0 0 2px; color: #0f172a; }
+      .vt-sub { font-size: 12px; color: #64748b; margin: 0 0 12px; }
       .vt-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-      .vt-file, .vt-url { flex: 1; font-size: 12px; color: #cbd5e1; }
-      .vt-url { background: #070d19; border: 1px solid #334155; border-radius: 6px; padding: 7px 9px; color: #e2e8f0; }
+      .vt-file, .vt-url { flex: 1; font-size: 12px; color: #334155; }
+      .vt-url { background: #fff; border: 1px solid #cdd4df; border-radius: 7px; padding: 7px 10px; }
+      .vt-url:focus { outline: none; border-color: #1e3a5f; }
       .vt-btn {
-        background: #38bdf8;
-        color: #082f49;
+        background: #1e3a5f;
+        color: #ffffff;
         border: none;
-        border-radius: 8px;
-        padding: 8px 14px;
-        font-weight: 700;
+        border-radius: 7px;
+        padding: 8px 13px;
+        font-weight: 600;
         font-size: 12px;
         cursor: pointer;
+        transition: background 0.16s ease;
       }
-      .vt-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-      .vt-out { margin-top: 12px; font-size: 12px; border-top: 1px solid #1e293b; padding-top: 10px; display: none; }
-      .vt-verdict { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
-      .vt-real { color: #22c55e; }
-      .vt-warn { color: #f59e0b; }
-      .vt-fake { color: #ef4444; }
-      .vt-meta { color: #94a3b8; font-size: 11px; word-break: break-all; }
-      .vt-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(56,189,248,0.25); border-top-color: #38bdf8; border-radius: 50%; animation: vt-r 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+      .vt-btn:hover:not(:disabled) { background: #172e4c; }
+      .vt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .vt-out { margin-top: 12px; font-size: 12px; border-top: 1px solid #e2e6ec; padding-top: 10px; display: none; }
+      .vt-verdict { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+      .vt-real { color: #047857; }
+      .vt-warn { color: #b45309; }
+      .vt-fake { color: #b91c1c; }
+      .vt-meta { color: #64748b; font-size: 11px; word-break: break-all; }
+      .vt-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #dbe2ec; border-top-color: #1e3a5f; border-radius: 50%; animation: vt-r 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
       @keyframes vt-r { to { transform: rotate(360deg); } }
     </style>
     <div class="vt-box">
-      <div class="vt-title">VeriTrace DF Live Scanner</div>
-      <div class="vt-sub">Multi-AI deepfake check (Image · Video · Audio)</div>
+      <div class="vt-title">VeriTrace DF Scanner</div>
+      <div class="vt-sub">Image, video, audio &amp; direct-link verification</div>
       <div class="vt-row">
         <input class="vt-file" type="file" id="vtFile" accept="image/*,video/*,audio/*" />
-        <button class="vt-btn" id="vtBtn" disabled>Scan File</button>
+        <button class="vt-btn" id="vtBtn" disabled>Analyze File</button>
       </div>
       <div class="vt-row">
-        <input class="vt-url" type="url" id="vtUrl" placeholder="Or paste direct image/media URL..." />
-        <button class="vt-btn" id="vtUrlBtn">Scan Link</button>
+        <input class="vt-url" type="url" id="vtUrl" placeholder="Or paste direct image / media URL…" />
+        <button class="vt-btn" id="vtUrlBtn">Analyze Link</button>
       </div>
       <div class="vt-out" id="vtOut"></div>
     </div>
@@ -73,41 +76,32 @@
 
   function showResult(data) {
     const risk = data.summary && data.summary.overall_risk;
-    const verdict = (data.summary && data.summary.verdict) || "";
-    const signals = (data.summary && data.summary.evidence_signals) || [];
     const cls = risk === null || risk === undefined ? "vt-warn" : risk >= 0.50 ? "vt-fake" : risk >= 0.30 ? "vt-warn" : "vt-real";
-    const label = verdict === "LIKELY_FAKE" ? "LIKELY AI / FAKE"
-      : verdict === "SUSPICIOUS" ? "SUSPICIOUS — REVIEW"
-      : verdict === "LIKELY_REAL" ? "LIKELY REAL"
-      : (risk === null || risk === undefined ? "TRIAGE ONLY" : risk >= 0.50 ? "LIKELY AI / FAKE" : risk >= 0.30 ? "SUSPICIOUS — REVIEW" : "LIKELY REAL");
-    const pct = risk === null || risk === undefined ? "N/A" : `${(risk * 100).toFixed(1)}% fake risk`;
-    const sha = (data.custody && data.custody.sha256) ? data.custody.sha256.slice(0, 16) + "…" : "N/A";
+    const label = risk === null || risk === undefined ? "Triage Complete" : risk >= 0.50 ? "Likely AI / Deepfake" : risk >= 0.30 ? "Suspicious — Review" : "Likely Authentic";
+    const pct = risk === null || risk === undefined ? "N/A" : `${(risk * 100).toFixed(1)}% synthetic risk`;
+    const sha = (data.custody && data.custody.sha256) ? data.custody.sha256.slice(0, 16) + "…" : "—";
     const visSubs = (data.models && data.models.visual && data.models.visual.sub_models) || [];
     const audSubs = (data.models && data.models.audio && data.models.audio.sub_models) || [];
-    const miniRows = [...visSubs, ...audSubs]
+    const rows = [...visSubs, ...audSubs]
       .filter((m) => m.loaded && typeof m.risk_score === "number")
-      .map((m) => `<div>${m.model.split("/").pop()}: <strong>${(m.risk_score * 100).toFixed(1)}%</strong> (${m.label || ""})</div>`)
+      .map((m) => `<div>${m.model.split("/").pop()}: <strong>${(m.risk_score * 100).toFixed(1)}%</strong></div>`)
       .join("");
-    const sigHtml = signals.length ? `<div style="margin-top:6px;color:#fbbf24;">${signals.join(" · ")}</div>` : "";
     out.innerHTML = `
       <div class="vt-verdict ${cls}">${label} (${pct})</div>
       <div class="vt-meta">SHA-256: ${sha}</div>
-      ${miniRows ? `<div style="margin-top:6px;font-size:11px;color:#cbd5e1;">${miniRows}</div>` : ""}
-      ${sigHtml}
+      ${rows ? `<div style="margin-top:6px;font-size:11px;color:#334155;">${rows}</div>` : ""}
     `;
   }
 
-  fileInput.addEventListener("change", () => {
-    btn.disabled = !(fileInput.files && fileInput.files.length);
-  });
+  fileInput.addEventListener("change", () => { btn.disabled = !(fileInput.files && fileInput.files.length); });
 
   btn.addEventListener("click", async () => {
     const file = fileInput.files[0];
     if (!file) return;
     btn.disabled = true;
-    btn.textContent = "Scanning...";
+    btn.textContent = "Analyzing…";
     out.style.display = "block";
-    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Running AI ensemble on ${file.name}...</span>`;
+    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Running analysis on ${file.name}…</span>`;
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -120,7 +114,7 @@
       out.innerHTML = `<div class="vt-verdict vt-fake">Error</div><div class="vt-meta">${err.message}</div>`;
     } finally {
       btn.disabled = false;
-      btn.textContent = "Scan File";
+      btn.textContent = "Analyze File";
     }
   });
 
@@ -128,9 +122,9 @@
     const url = (urlInput.value || "").trim();
     if (!url) return;
     urlBtn.disabled = true;
-    urlBtn.textContent = "Scanning...";
+    urlBtn.textContent = "Analyzing…";
     out.style.display = "block";
-    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Fetching &amp; scanning direct link...</span>`;
+    out.innerHTML = `<span class="vt-spin"></span><span class="vt-meta">Fetching &amp; analyzing direct link…</span>`;
     try {
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/analyze/url`, {
         method: "POST",
@@ -144,7 +138,7 @@
       out.innerHTML = `<div class="vt-verdict vt-fake">Error</div><div class="vt-meta">${err.message}</div>`;
     } finally {
       urlBtn.disabled = false;
-      urlBtn.textContent = "Scan Link";
+      urlBtn.textContent = "Analyze Link";
     }
   });
 })();
