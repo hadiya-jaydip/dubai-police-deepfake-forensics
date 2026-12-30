@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VeriTrace DF — Digital Media Forensics</title>
+  <title>VeriTrace DF — Venguard Jh Security</title>
+  <link rel="stylesheet" href="/static/venguard.css" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -361,26 +362,30 @@
   </style>
 </head>
 <body>
-  <div class="loader-overlay" id="loaderOverlay" role="status" aria-live="polite">
-    <div class="loader-ring"></div>
-    <div class="loader-title">VeriTrace DF</div>
-    <div class="loader-step" id="loaderStep">Preparing analysis workspace…</div>
-    <div class="loader-timer" id="loaderTimer"></div>
+  <div class="vg-splash" id="loaderOverlay" role="status" aria-live="polite">
+    <div class="vg-shield">VH</div>
+    <div class="vg-brand">Venguard Jh Security</div>
+    <div class="vg-sub">VeriTrace DF · Digital Media Forensics</div>
+    <div class="vg-progress"></div>
+    <div class="vg-step" id="loaderStep">Initializing workspace…</div>
+    <div class="vg-timer" id="loaderTimer"></div>
+    <div class="vg-credit">Created by Jaydip Hadiya</div>
   </div>
 
   <header>
     <div class="header-inner">
       <a class="brand" href="/">
-        <span class="brand-mark">VT</span>
+        <span class="brand-mark">VH</span>
         <div class="brand-text">
-          <h1>VeriTrace DF</h1>
-          <p>Digital Media Forensics</p>
+          <h1>Venguard Jh Security</h1>
+          <p>VeriTrace DF · Digital Media Forensics</p>
         </div>
       </a>
       <div class="header-right">
         <span class="status-pill"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking engines…</span></span>
         <a class="nav-link" href="/monitor">Live Monitor</a>
         <a class="nav-link" href="/embed">Widget &amp; API</a>
+        <div id="vgAuthMount"></div>
       </div>
     </div>
   </header>
@@ -504,10 +509,11 @@
   </main>
 
   <footer>
-    <span>VeriTrace DF · Independent forensic research prototype</span>
+    <span><strong>Venguard Jh Security</strong> · VeriTrace DF · Created by <strong>Jaydip Hadiya</strong></span>
     <span>Automated scores support human review — always verify with a qualified examiner.</span>
   </footer>
 
+  <script src="/static/firebase_client.js"></script>
   <script>
     const loaderOverlay = document.getElementById("loaderOverlay");
     const loaderStep = document.getElementById("loaderStep");
@@ -526,7 +532,7 @@
       const t0 = performance.now();
       loaderStep.textContent = msg || scanSteps[0];
       loaderTimer.textContent = "0.0s";
-      loaderOverlay.classList.remove("hidden");
+      loaderOverlay.classList.remove("vg-hidden");
       clearInterval(stepInt);
       clearInterval(timerInt);
       stepInt = setInterval(() => { i = (i + 1) % scanSteps.length; loaderStep.textContent = scanSteps[i]; }, 1600);
@@ -535,8 +541,24 @@
     function hideLoader() {
       clearInterval(stepInt);
       clearInterval(timerInt);
-      loaderOverlay.classList.add("hidden");
+      loaderOverlay.classList.add("vg-hidden");
     }
+
+    // Initialize Firebase Google Login + numeric telemetry (graceful local mode if unconfigured)
+    (async () => {
+      try {
+        const cfgResp = await fetch("/api/firebase-config");
+        if (cfgResp.ok) {
+          const cfgData = await cfgResp.json();
+          if (cfgData.configured && cfgData.config) window.VENGUARD_FIREBASE_CONFIG = cfgData.config;
+        }
+      } catch {}
+      if (window.VenguardFirebase) {
+        try { await window.VenguardFirebase.init(); } catch {}
+        const mount = document.getElementById("vgAuthMount");
+        if (mount && window.VenguardFirebase.renderAuthWidget) window.VenguardFirebase.renderAuthWidget(mount);
+      }
+    })();
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -589,13 +611,16 @@
 
     urlInput.addEventListener("input", () => {
       const v = urlInput.value.trim();
-      if (/^https?:\/\/.+\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(v)) {
-        urlPreview.src = v;
+      const isDirect = /^https?:\/\/.+\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(v);
+      const isYouTube = /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com\/(watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)[A-Za-z0-9_-]{6,20}/i.test(v);
+      if (isDirect || isYouTube) {
+        urlPreview.src = `/proxy/media?url=${encodeURIComponent(v)}`;
         urlPreview.style.display = "block";
       } else {
         urlPreview.style.display = "none";
       }
     });
+    urlPreview.addEventListener("error", () => { urlPreview.style.display = "none"; });
     urlInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); document.getElementById("analyzeUrlBtn").click(); }
     });
@@ -729,6 +754,19 @@
 
       if ((s.evidence_signals || []).length) {
         statusMsg.textContent = s.evidence_signals.join(" · ");
+      }
+      if (report.media_note) {
+        statusMsg.textContent = (statusMsg.textContent ? statusMsg.textContent + " · " : "") + report.media_note;
+      }
+      // Sync numeric-only telemetry to Firebase Firestore (or Local Demo counters)
+      if (window.VenguardFirebase && window.VenguardFirebase.recordScanMetric) {
+        window.VenguardFirebase.recordScanMetric({
+          riskScore: typeof s.overall_risk === "number" ? s.overall_risk : 0,
+          latencyMs: typeof s.elapsed_ms === "number" ? s.elapsed_ms : 0,
+          anomalyCount: Number(s.anomaly_count || 0),
+          channel: report.youtube_video_id ? "YouTube" : (report.source_url ? "Direct Link" : "Direct Upload"),
+          verdict: s.verdict || "TRIAGE_ONLY",
+        });
       }
       document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
     }
