@@ -23,6 +23,9 @@ Key accuracy upgrades (zero new model downloads):
 from __future__ import annotations
 
 import importlib.util
+import os
+import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -42,9 +45,11 @@ _MODEL_WEIGHTS: Dict[str, float] = {
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
 _VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
 _MAX_VIDEO_FRAMES = 8
+_MAX_IMAGE_SIDE = 1024
 _FACE_MARGIN = 0.30
 
 _VISUAL_MODELS: Dict[str, Dict[str, Any]] = {}
+_LOAD_LOCK = threading.Lock()
 _FACE_CASCADE: Dict[str, Any] = {"loaded": False, "cascade": None}
 
 
@@ -69,20 +74,34 @@ def _check_availability() -> Dict[str, Any]:
 def _get_face_cascade() -> Optional[Any]:
     if _FACE_CASCADE["loaded"]:
         return _FACE_CASCADE["cascade"]
-    _FACE_CASCADE["loaded"] = True
-    if importlib.util.find_spec("cv2") is None:
-        return None
-    try:
-        import cv2
+    with _LOAD_LOCK:
+        if _FACE_CASCADE["loaded"]:
+            return _FACE_CASCADE["cascade"]
+        _FACE_CASCADE["loaded"] = True
+        if importlib.util.find_spec("cv2") is None:
+            return None
+        try:
+            import cv2
 
-        xml_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
-        if xml_path.is_file():
-            cascade = cv2.CascadeClassifier(str(xml_path))
-            _FACE_CASCADE["cascade"] = cascade
-            return cascade
-    except Exception:
-        pass
-    return None
+            xml_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+            if xml_path.is_file():
+                cascade = cv2.CascadeClassifier(str(xml_path))
+                _FACE_CASCADE["cascade"] = cascade
+                return cascade
+        except Exception:
+            pass
+        return None
+
+
+def _downscale_if_needed(pil_img: Any, max_side: int = _MAX_IMAGE_SIDE) -> Any:
+    """Ensure RGB mode and cap max dimension at max_side before Haar/model prep."""
+    from PIL import Image
+
+    rgb = pil_img if pil_img.mode == "RGB" else pil_img.convert("RGB")
+    if max(rgb.size) > max_side:
+        rgb = rgb.copy()
+        rgb.thumbnail((max_side, max_side), Image.Resampling.BILINEAR)
+    return rgb
 
 
 def crop_largest_face(pil_img: Any) -> Tuple[Optional[Any], bool]:
@@ -94,7 +113,8 @@ def crop_largest_face(pil_img: Any) -> Tuple[Optional[Any], bool]:
         import cv2
         import numpy as np
 
-        rgb = np.asarray(pil_img.convert("RGB"))
+        prep_img = _downscale_if_needed(pil_img, max_side=_MAX_IMAGE_SIDE)
+        rgb = np.asarray(prep_img)
         ih, iw = rgb.shape[:2]
         min_side = max(64, int(min(ih, iw) * 0.12))
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
@@ -109,7 +129,7 @@ def crop_largest_face(pil_img: Any) -> Tuple[Optional[Any], bool]:
         # Skip degenerate crops nearly identical to full image
         if (x2 - x1) * (y2 - y1) > 0.85 * (iw * ih):
             return None, True
-        return pil_img.crop((x1, y1, x2, y2)), True
+        return prep_img.crop((x1, y1, x2, y2)), True
     except Exception:
         return None, False
 
@@ -122,24 +142,55 @@ def _load_visual_model(model_id: str) -> Optional[Tuple[Any, Any]]:
             return cached["processor"], cached["model"]
         return None
 
-    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("transformers") is None:
-        _VISUAL_MODELS[model_id] = {"model": None, "processor": None, "error": "torch/transformers missing"}
-        return None
+    with _LOAD_LOCK:
+        cached = _VISUAL_MODELS.get(model_id)
+        if cached is not None:
+            if cached.get("model") is not None:
+                return cached["processor"], cached["model"]
+            return None
 
-    try:
-        import torch
-        from transformers import AutoImageProcessor, AutoModelForImageClassification
+        if importlib.util.find_spec("torch") is None or importlib.util.find_spec("transformers") is None:
+            _VISUAL_MODELS[model_id] = {"model": None, "processor": None, "error": "torch/transformers missing"}
+            return None
 
-        # Keep CPU load gentle & responsive on laptops
-        torch.set_num_threads(min(4, max(1, torch.get_num_threads())))
-        processor = AutoImageProcessor.from_pretrained(model_id, local_files_only=True)
-        model = AutoModelForImageClassification.from_pretrained(model_id, local_files_only=True)
-        model.eval()
-        _VISUAL_MODELS[model_id] = {"model": model, "processor": processor, "error": None}
-        return processor, model
-    except Exception as exc:
-        _VISUAL_MODELS[model_id] = {"model": None, "processor": None, "error": f"local cache missing: {exc}"}
-        return None
+        try:
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            import torch
+            from transformers import AutoImageProcessor, AutoModelForImageClassification
+
+            # Keep CPU load optimal & responsive on laptops
+            torch.set_num_threads(min(4, max(1, os.cpu_count() or 4)))
+            processor = AutoImageProcessor.from_pretrained(model_id, local_files_only=True)
+            model = AutoModelForImageClassification.from_pretrained(model_id, local_files_only=True)
+            model.eval()
+            _VISUAL_MODELS[model_id] = {"model": model, "processor": processor, "error": None}
+            return processor, model
+        except Exception as exc:
+            _VISUAL_MODELS[model_id] = {"model": None, "processor": None, "error": f"local cache missing: {exc}"}
+            return None
+
+
+def prewarm_models(model_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Preload cached visual models and Haar face cascade (safe for a background thread)."""
+    t0 = time.perf_counter()
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    ids = model_ids or VISUAL_MODEL_IDS
+    loaded: List[str] = []
+    failed: List[str] = []
+
+    _get_face_cascade()
+    for mid in ids:
+        if _load_visual_model(mid) is not None:
+            loaded.append(mid)
+        else:
+            failed.append(mid)
+
+    return {
+        "loaded": loaded,
+        "failed": failed,
+        "face_cascade_loaded": _FACE_CASCADE.get("cascade") is not None,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
 
 
 def get_primary_loaded_visual_model() -> Optional[Tuple[str, Any, Any]]:
@@ -174,7 +225,7 @@ def _run_single_view(processor: Any, model: Any, rgb_img: Any) -> Tuple[float, D
     import torch
 
     inputs = processor(images=rgb_img, return_tensors="pt")
-    with torch.no_grad():
+    with torch.inference_mode():
         logits = model(**inputs).logits
         probs = torch.softmax(logits, dim=-1).squeeze(0).cpu().numpy()
     id2label = getattr(model.config, "id2label", {}) or {}
@@ -198,7 +249,7 @@ def _fuse_model_scores(weighted_items: List[Tuple[str, float]]) -> float:
 def score_pil_image(pil_img: Any, model_ids: Optional[List[str]] = None) -> Dict[str, Any]:
     """Dual-view (full-frame + optional face-crop) scoring across all cached visual models."""
     ids = model_ids or VISUAL_MODEL_IDS
-    full_rgb = pil_img.convert("RGB")
+    full_rgb = _downscale_if_needed(pil_img, max_side=_MAX_IMAGE_SIDE)
     face_crop, face_detected = crop_largest_face(full_rgb)
     face_rgb = face_crop.convert("RGB") if face_crop is not None else None
 
@@ -289,6 +340,14 @@ def _extract_video_keyframes(target: Path, max_frames: int = _MAX_VIDEO_FRAMES) 
         ok, bgr = cap.read()
         if not ok or bgr is None:
             continue
+        bh, bw = bgr.shape[:2]
+        if max(bh, bw) > _MAX_IMAGE_SIDE:
+            scale = _MAX_IMAGE_SIDE / float(max(bh, bw))
+            bgr = cv2.resize(
+                bgr,
+                (max(1, int(bw * scale)), max(1, int(bh * scale))),
+                interpolation=cv2.INTER_AREA,
+            )
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         frames.append((int(idx), round(idx / fps, 2), Image.fromarray(rgb)))
     cap.release()
@@ -399,7 +458,9 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
     if availability["neural_ready"]:
         try:
             with Image.open(target) as raw_img:
-                pil_img = raw_img.convert("RGB")
+                if max(raw_img.size) > _MAX_IMAGE_SIDE:
+                    raw_img.draft("RGB", (_MAX_IMAGE_SIDE, _MAX_IMAGE_SIDE))
+                pil_img = _downscale_if_needed(raw_img, max_side=_MAX_IMAGE_SIDE)
             res = score_pil_image(pil_img)
             score = res["risk_score"]
             if score is not None:
