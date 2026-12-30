@@ -6,6 +6,7 @@ import ipaddress
 import mimetypes
 import socket
 import tempfile
+import threading
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -14,6 +15,7 @@ from flask import Flask, Response, jsonify, render_template, request, send_file,
 from werkzeug.utils import secure_filename
 
 from ..engines.registry import build_combined_pipeline, list_upstream_repos
+from ..engines.visual_detector import prewarm_models
 from ..forensics.pipeline import VeriTracePipeline
 from ..reports.triage_report import render_html_report, render_json_report, save_pdf_report
 
@@ -107,10 +109,19 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
 
     active_pipeline = pipeline or build_combined_pipeline()
 
+    # Pre-warm local AI models in a background thread so the first scan is fast
+    if pipeline is None:
+        threading.Thread(target=prewarm_models, name="vt-prewarm", daemon=True).start()
+
     @app.get("/")
     def index():
         origin = request.host_url.rstrip("/")
         return render_template("index.html", origin=origin)
+
+    @app.get("/monitor")
+    def monitor():
+        origin = request.host_url.rstrip("/")
+        return render_template("monitor.html", origin=origin)
 
     @app.get("/embed")
     def embed_demo():
