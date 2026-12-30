@@ -626,15 +626,24 @@
       gap: 0.5rem;
     }
   </style>
+  <link rel="stylesheet" href="/static/venguard.css" />
 </head>
 <body>
+  <div class="vg-splash" id="vgSplash" role="status" aria-live="polite">
+    <div class="vg-shield">VH</div>
+    <div class="vg-brand">Venguard Jh Security</div>
+    <div class="vg-sub">VeriTrace DF · UAE Social Media Portal Monitor</div>
+    <div class="vg-progress"></div>
+    <div class="vg-step">Loading monitoring console…</div>
+    <div class="vg-credit">Created by Jaydip Hadiya</div>
+  </div>
   <header>
     <div class="header-inner">
       <a class="brand" href="/monitor">
-        <span class="brand-mark">VT</span>
+        <span class="brand-mark">VH</span>
         <div class="brand-text">
-          <h1>VeriTrace DF · Portal Monitor</h1>
-          <p>UAE Government Social Media Triage Console</p>
+          <h1>Venguard Jh Security</h1>
+          <p>VeriTrace DF · UAE Social Media Monitor</p>
         </div>
       </a>
       <div class="header-right">
@@ -645,6 +654,7 @@
         </nav>
         <span class="pilot-pill"><span class="dot pilot"></span>Pilot Simulation · Live AI Scoring</span>
         <span class="status-pill"><span class="dot" id="healthDot"></span><span id="healthText">Checking…</span></span>
+        <div id="vgAuthMount"></div>
       </div>
     </div>
   </header>
@@ -709,10 +719,15 @@
         <div class="intake-grid">
           <select id="uploadChannel" aria-label="Source channel">
             <option value="Citizen Portal">Citizen Portal</option>
+            <option value="YouTube">YouTube</option>
             <option value="X / Twitter">X / Twitter</option>
             <option value="Instagram">Instagram</option>
             <option value="TikTok">TikTok</option>
-            <option value="Telegram / Broadcast">Telegram / Broadcast</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Telegram">Telegram</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Snapchat">Snapchat</option>
             <option value="Direct Upload" selected>Direct Upload</option>
           </select>
           <label class="file-picker" id="dropLabel">
@@ -727,13 +742,18 @@
       <div id="panelUrl" style="display:none;">
         <div class="intake-grid">
           <select id="urlChannel" aria-label="Source channel for URL">
+            <option value="YouTube">YouTube</option>
             <option value="X / Twitter" selected>X / Twitter</option>
             <option value="Instagram">Instagram</option>
             <option value="TikTok">TikTok</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Telegram">Telegram</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Snapchat">Snapchat</option>
             <option value="Citizen Portal">Citizen Portal</option>
-            <option value="Telegram / Broadcast">Telegram / Broadcast</option>
           </select>
-          <input type="url" id="postUrlInput" placeholder="https://example.com/media/post-image.jpg (direct public media URL)" />
+          <input type="url" id="postUrlInput" placeholder="https://example.com/image.jpg or YouTube link (watch / youtu.be / shorts)" />
           <button type="button" class="btn" id="scanUrlBtn">Fetch &amp; Queue</button>
         </div>
       </div>
@@ -790,9 +810,30 @@
   </main>
 
   <footer>
-    <span>VeriTrace DF · UAE Government Portal Monitor Proof-of-Concept</span>
-    <span>Human-in-the-loop required · Audit log exports preserve SHA-256 intake hashes and analyst dispositions.</span>
+    <span><strong>Venguard Jh Security</strong> · VeriTrace DF · Created by <strong>Jaydip Hadiya</strong></span>
+    <span>Human-in-the-loop required · Audit logs preserve SHA-256 intake hashes and numeric Firebase telemetry only.</span>
   </footer>
+  <script src="/static/firebase_client.js"></script>
+  <script>
+    (async () => {
+      try {
+        const cr = await fetch("/api/firebase-config");
+        if (cr.ok) {
+          const cd = await cr.json();
+          if (cd.configured && cd.config) window.VENGUARD_FIREBASE_CONFIG = cd.config;
+        }
+      } catch {}
+      if (window.VenguardFirebase) {
+        try { await window.VenguardFirebase.init(); } catch {}
+        const mount = document.getElementById("vgAuthMount");
+        if (mount && window.VenguardFirebase.renderAuthWidget) window.VenguardFirebase.renderAuthWidget(mount);
+      }
+      setTimeout(() => {
+        const sp = document.getElementById("vgSplash");
+        if (sp) sp.classList.add("vg-hidden");
+      }, 420);
+    })();
+  </script>
 
   <!-- Detail Modal -->
   <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalPostId">
@@ -1209,14 +1250,17 @@
     }
 
     async function scanUrlIntoQueue(urlVal, { channel, reference }) {
-      const isImg = /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(urlVal);
+      const isYouTube = /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com\/(watch\?.*v=|shorts\/|embed\/)|youtu\.be\/)[A-Za-z0-9_-]{6,20}/i.test(urlVal);
+      const isImg = isYouTube || /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(urlVal);
+      const proxiedThumb = isImg ? `/proxy/media?url=${encodeURIComponent(urlVal)}` : "";
+      const effChannel = isYouTube ? "YouTube" : channel;
       const entry = createQueuedEntry({
-        channel,
+        channel: effChannel,
         label: urlVal,
         reference: reference || urlVal,
         kind: isImg ? "image" : detectKind(urlVal, ""),
-        thumbnailUrl: isImg ? urlVal : "",
-        origin: "direct-url",
+        thumbnailUrl: proxiedThumb,
+        origin: isYouTube ? "youtube-url" : "direct-url",
         sourceUrl: urlVal,
       });
 
@@ -1228,7 +1272,7 @@
           body: JSON.stringify({
             url: urlVal,
             operator: getAnalyst(),
-            notes: `portal_monitor post_id=${entry.id} channel=${channel} origin=direct-url`,
+            notes: `portal_monitor post_id=${entry.id} channel=${effChannel} origin=${entry.origin}`,
           }),
         });
         const data = await res.json();
@@ -1236,14 +1280,26 @@
         entry.completedAt = new Date().toISOString();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         entry.report = data;
+        if (!entry.thumbnailUrl && data?.models?.xai?.heatmap_data_url) {
+          entry.thumbnailUrl = data.models.xai.heatmap_data_url;
+        }
         entry.status = deriveStatusFromReport(data);
         entry.aiSuggestedLabel = statusMeta(entry.status).label;
         entry.auditTrail.push({
           timestamp: entry.completedAt,
           actor: "veritrace-df-engine",
           action: "Scored",
-          note: `Risk ${fmtPct(data?.summary?.overall_risk)} · ${entry.aiSuggestedLabel} · ${entry.latencyMs} ms`,
+          note: `Risk ${fmtPct(data?.summary?.overall_risk)} · ${entry.aiSuggestedLabel} · ${entry.latencyMs} ms${data.media_note ? " · " + data.media_note : ""}`,
         });
+        if (window.VenguardFirebase && window.VenguardFirebase.recordScanMetric) {
+          window.VenguardFirebase.recordScanMetric({
+            riskScore: typeof data?.summary?.overall_risk === "number" ? data.summary.overall_risk : 0,
+            latencyMs: typeof data?.summary?.elapsed_ms === "number" ? data.summary.elapsed_ms : entry.latencyMs,
+            anomalyCount: Number(data?.summary?.anomaly_count || 0),
+            channel: effChannel,
+            verdict: data?.summary?.verdict || "TRIAGE_ONLY",
+          });
+        }
       } catch (err) {
         entry.latencyMs = Math.round(performance.now() - t0);
         entry.completedAt = new Date().toISOString();
