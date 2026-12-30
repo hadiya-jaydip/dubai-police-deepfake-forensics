@@ -1,0 +1,35 @@
+name: VeriTrace DF CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile-check Python modules
+        run: |
+          python -m py_compile \
+            veritrace_df/__init__.py \
+            veritrace_df/api/app.py \
+            veritrace_df/run_cli.py \
+            veritrace_df/download_models.py \
+            veritrace_df/forensics/custody.py \
+            veritrace_df/forensics/metadata.py \
+            veritrace_df/forensics/spectral.py \
+            veritrace_df/forensics/pipeline.py \
+            veritrace_df/engines/registry.py \
+            veritrace_df/engines/audio_aasist.py \
+            veritrace_df/engines/visual_detector.py \
+            veritrace_df/engines/xai_gradcam.py \
+            veritrace_df/reports/triage_report.py \
+            veritrace_df/tests/smoke_test.py
+      - name: Run offline smoke test
+        run: python -m veritrace_df.tests.smoke_test
