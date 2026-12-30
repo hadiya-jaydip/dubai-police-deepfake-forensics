@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import ipaddress
 import mimetypes
+import os
+import re
 import socket
 import tempfile
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Optional
 
 from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
@@ -20,6 +24,94 @@ from ..forensics.pipeline import VeriTracePipeline
 from ..reports.triage_report import render_html_report, render_json_report, save_pdf_report
 
 _MAX_URL_BYTES = 50 * 1024 * 1024  # 50 MB download cap
+_MAX_PROXY_BYTES = 15 * 1024 * 1024  # 15 MB media proxy cap
+_BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/126.0.0.0 Safari/537.36"
+)
+_YOUTUBE_HOSTS = {"youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"}
+_YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")
+_YOUTUBE_MEDIA_NOTE = (
+    "YouTube link detected — scanning official public thumbnail (hqdefault.jpg). "
+    "For full frame-by-frame video scanning, upload the downloaded video file."
+)
+
+
+def extract_youtube_id(url: str) -> Optional[str]:
+    """Extract a YouTube video ID from watch, youtu.be, shorts, embed, or m.youtube URLs."""
+    if not url:
+        return None
+    parsed = urllib.parse.urlparse(url.strip())
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+        return None
+
+    host = parsed.hostname.lower()
+    if host.startswith("www."):
+        host = host[4:]
+
+    path_parts = [p for p in parsed.path.split("/") if p]
+    candidate: Optional[str] = None
+
+    if host == "youtu.be":
+        if path_parts:
+            candidate = path_parts[0]
+    elif host in _YOUTUBE_HOSTS:
+        if path_parts and path_parts[0] == "watch":
+            qs = urllib.parse.parse_qs(parsed.query)
+            vals = qs.get("v")
+            if vals:
+                candidate = vals[0]
+        elif len(path_parts) >= 2 and path_parts[0] in {"shorts", "embed", "live", "v"}:
+            candidate = path_parts[1]
+        else:
+            qs = urllib.parse.parse_qs(parsed.query)
+            vals = qs.get("v")
+            if vals:
+                candidate = vals[0]
+
+    if candidate and _YOUTUBE_ID_RE.match(candidate):
+        return candidate
+    return None
+
+
+def resolve_media_url(url: str) -> tuple[str, Optional[str]]:
+    """Resolve supported social page URLs (YouTube) to a direct fetchable media URL."""
+    video_id = extract_youtube_id(url)
+    if video_id:
+        return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg", _YOUTUBE_MEDIA_NOTE
+    return url, None
+
+
+def _build_media_headers(url: str, accept: str = "image/*,video/*,audio/*,*/*;q=0.8") -> dict[str, str]:
+    """Build browser-compatible request headers so social CDNs allow public media fetches."""
+    parsed = urllib.parse.urlparse(url)
+    headers = {
+        "User-Agent": _BROWSER_USER_AGENT,
+        "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        headers["Referer"] = f"{parsed.scheme}://{parsed.netloc}/"
+    return headers
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-validate redirect targets so public URLs cannot redirect to internal IPs."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        safe_target = _validate_public_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, safe_target)
+
+
+def _open_public_url(req: urllib.request.Request, timeout: int):
+    """Open a validated public HTTP/HTTPS request with certifi SSL and SSRF-safe redirects."""
+    ctx = _build_ssl_context()
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=ctx),
+        _SafeRedirectHandler(),
+    )
+    return opener.open(req, timeout=timeout)
 
 
 def _validate_public_url(raw_url: str) -> str:
@@ -34,7 +126,14 @@ def _validate_public_url(raw_url: str) -> str:
     for info in infos:
         ip_str = info[4][0]
         ip_obj = ipaddress.ip_address(ip_str)
-        if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
+        if (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
             raise ValueError("Access to private, loopback, or reserved network addresses is blocked.")
     return parsed.geturl()
 
@@ -53,9 +152,8 @@ def _build_ssl_context():
 
 def _download_url_to_file(url: str, dest_dir: Path) -> Path:
     """Safely fetch a direct media URL to a temporary file with size & timeout caps."""
-    req = urllib.request.Request(url, headers={"User-Agent": "VeriTraceDF/2.0"})
-    ctx = _build_ssl_context()
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
+    req = urllib.request.Request(url, headers=_build_media_headers(url))
+    with _open_public_url(req, timeout=20) as resp:
         ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if ctype in {"text/html", "application/xhtml+xml"}:
             raise ValueError(
@@ -132,6 +230,93 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
     def embed_script():
         return send_from_directory(str(static_dir), "embed.js", mimetype="application/javascript")
 
+    @app.get("/proxy/media")
+    def proxy_media():
+        raw_url = (request.args.get("url") or "").strip()
+        if not raw_url:
+            return jsonify({"error": "Missing 'url' query parameter."}), 400
+        try:
+            safe_url = _validate_public_url(raw_url)
+            fetch_url, _ = resolve_media_url(safe_url)
+            if fetch_url != safe_url:
+                fetch_url = _validate_public_url(fetch_url)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+        req = urllib.request.Request(
+            fetch_url,
+            headers=_build_media_headers(
+                fetch_url,
+                accept="image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            ),
+        )
+        try:
+            with _open_public_url(req, timeout=15) as resp:
+                ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                if not ctype.startswith("image/") or ctype == "image/svg+xml":
+                    return (
+                        jsonify(
+                            {
+                                "error": (
+                                    f"Blocked non-raster content type '{ctype or 'unknown'}'. "
+                                    "Only safe image/* responses may be proxied."
+                                )
+                            }
+                        ),
+                        415,
+                    )
+                chunks: list[bytes] = []
+                total = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > _MAX_PROXY_BYTES:
+                        return jsonify({"error": "Remote image exceeds 15 MB proxy limit."}), 413
+                    chunks.append(chunk)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except urllib.error.HTTPError as exc:
+            return jsonify({"error": f"Upstream host returned HTTP {exc.code}."}), 502
+        except Exception as exc:
+            return jsonify({"error": f"Failed to proxy media: {exc}"}), 502
+
+        if total == 0:
+            return jsonify({"error": "Remote URL returned an empty image."}), 502
+
+        return Response(
+            b"".join(chunks),
+            status=200,
+            mimetype=ctype,
+            headers={
+                "Cache-Control": "public, max-age=300",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'",
+            },
+        )
+
+    @app.get("/api/firebase-config")
+    def firebase_config():
+        config = {
+            "apiKey": os.environ.get("FIREBASE_API_KEY", "").strip(),
+            "authDomain": os.environ.get("FIREBASE_AUTH_DOMAIN", "").strip(),
+            "projectId": os.environ.get("FIREBASE_PROJECT_ID", "").strip(),
+            "storageBucket": os.environ.get("FIREBASE_STORAGE_BUCKET", "").strip(),
+            "messagingSenderId": os.environ.get("FIREBASE_MESSAGING_SENDER_ID", "").strip(),
+            "appId": os.environ.get("FIREBASE_APP_ID", "").strip(),
+        }
+        measurement_id = os.environ.get("FIREBASE_MEASUREMENT_ID", "").strip()
+        if measurement_id:
+            config["measurementId"] = measurement_id
+        configured = bool(
+            config["apiKey"]
+            and config["authDomain"]
+            and config["projectId"]
+            and config["appId"]
+        )
+        return jsonify({"configured": configured, "config": config})
+
     @app.get("/health")
     def health():
         return jsonify(
@@ -184,16 +369,24 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             return jsonify({"error": "Missing 'url' field."}), 400
         try:
             safe_url = _validate_public_url(raw_url)
+            yt_id = extract_youtube_id(safe_url)
+            fetch_url, media_note = resolve_media_url(safe_url)
+            if fetch_url != safe_url:
+                fetch_url = _validate_public_url(fetch_url)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
         with tempfile.TemporaryDirectory(prefix="veritrace_url_") as tmp_dir:
             try:
-                dest = _download_url_to_file(safe_url, Path(tmp_dir))
+                dest = _download_url_to_file(fetch_url, Path(tmp_dir))
             except Exception as exc:
                 return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
             report = active_pipeline.analyze(dest, operator=operator, notes=(notes or f"source_url={safe_url}"))
             report["source_url"] = safe_url
+            if yt_id:
+                report["youtube_video_id"] = yt_id
+            if media_note:
+                report["media_note"] = media_note
 
         return jsonify(report), 200
 
@@ -210,16 +403,24 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             return jsonify({"error": "Missing 'url' field."}), 400
         try:
             safe_url = _validate_public_url(raw_url)
+            yt_id = extract_youtube_id(safe_url)
+            fetch_url, media_note = resolve_media_url(safe_url)
+            if fetch_url != safe_url:
+                fetch_url = _validate_public_url(fetch_url)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
         with tempfile.TemporaryDirectory(prefix="veritrace_url_") as tmp_dir:
             try:
-                dest = _download_url_to_file(safe_url, Path(tmp_dir))
+                dest = _download_url_to_file(fetch_url, Path(tmp_dir))
             except Exception as exc:
                 return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
             report = active_pipeline.analyze(dest, operator=operator, notes=(notes or f"source_url={safe_url}"))
             report["source_url"] = safe_url
+            if yt_id:
+                report["youtube_video_id"] = yt_id
+            if media_note:
+                report["media_note"] = media_note
 
             if fmt == "json":
                 return Response(
