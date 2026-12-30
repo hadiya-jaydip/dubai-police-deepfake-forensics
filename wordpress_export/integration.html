@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>API &amp; Website Embed Guide — VeriTrace DF</title>
+  <style>
+    :root { --bg: #070d19; --panel: #0f182c; --border: #233354; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { border-bottom: 1px solid var(--border); padding: 1.15rem 2rem; background: #0a1223; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text); }
+    .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--ok)); display: inline-flex; align-items: center; justify-content: center; color: #082f49; font-weight: 900; font-size: 0.9rem; }
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .brand span { color: var(--accent); }
+    nav a { color: var(--text); text-decoration: none; margin-left: 1.2rem; font-size: 0.9rem; font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--accent); }
+    main { max-width: 1140px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+    h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-top: 2.25rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1rem; }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.85rem; color: #cbd5e1; margin: 0.5rem 0 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.7rem; text-align: left; }
+    th { color: var(--muted); }
+    code { background: var(--bg); padding: 0.12rem 0.36rem; border-radius: 4px; font-size: 0.84rem; }
+    footer { border-top: 1px solid var(--border); padding: 1.75rem 2rem; text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 3rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <span class="brand-mark">VT</span>
+      <h1>VeriTrace <span>DF</span></h1>
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="models.html">AI Models</a>
+      <a class="active" href="integration.html">API &amp; Embed</a>
+      <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-top:0;">2-Line Website Embed Widget</h2>
+    <p style="color:var(--muted);">Add live file &amp; direct-link scanning to any WordPress, React, Next.js, Shopify, or plain HTML website using our Shadow-DOM widget:</p>
+    <pre>&lt;div id="veritrace-df-widget"&gt;&lt;/div&gt;
+&lt;script src="https://YOUR-API-DOMAIN/embed.js" data-api="https://YOUR-API-DOMAIN"&gt;&lt;/script&gt;</pre>
+
+    <h2>REST API Endpoints (CORS Enabled)</h2>
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td><code>/health</code></td><td>Service status, version &amp; loaded AI hook flags</td></tr>
+          <tr><td><code>GET</code></td><td><code>/engines</code></td><td>Upstream repository registry &amp; license notes</td></tr>
+          <tr><td><code>POST</code></td><td><code>/analyze</code></td><td>Upload image, video, or audio (<code>multipart/form-data</code> field <code>file</code>)</td></tr>
+          <tr><td><code>POST</code></td><td><code>/analyze/url</code></td><td>Scan direct public HTTPS media link (<code>JSON {"url": "..."}</code>) with SSRF guard</td></tr>
+          <tr><td><code>POST</code></td><td><code>/analyze/report</code></td><td>Download <code>html</code>, <code>json</code>, or <code>pdf</code> triage report for an uploaded file</td></tr>
+          <tr><td><code>POST</code></td><td><code>/analyze/url/report</code></td><td>Download <code>html</code>, <code>json</code>, or <code>pdf</code> triage report for a direct URL</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Quick Code Examples</h2>
+    <div class="card">
+      <strong>JavaScript Fetch API</strong>
+      <pre>const fd = new FormData();
+fd.append("file", fileInput.files[0]);
+const res = await fetch("https://YOUR-API-DOMAIN/analyze", { method: "POST", body: fd });
+const verdict = await res.json();
+console.log(verdict.summary.verdict, verdict.summary.overall_risk);</pre>
+    </div>
+    <div class="card">
+      <strong>cURL (Direct Media Link)</strong>
+      <pre>curl -X POST https://YOUR-API-DOMAIN/analyze/url \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/sample.jpg","operator":"web-api"}'</pre>
+    </div>
+
+    <h2>Deploy the Live Python AI Backend with Docker</h2>
+    <div class="card">
+      <pre>git clone https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics.git
+cd dubai-police-deepfake-forensics/veritrace_df
+docker compose up --build</pre>
+      <p style="color:var(--muted);margin:0.8rem 0 0;font-size:0.88rem;">Includes <code>ffmpeg</code>, <code>libsndfile1</code>, PyTorch CPU, OpenCV, Transformers, and persistent Hugging Face model caching. Security defaults include SSRF private-IP blocking, <code>certifi</code> HTTPS validation, HTML-webpage rejection, and a 50 MB URL fetch cap.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="index.html">Home</a> · <a href="models.html">AI Models</a> · <a href="integration.html">API &amp; Embed</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub Repository</a></p>
+  </footer>
+</body>
+</html>
