@@ -27,13 +27,39 @@ class SpectralReport:
         return asdict(self)
 
 
-def _load_grayscale(path: str | Path) -> Any:
-    """Load an image file as a float32 grayscale array."""
+_MAX_FFT_SIDE = 512
+
+
+def _load_grayscale(path: str | Path, max_side: Optional[int] = None) -> Any:
+    """Load an image file as a float32 grayscale array, optionally downscaling."""
     import numpy as np
     from PIL import Image
 
     with Image.open(path) as img:
-        return np.asarray(img.convert("L"), dtype=np.float32)
+        if max_side is not None and max(img.size) > max_side:
+            img.draft("L", (max_side, max_side))
+        gray = img.convert("L")
+        if max_side is not None and max(gray.size) > max_side:
+            gray.thumbnail((max_side, max_side), Image.Resampling.BILINEAR)
+        return np.asarray(gray, dtype=np.float32)
+
+
+def _load_grayscale_with_shape(
+    path: str | Path,
+    max_side: int = _MAX_FFT_SIDE,
+) -> tuple[Any, tuple[int, int]]:
+    """Load grayscale float32 array downscaled to max_side, returning (array, (orig_h, orig_w))."""
+    import numpy as np
+    from PIL import Image
+
+    with Image.open(path) as img:
+        orig_w, orig_h = img.size
+        if max(orig_w, orig_h) > max_side:
+            img.draft("L", (max_side, max_side))
+        gray = img.convert("L")
+        if max(gray.size) > max_side:
+            gray.thumbnail((max_side, max_side), Image.Resampling.BILINEAR)
+        return np.asarray(gray, dtype=np.float32), (int(orig_h), int(orig_w))
 
 
 def compute_log_magnitude_spectrum(image: Any) -> Any:
@@ -45,16 +71,21 @@ def compute_log_magnitude_spectrum(image: Any) -> Any:
     return np.log1p(np.abs(shifted))
 
 
-def _radial_profile(spectrum: Any, bins: int = 32) -> List[float]:
+def _radial_profile(
+    spectrum: Any,
+    bins: int = 32,
+    norm_radius: Any = None,
+) -> List[float]:
     """Compute mean spectral energy across concentric radial bins."""
     import numpy as np
 
-    h, w = spectrum.shape
-    cy, cx = h // 2, w // 2
-    y, x = np.ogrid[:h, :w]
-    radius = np.sqrt((y - cy) ** 2 + (x - cx) ** 2)
-    max_radius = float(np.max(radius)) or 1.0
-    norm_radius = radius / max_radius
+    if norm_radius is None:
+        h, w = spectrum.shape
+        cy, cx = h // 2, w // 2
+        y, x = np.ogrid[:h, :w]
+        radius = np.sqrt((y - cy) ** 2 + (x - cx) ** 2)
+        max_radius = float(np.max(radius)) or 1.0
+        norm_radius = radius / max_radius
 
     edges = np.linspace(0.0, 1.0, bins + 1)
     profile: List[float] = []
@@ -80,7 +111,7 @@ def analyze_image_spectrum(
         return SpectralReport(source=str(target), error="numpy is not installed; run `pip install -r veritrace_df/requirements.txt`.")
 
     try:
-        gray = _load_grayscale(target)
+        gray, (orig_h, orig_w) = _load_grayscale_with_shape(target, max_side=_MAX_FFT_SIDE)
     except Exception as exc:
         return SpectralReport(source=str(target), error=f"Failed to load image: {exc}")
 
@@ -90,7 +121,8 @@ def analyze_image_spectrum(
     y, x = np.ogrid[:h, :w]
     radius = np.sqrt((y - cy) ** 2 + (x - cx) ** 2)
     max_radius = float(np.max(radius)) or 1.0
-    high_mask = (radius / max_radius) >= high_freq_cutoff
+    norm_radius = radius / max_radius
+    high_mask = norm_radius >= high_freq_cutoff
 
     total_energy = float(np.sum(spectrum)) or 1.0
     high_energy = float(np.sum(spectrum[high_mask]))
@@ -111,18 +143,18 @@ def analyze_image_spectrum(
         img_out = Image.fromarray(rgb, mode="RGB")
         img_out.thumbnail((320, 320), Image.Resampling.BILINEAR)
         buf = io.BytesIO()
-        img_out.save(buf, format="PNG", optimize=True)
+        img_out.save(buf, format="PNG", compress_level=3)
         plot_url = f"data:image/png;base64,{base64.b64encode(buf.getvalue()).decode('ascii')}"
     except Exception:
         plot_url = None
 
     return SpectralReport(
         source=str(target),
-        shape=[int(h), int(w)],
+        shape=[orig_h, orig_w],
         mean_log_magnitude=float(np.mean(spectrum)),
         std_log_magnitude=float(np.std(spectrum)),
         high_freq_energy_ratio=high_energy / total_energy,
-        radial_profile=_radial_profile(spectrum, bins=radial_bins),
+        radial_profile=_radial_profile(spectrum, bins=radial_bins, norm_radius=norm_radius),
         spectrum_plot_data_url=plot_url,
     )
 
