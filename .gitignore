@@ -4,6 +4,10 @@ pdfs/
 
 # Third-party upstream repositories (cloned locally, not redistributed in git)
 third_party/
+*.db
+*.sqlite
+*.sqlite3
+veritrace_df/data/
 
 # Python
 __pycache__/
