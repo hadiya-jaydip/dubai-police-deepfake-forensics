@@ -460,7 +460,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             with Image.open(target) as raw_img:
                 if max(raw_img.size) > _MAX_IMAGE_SIDE:
                     raw_img.draft("RGB", (_MAX_IMAGE_SIDE, _MAX_IMAGE_SIDE))
-                pil_img = _downscale_if_needed(raw_img, max_side=_MAX_IMAGE_SIDE)
+                pil_img = _downscale_if_needed(raw_img, max_side=_MAX_IMAGE_SIDE).copy()
             res = score_pil_image(pil_img)
             score = res["risk_score"]
             if score is not None:
