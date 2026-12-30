@@ -154,12 +154,16 @@ class VeriTracePipeline:
         if metadata.has_camera_exif is False and target.suffix.lower() in _IMAGE_EXTENSIONS:
             evidence_signals.append("No camera hardware EXIF tags found (common in AI images & social-media downloads).")
 
+        elif metadata.has_camera_exif is True and not metadata.ai_signatures and base_risk is not None and base_risk < 0.85:
+            base_risk = max(0.02, round(base_risk - 0.08, 4))
+            evidence_signals.append("Authentic camera hardware EXIF detected (reduced false-positive risk).")
+
         overall_risk = round(float(base_risk), 4) if base_risk is not None else None
         if overall_risk is None:
             verdict = "TRIAGE_ONLY"
-        elif overall_risk >= 0.50:
+        elif overall_risk >= 0.72:
             verdict = "LIKELY_FAKE"
-        elif overall_risk >= 0.30:
+        elif overall_risk >= 0.45:
             verdict = "SUSPICIOUS"
         else:
             verdict = "LIKELY_REAL"
