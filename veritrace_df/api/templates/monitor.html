@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriTrace DF · Portal Monitor</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f6;
+      --surface-muted: #f8fafc;
+      --border: #e2e6ec;
+      --border-strong: #cdd4df;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #1e3a5f;
+      --primary-hover: #172e4c;
+      --primary-soft: #eef3f8;
+      --primary-bd: #c6d4e5;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #047857;
+      --ok-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --warn-bd: #fde68a;
+      --risk-bg: #fef2f2;
+      --risk-fg: #b91c1c;
+      --risk-bd: #fecaca;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--text); }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-text h1 { margin: 0; font-size: 1.02rem; font-weight: 650; letter-spacing: -0.01em; }
+    .brand-text p { margin: 0; font-size: 0.74rem; color: var(--text-muted); }
+    .header-right { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .nav-group { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-link {
+      font-size: 0.82rem;
+      font-weight: 550;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-link:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 650; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 550;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pilot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 650;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-bd);
+      white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .dot.ready { background: #10b981; }
+    .dot.pilot { background: var(--primary); }
+    .dot.warn { background: #d97706; }
+
+    /* Layout */
+    main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 3.5rem; }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+    .page-head h2 { margin: 0; font-size: 1.48rem; font-weight: 650; letter-spacing: -0.02em; }
+    .page-head p { margin: 0.28rem 0 0; font-size: 0.9rem; color: var(--text-muted); max-width: 720px; }
+
+    .governance-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-bd);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 0.68rem 0.95rem;
+      font-size: 0.8rem;
+      margin-bottom: 1.25rem;
+    }
+    .governance-bar strong { font-weight: 650; }
+    .governance-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 720;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .kpi-card.kpi-warn .kpi-value { color: var(--warn-fg); }
+    .kpi-card.kpi-risk .kpi-value { color: var(--risk-fg); }
+    .kpi-card.kpi-primary .kpi-value { color: var(--primary); }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .card h3 { margin: 0; font-size: 0.94rem; font-weight: 650; color: var(--text); letter-spacing: -0.01em; }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 7px;
+      padding: 0.38rem 0.85rem;
+      font-size: 0.81rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Intake Controls */
+    .intake-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.95rem;
+    }
+    .intake-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .intake-grid {
+      display: grid;
+      grid-template-columns: 190px 1fr auto;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) { .intake-grid { grid-template-columns: 1fr; } }
+    .field-stack { display: flex; flex-direction: column; gap: 0.5rem; }
+    .field-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+
+    select, input[type="text"], input[type="url"] {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.56rem 0.8rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:focus, input[type="text"]:focus, input[type="url"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+    }
+    .grow { flex: 1; min-width: 210px; }
+
+    .file-picker {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      background: #fafbfc;
+      padding: 0.45rem 0.8rem;
+      cursor: pointer;
+      min-height: 40px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .file-picker:hover, .file-picker.drag { border-color: var(--primary); background: #f3f6fa; }
+    .file-picker input[type="file"] { display: none; }
+    .file-picker-label {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-picker-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-subtle); color: var(--text); }
+    .btn-navy-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-bd);
+    }
+    .btn-navy-soft:hover:not(:disabled) { background: #e1ebf4; }
+    .btn-xs {
+      padding: 0.28rem 0.55rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn-xs:hover:not(:disabled) { background: var(--surface-subtle); color: var(--text); }
+    .btn-xs:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-xs.ok:hover:not(:disabled) { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .btn-xs.warn:hover:not(:disabled) { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+    .btn-xs.risk:hover:not(:disabled) { background: var(--risk-bg); color: var(--risk-fg); border-color: var(--risk-bd); }
+    .btn-xs.details { color: var(--primary); border-color: var(--primary-bd); background: var(--primary-soft); }
+    .btn-xs.details:hover:not(:disabled) { background: #e1ebf4; }
+
+    .status-strip {
+      margin-top: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      min-height: 1.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-strip.error { color: var(--risk-fg); }
+    .mini-spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--primary);
+      animation: vt-spin 0.8s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes vt-spin { to { transform: rotate(360deg); } }
+
+    /* Filter Pills */
+    .filter-row { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 0.24rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 550;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Moderation Queue Table */
+    .table-wrap { overflow-x: auto; margin: 0 -0.25rem; padding: 0 0.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 820px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.72rem 0.65rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-muted);
+      font-weight: 650;
+      background: var(--surface-muted);
+      white-space: nowrap;
+    }
+    th:first-child { border-radius: 7px 0 0 7px; }
+    th:last-child { border-radius: 0 7px 7px 0; }
+    tbody tr { transition: background 0.14s ease; }
+    tbody tr:hover { background: #fafbfd; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.row-new { animation: row-in 0.35s ease; }
+    @keyframes row-in {
+      from { opacity: 0; background: var(--primary-soft); }
+      to { opacity: 1; background: transparent; }
+    }
+
+    .post-id { font-family: var(--mono); font-size: 0.79rem; font-weight: 600; color: var(--primary); white-space: nowrap; }
+    .cell-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.14rem; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .channel-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .thumb-box {
+      width: 58px;
+      height: 42px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .risk-cell { min-width: 108px; }
+    .risk-val { font-weight: 700; font-size: 0.84rem; }
+    .risk-bar { width: 88px; height: 5px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin-top: 0.28rem; border: 1px solid var(--border); }
+    .risk-bar > span { display: block; height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .risk-ok { color: var(--ok-fg); }
+    .risk-ok-bar { background: #10b981; }
+    .risk-warn { color: var(--warn-fg); }
+    .risk-warn-bar { background: #d97706; }
+    .risk-high { color: var(--risk-fg); }
+    .risk-high-bar { background: #dc2626; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.22rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+    .badge-risk { background: var(--risk-bg); color: var(--risk-fg); border-color: var(--risk-bd); }
+    .badge-scan { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-bd); }
+    .badge-err { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 0.3rem; min-width: 245px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.6rem 1.2rem;
+      color: var(--text-muted);
+    }
+    .empty-state h4 { margin: 0 0 0.3rem; font-size: 0.95rem; color: var(--text); }
+    .empty-state p { margin: 0 auto 1rem; max-width: 460px; font-size: 0.83rem; }
+
+    /* Modal Detail View */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface-muted);
+    }
+    .modal-title { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .modal-title h3 { margin: 0; font-size: 1rem; font-weight: 700; font-family: var(--mono); color: var(--primary); }
+    .modal-close {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .modal-close:hover { background: var(--surface-subtle); color: var(--text); }
+    .modal-body { padding: 1.25rem 1.35rem; overflow-y: auto; }
+    .modal-foot {
+      padding: 0.85rem 1.35rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      background: var(--surface-muted);
+    }
+    .detail-section { margin-bottom: 1.15rem; }
+    .detail-section:last-child { margin-bottom: 0; }
+    .detail-section h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-muted);
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 0.38rem 0.8rem;
+      font-size: 0.83rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.75rem 0.9rem;
+    }
+    .kv .k { color: var(--text-muted); }
+    .kv code, code.inline {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.32rem;
+      border-radius: 5px;
+      word-break: break-all;
+    }
+    .detail-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+    .media-frame {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem;
+      background: var(--surface-muted);
+      text-align: center;
+    }
+    .media-frame img { max-width: 100%; max-height: 210px; border-radius: 6px; border: 1px solid var(--border); }
+    .media-cap { font-size: 0.73rem; color: var(--text-muted); margin-top: 0.4rem; }
+    .audit-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .audit-list li {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.79rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .audit-list li:last-child { border-bottom: none; }
+    .signal-list { margin: 0; padding-left: 1.15rem; font-size: 0.82rem; color: var(--text-secondary); }
+    .signal-list li { margin-bottom: 0.2rem; }
+    .sub-table { min-width: 0; font-size: 0.81rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.35rem 1.5rem 2.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/monitor">
+        <span class="brand-mark">VT</span>
+        <div class="brand-text">
+          <h1>VeriTrace DF · Portal Monitor</h1>
+          <p>UAE Government Social Media Triage Console</p>
+        </div>
+      </a>
+      <div class="header-right">
+        <nav class="nav-group" aria-label="Primary navigation">
+          <a class="nav-link" href="/">Scanner</a>
+          <a class="nav-link active" href="/monitor" aria-current="page">Live Monitor</a>
+          <a class="nav-link" href="/embed">Widget &amp; API</a>
+        </nav>
+        <span class="pilot-pill"><span class="dot pilot"></span>Pilot Simulation · Live AI Scoring</span>
+        <span class="status-pill"><span class="dot" id="healthDot"></span><span id="healthText">Checking…</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h2>Social Media Intake &amp; Moderation Queue</h2>
+        <p>Proof-of-concept triage queue routing incoming posts through VeriTrace DF’s live multi-model deepfake engine, SHA-256 chain of custody, and human-in-the-loop analyst review.</p>
+      </div>
+    </div>
+
+    <div class="governance-bar" role="note">
+      <svg class="governance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="M9 12l2 2 4-4"></path>
+      </svg>
+      <span><strong>Governance Control:</strong> Automated scores prioritize analyst review only — no auto-censorship or takedown occurs without human sign-off. The sample batch streams locally generated synthetic test cards scored live via <code class="inline">POST /analyze</code>.</span>
+    </div>
+
+    <!-- 4 Live KPI Cards -->
+    <section class="kpi-grid" aria-label="Queue metrics">
+      <div class="kpi-card kpi-primary">
+        <div class="kpi-label">Posts Scanned</div>
+        <div class="kpi-value num" id="kpiScanned">0</div>
+        <div class="kpi-sub" id="kpiScannedSub">Ready for live intake</div>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <div class="kpi-label">Flagged / Review</div>
+        <div class="kpi-value num" id="kpiFlagged">0</div>
+        <div class="kpi-sub" id="kpiFlaggedSub">0% of scanned queue</div>
+      </div>
+      <div class="kpi-card kpi-risk">
+        <div class="kpi-label">High Risk Escalations</div>
+        <div class="kpi-value num" id="kpiEscalated">0</div>
+        <div class="kpi-sub" id="kpiEscalatedSub">0 awaiting senior sign-off</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Latency (ms)</div>
+        <div class="kpi-value num" id="kpiLatency">—</div>
+        <div class="kpi-sub" id="kpiLatencySub">Wall-clock API round-trip</div>
+      </div>
+    </section>
+
+    <!-- Live Intake Controls -->
+    <section class="card" aria-label="Live intake controls">
+      <div class="intake-toolbar">
+        <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;">
+          <div class="segmented" role="tablist" aria-label="Intake source type">
+            <button type="button" class="seg-btn active" id="tabUpload" role="tab" aria-selected="true">Upload Post Media</button>
+            <button type="button" class="seg-btn" id="tabUrl" role="tab" aria-selected="false">Direct Public URL</button>
+          </div>
+          <span class="card-sub">Analyst ID: <code class="inline" id="analystBadge">analyst-uae-01</code></span>
+        </div>
+        <div class="intake-actions">
+          <button type="button" class="btn btn-navy-soft" id="runBatchBtn">Run Sample Portal Batch</button>
+          <button type="button" class="btn btn-outline" id="exportAuditBtn" disabled>Export Audit Log (JSON)</button>
+        </div>
+      </div>
+
+      <div id="panelUpload">
+        <div class="intake-grid">
+          <select id="uploadChannel" aria-label="Source channel">
+            <option value="Citizen Portal">Citizen Portal</option>
+            <option value="X / Twitter">X / Twitter</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Telegram / Broadcast">Telegram / Broadcast</option>
+            <option value="Direct Upload" selected>Direct Upload</option>
+          </select>
+          <label class="file-picker" id="dropLabel">
+            <input type="file" id="postFileInput" accept="image/*,video/*,audio/*" />
+            <span class="file-picker-badge">Browse</span>
+            <span class="file-picker-label" id="selectedFileText">Select image, video, or audio post (or drop here)</span>
+          </label>
+          <button type="button" class="btn" id="scanFileBtn" disabled>Scan &amp; Queue</button>
+        </div>
+      </div>
+
+      <div id="panelUrl" style="display:none;">
+        <div class="intake-grid">
+          <select id="urlChannel" aria-label="Source channel for URL">
+            <option value="X / Twitter" selected>X / Twitter</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Citizen Portal">Citizen Portal</option>
+            <option value="Telegram / Broadcast">Telegram / Broadcast</option>
+          </select>
+          <input type="url" id="postUrlInput" placeholder="https://example.com/media/post-image.jpg (direct public media URL)" />
+          <button type="button" class="btn" id="scanUrlBtn">Fetch &amp; Queue</button>
+        </div>
+      </div>
+
+      <div class="field-row" style="margin-top:0.65rem;">
+        <input type="text" class="grow" id="postRefInput" placeholder="Optional source handle or reference (e.g. @civic_updates_ae · Ref #402)" />
+        <input type="text" id="analystInput" value="analyst-uae-01" style="width:170px;" aria-label="Analyst ID" placeholder="Analyst ID" />
+      </div>
+
+      <div class="status-strip" id="intakeStatus" aria-live="polite"></div>
+    </section>
+
+    <!-- Moderation Queue Table -->
+    <section class="card" aria-label="Moderation queue">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <h3>Moderation Queue</h3>
+          <span class="status-pill num" id="queueCountPill">0 posts</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <div class="filter-row" role="group" aria-label="Filter queue by status">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="authentic">Authentic</button>
+            <button type="button" class="filter-pill" data-filter="review">Manual Review</button>
+            <button type="button" class="filter-pill" data-filter="escalated">Escalated</button>
+          </div>
+          <button type="button" class="btn-xs" id="clearQueueBtn" disabled>Clear Session</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Post ID</th>
+              <th>Source Channel</th>
+              <th>Thumbnail</th>
+              <th>AI Risk %</th>
+              <th>Latency (ms)</th>
+              <th>Status</th>
+              <th>Analyst Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <h4>No posts queued yet</h4>
+        <p>Click <strong>Run Sample Portal Batch</strong> to stream synthetic test posts through the live <code class="inline">/analyze</code> engine, or upload/paste a post above to inspect real AI verdicts and latency.</p>
+        <button type="button" class="btn btn-navy-soft" id="emptyBatchBtn">Run Sample Portal Batch</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>VeriTrace DF · UAE Government Portal Monitor Proof-of-Concept</span>
+    <span>Human-in-the-loop required · Audit log exports preserve SHA-256 intake hashes and analyst dispositions.</span>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalPostId">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <h3 id="modalPostId">UAE-2026-0001</h3>
+          <span id="modalStatusBadge"></span>
+          <span class="channel-pill" id="modalChannelPill"></span>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close details">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="modalActionBar"></div>
+        <button type="button" class="btn btn-outline" id="modalDownloadJsonBtn">Download Post JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const queue = [];
+    let nextSeq = 1;
+    let activeFilter = "all";
+    let activeModalId = null;
+    let batchRunning = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function safeMediaSrc(url) {
+      if (!url || typeof url !== "string") return "";
+      const t = url.trim();
+      if (/^(data:image\/|blob:|https?:\/\/)/i.test(t)) return t;
+      return "";
+    }
+
+    function fmtPct(v) {
+      return typeof v === "number" && Number.isFinite(v) ? `${(v * 100).toFixed(1)}%` : "—";
+    }
+
+    function fmtUtcShort(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toISOString().replace("T", " ").slice(11, 19) + " UTC";
+    }
+
+    function getAnalyst() {
+      return ($("analystInput").value || "analyst-uae-01").trim() || "analyst-uae-01";
+    }
+
+    $("analystInput").addEventListener("input", () => {
+      $("analystBadge").textContent = getAnalyst();
+    });
+
+    function setIntakeStatus(msg, { loading = false, error = false } = {}) {
+      const el = $("intakeStatus");
+      el.classList.toggle("error", !!error);
+      el.innerHTML = loading
+        ? `<span class="mini-spinner" aria-hidden="true"></span><span>${esc(msg)}</span>`
+        : esc(msg);
+    }
+
+    async function checkHealth() {
+      try {
+        const t0 = performance.now();
+        const res = await fetch("/health");
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        const ready = res.ok && data.status === "ok" && data.hooks && data.hooks.visual && data.hooks.audio;
+        $("healthDot").className = "dot " + (ready ? "ready" : "warn");
+        $("healthText").textContent = ready ? `Engines ready (${ms} ms)` : "Limited mode";
+        return { ok: res.ok, ready, data, ms };
+      } catch {
+        $("healthDot").className = "dot warn";
+        $("healthText").textContent = "API offline";
+        return { ok: false, ready: false, data: null, ms: null };
+      }
+    }
+    checkHealth();
+
+    /* Tabs */
+    function switchIntakeTab(mode) {
+      const isUrl = mode === "url";
+      $("tabUpload").classList.toggle("active", !isUrl);
+      $("tabUpload").setAttribute("aria-selected", String(!isUrl));
+      $("tabUrl").classList.toggle("active", isUrl);
+      $("tabUrl").setAttribute("aria-selected", String(isUrl));
+      $("panelUpload").style.display = isUrl ? "none" : "block";
+      $("panelUrl").style.display = isUrl ? "block" : "none";
+    }
+    $("tabUpload").addEventListener("click", () => switchIntakeTab("upload"));
+    $("tabUrl").addEventListener("click", () => switchIntakeTab("url"));
+
+    /* File selection & drop */
+    let selectedFile = null;
+    function setSelectedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      $("selectedFileText").textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      $("scanFileBtn").disabled = false;
+    }
+    $("postFileInput").addEventListener("change", (e) => setSelectedFile(e.target.files[0]));
+    const dropLabel = $("dropLabel");
+    dropLabel.addEventListener("dragover", (e) => { e.preventDefault(); dropLabel.classList.add("drag"); });
+    dropLabel.addEventListener("dragleave", () => dropLabel.classList.remove("drag"));
+    dropLabel.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropLabel.classList.remove("drag");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) setSelectedFile(e.dataTransfer.files[0]);
+    });
+
+    /* Verdict & status mapping */
+    function deriveStatusFromReport(report) {
+      const risk = report?.summary?.overall_risk;
+      if (typeof risk !== "number") return "review";
+      if (risk >= 0.50) return "escalated";
+      if (risk >= 0.30) return "review";
+      return "authentic";
+    }
+
+    function statusMeta(status) {
+      if (status === "authentic") return { label: "Authentic", cls: "badge-ok" };
+      if (status === "review") return { label: "Manual Review", cls: "badge-warn" };
+      if (status === "escalated") return { label: "Escalated", cls: "badge-risk" };
+      if (status === "scanning") return { label: "Scanning…", cls: "badge-scan" };
+      return { label: "Error", cls: "badge-err" };
+    }
+
+    function makePostId() {
+      const year = new Date().getUTCFullYear();
+      const num = String(nextSeq++).padStart(4, "0");
+      return `UAE-${year}-${num}`;
+    }
+
+    function makePlaceholderSvg(kind) {
+      const label = kind === "audio" ? "AUD" : kind === "video" ? "VID" : "IMG";
+      return `<span style="font-family:var(--mono);font-size:0.68rem;font-weight:700;color:var(--primary);">${label}</span>`;
+    }
+
+    function detectKind(name, mime) {
+      const m = (mime || "").toLowerCase();
+      const n = (name || "").toLowerCase();
+      if (m.startsWith("audio/") || /\.(wav|mp3|flac|m4a|ogg|aac|opus)$/.test(n)) return "audio";
+      if (m.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm|m4v)$/.test(n)) return "video";
+      return "image";
+    }
+
+    function createThumbnailFromFile(file) {
+      return new Promise((resolve) => {
+        if (!file || !file.type.startsWith("image/")) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderKpis() {
+      const completed = queue.filter((e) => e.status !== "scanning" && e.status !== "error");
+      const flagged = completed.filter((e) => e.status === "review" || e.status === "escalated").length;
+      const escalated = completed.filter((e) => e.status === "escalated").length;
+      const pendingSenior = completed.filter((e) => e.status === "escalated" && e.analystDecision !== "Escalated").length;
+      const latencies = completed.map((e) => e.latencyMs).filter((n) => typeof n === "number" && Number.isFinite(n));
+      const avgLat = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : null;
+      const sortedLat = [...latencies].sort((a, b) => a - b);
+      const p95Lat = sortedLat.length ? sortedLat[Math.min(sortedLat.length - 1, Math.ceil(sortedLat.length * 0.95) - 1)] : null;
+      const scanningCount = queue.filter((e) => e.status === "scanning").length;
+
+      $("kpiScanned").textContent = String(completed.length);
+      $("kpiScannedSub").textContent = scanningCount > 0
+        ? `${scanningCount} actively scanning…`
+        : completed.length ? `${queue.filter((e) => e.status === "error").length} failed intake` : "Ready for live intake";
+
+      $("kpiFlagged").textContent = String(flagged);
+      const flagPct = completed.length ? Math.round((flagged / completed.length) * 100) : 0;
+      $("kpiFlaggedSub").textContent = `${flagPct}% of scanned queue`;
+
+      $("kpiEscalated").textContent = String(escalated);
+      $("kpiEscalatedSub").textContent = pendingSenior > 0
+        ? `${pendingSenior} pending analyst confirm`
+        : escalated > 0 ? "All escalations signed off" : "0 awaiting senior sign-off";
+
+      $("kpiLatency").textContent = avgLat !== null ? avgLat.toLocaleString() : "—";
+      $("kpiLatencySub").textContent = p95Lat !== null
+        ? `p95: ${p95Lat.toLocaleString()} ms (${latencies.length} samples)`
+        : "Wall-clock API round-trip";
+
+      $("exportAuditBtn").disabled = queue.length === 0;
+      $("clearQueueBtn").disabled = queue.length === 0 || batchRunning;
+    }
+
+    function filteredEntries() {
+      if (activeFilter === "all") return queue;
+      return queue.filter((e) => e.status === activeFilter);
+    }
+
+    function renderRiskCell(entry) {
+      if (entry.status === "scanning") return `<span class="card-sub">Scoring…</span>`;
+      if (entry.status === "error") return `<span class="card-sub">N/A</span>`;
+      const risk = entry.report?.summary?.overall_risk;
+      if (typeof risk !== "number") return `<span class="card-sub">Triage only</span>`;
+      const pct = Math.max(0, Math.min(100, risk * 100));
+      const tone = risk >= 0.50 ? "high" : risk >= 0.30 ? "warn" : "ok";
+      return `
+        <div class="risk-cell">
+          <div class="risk-val num risk-${tone}">${pct.toFixed(1)}%</div>
+          <div class="risk-bar"><span class="risk-${tone}-bar" style="width:${pct.toFixed(0)}%;"></span></div>
+        </div>
+      `;
+    }
+
+    function renderQueue() {
+      renderKpis();
+      const rows = filteredEntries();
+      $("queueCountPill").textContent = activeFilter === "all"
+        ? `${queue.length} ${queue.length === 1 ? "post" : "posts"}`
+        : `${rows.length} of ${queue.length}`;
+
+      $("emptyState").style.display = queue.length === 0 ? "block" : "none";
+      const tbody = $("queueBody");
+      if (queue.length > 0 && rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1.5rem;">No posts match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((entry) => {
+        const meta = statusMeta(entry.status);
+        const thumbSrc = safeMediaSrc(entry.thumbnailUrl);
+        const thumbHtml = thumbSrc
+          ? `<img src="${esc(thumbSrc)}" alt="${esc(entry.label)} thumbnail" />`
+          : makePlaceholderSvg(entry.kind);
+        const subStatus = entry.analystDecision
+          ? `<div class="cell-sub">Analyst: ${esc(entry.analystDecision)}</div>`
+          : entry.aiSuggestedLabel && entry.status !== "scanning" && entry.status !== "error"
+            ? `<div class="cell-sub">AI: ${esc(entry.aiSuggestedLabel)}</div>`
+            : entry.error
+              ? `<div class="cell-sub" title="${esc(entry.error)}">${esc(entry.error)}</div>`
+              : "";
+        const disabledAttr = entry.status === "scanning" ? "disabled" : "";
+        const latText = typeof entry.latencyMs === "number" ? `${entry.latencyMs.toLocaleString()} ms` : "—";
+        const cacheSub = entry.report?.summary?.cache_hit === true ? `<div class="cell-sub">SHA-256 cache hit</div>` : "";
+
+        return `
+          <tr class="${entry.isNew ? "row-new" : ""}" data-id="${esc(entry.id)}">
+            <td>
+              <div class="post-id">${esc(entry.id)}</div>
+              <div class="cell-sub num">${esc(fmtUtcShort(entry.submittedAt))}</div>
+            </td>
+            <td>
+              <span class="channel-pill">${esc(entry.channel)}</span>
+              <div class="cell-sub" title="${esc(entry.reference || entry.label)}">${esc(entry.reference || entry.label)}</div>
+            </td>
+            <td><div class="thumb-box">${thumbHtml}</div></td>
+            <td>${renderRiskCell(entry)}</td>
+            <td class="num" style="white-space:nowrap;">${esc(latText)}${cacheSub}</td>
+            <td>
+              <span class="badge ${meta.cls}">${entry.status === "scanning" ? `<span class="mini-spinner" style="width:10px;height:10px;border-width:1.5px;"></span>` : ""}${esc(meta.label)}</span>
+              ${subStatus}
+            </td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="btn-xs ok" data-action="approve" data-id="${esc(entry.id)}" ${disabledAttr}>Approve</button>
+                <button type="button" class="btn-xs warn" data-action="review" data-id="${esc(entry.id)}" ${disabledAttr}>Flag Review</button>
+                <button type="button" class="btn-xs risk" data-action="escalate" data-id="${esc(entry.id)}" ${disabledAttr}>Escalate</button>
+                <button type="button" class="btn-xs details" data-action="details" data-id="${esc(entry.id)}">View Details</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* Analyst actions */
+    function applyAnalystAction(id, action) {
+      const entry = queue.find((e) => e.id === id);
+      if (!entry) return;
+      const now = new Date().toISOString();
+      const analyst = getAnalyst();
+      if (action === "approve") {
+        entry.status = "authentic";
+        entry.analystDecision = "Approved";
+      } else if (action === "review") {
+        entry.status = "review";
+        entry.analystDecision = "Flagged for Review";
+      } else if (action === "escalate") {
+        entry.status = "escalated";
+        entry.analystDecision = "Escalated";
+      } else {
+        return;
+      }
+      entry.auditTrail.push({
+        timestamp: now,
+        actor: analyst,
+        action: entry.analystDecision,
+        note: `Queue disposition updated to ${statusMeta(entry.status).label}`,
+      });
+      renderQueue();
+      if (activeModalId === id) openDetailModal(id);
+    }
+
+    $("queueBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === "details") openDetailModal(id);
+      else applyAnalystAction(id, action);
+    });
+
+    /* Filter pills */
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.dataset.filter;
+        renderQueue();
+      });
+    });
+
+    $("clearQueueBtn").addEventListener("click", () => {
+      if (batchRunning) return;
+      queue.length = 0;
+      nextSeq = 1;
+      setIntakeStatus("Session queue cleared.");
+      renderQueue();
+    });
+
+    /* Queue scanning helpers */
+    function createQueuedEntry({ channel, label, reference, kind, thumbnailUrl, origin, sourceUrl = null }) {
+      const now = new Date().toISOString();
+      const entry = {
+        id: makePostId(),
+        channel,
+        label,
+        reference,
+        kind,
+        origin,
+        sourceUrl,
+        thumbnailUrl: thumbnailUrl || "",
+        submittedAt: now,
+        completedAt: null,
+        latencyMs: null,
+        status: "scanning",
+        aiSuggestedLabel: null,
+        analystDecision: null,
+        error: null,
+        report: null,
+        isNew: true,
+        auditTrail: [
+          { timestamp: now, actor: "portal-intake", action: "Ingested", note: `Channel: ${channel} (${origin})` },
+        ],
+      };
+      queue.unshift(entry);
+      renderQueue();
+      setTimeout(() => { entry.isNew = false; }, 600);
+      return entry;
+    }
+
+    async function scanFileIntoQueue(file, { channel, reference, origin = "file-upload", thumbnailUrl = null }) {
+      const thumb = thumbnailUrl !== null ? thumbnailUrl : await createThumbnailFromFile(file);
+      const entry = createQueuedEntry({
+        channel,
+        label: file.name,
+        reference: reference || file.name,
+        kind: detectKind(file.name, file.type),
+        thumbnailUrl: thumb,
+        origin,
+      });
+
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("operator", getAnalyst());
+      fd.append("notes", `portal_monitor post_id=${entry.id} channel=${channel} origin=${origin}`);
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        entry.latencyMs = Math.round(performance.now() - t0);
+        entry.completedAt = new Date().toISOString();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        entry.report = data;
+        entry.status = deriveStatusFromReport(data);
+        entry.aiSuggestedLabel = statusMeta(entry.status).label;
+        entry.auditTrail.push({
+          timestamp: entry.completedAt,
+          actor: "veritrace-df-engine",
+          action: "Scored",
+          note: `Risk ${fmtPct(data?.summary?.overall_risk)} · ${entry.aiSuggestedLabel} · ${entry.latencyMs} ms`,
+        });
+      } catch (err) {
+        entry.latencyMs = Math.round(performance.now() - t0);
+        entry.completedAt = new Date().toISOString();
+        entry.status = "error";
+        entry.error = err.message || "Scan failed";
+        entry.auditTrail.push({
+          timestamp: entry.completedAt,
+          actor: "veritrace-df-engine",
+          action: "Error",
+          note: entry.error,
+        });
+      }
+      renderQueue();
+      return entry;
+    }
+
+    async function scanUrlIntoQueue(urlVal, { channel, reference }) {
+      const isImg = /\.(png|jpe?g|webp|gif|bmp)(\?.*)?$/i.test(urlVal);
+      const entry = createQueuedEntry({
+        channel,
+        label: urlVal,
+        reference: reference || urlVal,
+        kind: isImg ? "image" : detectKind(urlVal, ""),
+        thumbnailUrl: isImg ? urlVal : "",
+        origin: "direct-url",
+        sourceUrl: urlVal,
+      });
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/analyze/url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: urlVal,
+            operator: getAnalyst(),
+            notes: `portal_monitor post_id=${entry.id} channel=${channel} origin=direct-url`,
+          }),
+        });
+        const data = await res.json();
+        entry.latencyMs = Math.round(performance.now() - t0);
+        entry.completedAt = new Date().toISOString();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        entry.report = data;
+        entry.status = deriveStatusFromReport(data);
+        entry.aiSuggestedLabel = statusMeta(entry.status).label;
+        entry.auditTrail.push({
+          timestamp: entry.completedAt,
+          actor: "veritrace-df-engine",
+          action: "Scored",
+          note: `Risk ${fmtPct(data?.summary?.overall_risk)} · ${entry.aiSuggestedLabel} · ${entry.latencyMs} ms`,
+        });
+      } catch (err) {
+        entry.latencyMs = Math.round(performance.now() - t0);
+        entry.completedAt = new Date().toISOString();
+        entry.status = "error";
+        entry.error = err.message || "URL scan failed";
+        entry.auditTrail.push({
+          timestamp: entry.completedAt,
+          actor: "veritrace-df-engine",
+          action: "Error",
+          note: entry.error,
+        });
+      }
+      renderQueue();
+      return entry;
+    }
+
+    $("scanFileBtn").addEventListener("click", async () => {
+      if (!selectedFile) return;
+      const channel = $("uploadChannel").value;
+      const ref = $("postRefInput").value.trim();
+      $("scanFileBtn").disabled = true;
+      setIntakeStatus(`Scanning ${selectedFile.name} via POST /analyze…`, { loading: true });
+      const entry = await scanFileIntoQueue(selectedFile, { channel, reference: ref });
+      if (entry.status === "error") {
+        setIntakeStatus(`Scan failed for ${entry.id}: ${entry.error}`, { error: true });
+      } else {
+        setIntakeStatus(`Scored ${entry.id} (${entry.channel}) in ${entry.latencyMs} ms — ${entry.aiSuggestedLabel} (${fmtPct(entry.report?.summary?.overall_risk)}).`);
+      }
+      $("scanFileBtn").disabled = false;
+    });
+
+    $("scanUrlBtn").addEventListener("click", async () => {
+      const urlVal = ($("postUrlInput").value || "").trim();
+      if (!urlVal) {
+        setIntakeStatus("Enter a direct http:// or https:// media URL.", { error: true });
+        return;
+      }
+      const channel = $("urlChannel").value;
+      const ref = $("postRefInput").value.trim();
+      $("scanUrlBtn").disabled = true;
+      setIntakeStatus("Fetching and scoring direct URL via POST /analyze/url…", { loading: true });
+      const entry = await scanUrlIntoQueue(urlVal, { channel, reference: ref });
+      if (entry.status === "error") {
+        setIntakeStatus(`URL scan failed for ${entry.id}: ${entry.error}`, { error: true });
+      } else {
+        setIntakeStatus(`Scored ${entry.id} (${entry.channel}) in ${entry.latencyMs} ms — ${entry.aiSuggestedLabel} (${fmtPct(entry.report?.summary?.overall_risk)}).`);
+      }
+      $("scanUrlBtn").disabled = false;
+    });
+
+    $("postUrlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("scanUrlBtn").click(); }
+    });
+
+    /* Synthetic canvas JPEG sample generator (100% offline-safe, real JPEG blobs scored LIVE by /analyze) */
+    function canvasToJpegSample(filename, drawFn, w = 512, h = 384) {
+      return new Promise((resolve, reject) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        drawFn(ctx, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        canvas.toBlob((blob) => {
+          if (!blob) return reject(new Error("Canvas JPEG encoding failed"));
+          resolve({ file: new File([blob], filename, { type: "image/jpeg" }), dataUrl });
+        }, "image/jpeg", 0.88);
+      });
+    }
+
+    function buildSampleSpecs() {
+      return [
+        {
+          filename: "sample_civic_advisory.jpg",
+          channel: "Citizen Portal",
+          reference: "@dubai_service_demo · Advisory Notice",
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = "#f4f6f9";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#1e3a5f";
+            ctx.fillRect(0, 0, w, 78);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 22px system-ui, sans-serif";
+            ctx.fillText("PUBLIC SERVICE NOTICE · SAMPLE", 28, 48);
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 26px system-ui, sans-serif";
+            ctx.fillText("Traffic Flow Advisory", 28, 138);
+            ctx.fillStyle = "#475569";
+            ctx.font = "16px system-ui, sans-serif";
+            ctx.fillText("Synthetic pilot test card generated locally.", 28, 174);
+            ctx.fillText("Scored live by VeriTrace DF multi-model pipeline.", 28, 200);
+            ctx.fillStyle = "#e2e6ec";
+            ctx.fillRect(28, 234, w - 56, 2);
+            ctx.fillStyle = "#047857";
+            ctx.fillRect(28, 258, 150, 34);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px system-ui, sans-serif";
+            ctx.fillText("PILOT SAMPLE #1", 46, 280);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "13px monospace";
+            ctx.fillText("VERITRACE-SYNTH-CIVIC-01", 28, 344);
+          },
+        },
+        {
+          filename: "sample_social_editorial.jpg",
+          channel: "X / Twitter",
+          reference: "@metro_news_demo · Viral Clip Frame",
+          draw: (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#1e3a5f");
+            g.addColorStop(0.52, "#3b5978");
+            g.addColorStop(1, "#cbd5e1");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+            // Architectural skyline silhouette
+            ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+            [30, 88, 145, 220, 290, 360, 415].forEach((x, idx) => {
+              const bh = 95 + (idx % 3) * 55;
+              ctx.fillRect(x, h - bh, 48, bh);
+            });
+            // Central news card overlay
+            ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+            ctx.fillRect(36, 46, w - 72, 118);
+            ctx.fillStyle = "#b45309";
+            ctx.fillRect(36, 46, 8, 118);
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 21px system-ui, sans-serif";
+            ctx.fillText("BREAKING CLAIM · TEST FRAME", 58, 90);
+            ctx.fillStyle = "#475569";
+            ctx.font = "15px system-ui, sans-serif";
+            ctx.fillText("Synthetic social-feed media verification sample", 58, 120);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "12px monospace";
+            ctx.fillText("VERITRACE-SYNTH-SOCIAL-02", 58, 146);
+          },
+        },
+        {
+          filename: "sample_synthetic_spectral_grid.jpg",
+          channel: "Instagram",
+          reference: "@unknown_repost_demo · Altered Frame",
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, w, h);
+            // High-frequency periodic grid + checkerboard to exercise 2D FFT & AI detectors
+            const step = 12;
+            for (let y = 0; y < h; y += step) {
+              for (let x = 0; x < w; x += step) {
+                const v = ((x / step) + (y / step)) % 2 === 0;
+                const tone = v
+                  ? `rgb(${85 + Math.floor((x / w) * 140)}, ${115 + Math.floor((y / h) * 90)}, 195)`
+                  : `rgb(${25 + Math.floor((y / h) * 55)}, 42, ${72 + Math.floor((x / w) * 65)})`;
+                ctx.fillStyle = tone;
+                ctx.fillRect(x, y, step, step);
+              }
+            }
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.fillRect(72, 136, w - 144, 112);
+            ctx.fillStyle = "#b91c1c";
+            ctx.font = "bold 18px system-ui, sans-serif";
+            ctx.fillText("HIGH-FREQ SYNTHETIC PATTERN", 98, 182);
+            ctx.fillStyle = "#475569";
+            ctx.font = "13px monospace";
+            ctx.fillText("VERITRACE-SYNTH-GRID-03", 122, 214);
+          },
+        },
+      ];
+    }
+
+    async function runSampleBatch() {
+      if (batchRunning) return;
+      batchRunning = true;
+      $("runBatchBtn").disabled = true;
+      $("emptyBatchBtn").disabled = true;
+      $("clearQueueBtn").disabled = true;
+
+      setIntakeStatus("Checking engine health via GET /health…", { loading: true });
+      const health = await checkHealth();
+      if (!health.ok) {
+        setIntakeStatus("Backend /health is unreachable. Start the Flask server and retry.", { error: true });
+        batchRunning = false;
+        $("runBatchBtn").disabled = false;
+        $("emptyBatchBtn").disabled = false;
+        renderKpis();
+        return;
+      }
+
+      const specs = buildSampleSpecs();
+      let done = 0;
+      for (const spec of specs) {
+        setIntakeStatus(`Running live AI check ${done + 1}/${specs.length}: ${spec.channel} (${spec.filename})…`, { loading: true });
+        try {
+          const { file, dataUrl } = await canvasToJpegSample(spec.filename, spec.draw);
+          await scanFileIntoQueue(file, {
+            channel: spec.channel,
+            reference: spec.reference,
+            origin: "pilot-sample-batch",
+            thumbnailUrl: dataUrl,
+          });
+        } catch (err) {
+          setIntakeStatus(`Sample generation failed for ${spec.filename}: ${err.message}`, { error: true });
+        }
+        done++;
+      }
+
+      batchRunning = false;
+      $("runBatchBtn").disabled = false;
+      $("emptyBatchBtn").disabled = false;
+      renderQueue();
+      setIntakeStatus(`Sample portal batch complete: ${done} synthetic posts scored live via POST /analyze (health check ${health.ms} ms).`);
+    }
+
+    $("runBatchBtn").addEventListener("click", runSampleBatch);
+    $("emptyBatchBtn").addEventListener("click", runSampleBatch);
+
+    /* Detail Modal */
+    function compactReportForExport(report) {
+      if (!report) return null;
+      const spectral = report.spectral ? { ...report.spectral } : null;
+      if (spectral && spectral.spectrum_plot_data_url) {
+        spectral.spectrum_plot_data_url = "[omitted_in_audit_export]";
+      }
+      const models = report.models ? { ...report.models } : null;
+      if (models?.xai?.heatmap_data_url) {
+        models.xai = { ...models.xai, heatmap_data_url: "[omitted_in_audit_export]" };
+      }
+      return {
+        service: report.service,
+        mode: report.mode,
+        source_url: report.source_url || null,
+        custody: report.custody || null,
+        metadata: report.metadata || null,
+        spectral,
+        models,
+        summary: report.summary || null,
+      };
+    }
+
+    function openDetailModal(id) {
+      const entry = queue.find((e) => e.id === id);
+      if (!entry) return;
+      activeModalId = id;
+      const meta = statusMeta(entry.status);
+      $("modalPostId").textContent = entry.id;
+      $("modalStatusBadge").className = `badge ${meta.cls}`;
+      $("modalStatusBadge").textContent = meta.label;
+      $("modalChannelPill").textContent = entry.channel;
+
+      const r = entry.report || {};
+      const c = r.custody || {};
+      const s = r.summary || {};
+      const m = r.metadata || {};
+      const sp = r.spectral || {};
+      const vis = r.models?.visual || {};
+      const aud = r.models?.audio || {};
+      const xai = r.models?.xai || {};
+
+      const subRows = [];
+      (vis.sub_models || []).forEach((sm) => {
+        if (!sm.loaded) return;
+        subRows.push(["Visual", sm.model, fmtPct(sm.risk_score), sm.label || "—"]);
+      });
+      (aud.sub_models || []).forEach((sm) => {
+        if (!sm.loaded) return;
+        subRows.push(["Audio", sm.model, fmtPct(sm.risk_score), sm.label || "—"]);
+      });
+
+      const thumbSrc = safeMediaSrc(entry.thumbnailUrl);
+      const xaiSrc = safeMediaSrc(xai.heatmap_data_url);
+      const fftSrc = safeMediaSrc(sp.spectrum_plot_data_url);
+
+      const mediaCards = [];
+      if (thumbSrc) {
+        mediaCards.push(`<div class="media-frame"><img src="${esc(thumbSrc)}" alt="Submitted post media" /><div class="media-cap">Submitted Media</div></div>`);
+      }
+      if (xaiSrc) {
+        mediaCards.push(`<div class="media-frame"><img src="${esc(xaiSrc)}" alt="Grad-CAM attention map" /><div class="media-cap">${esc(xai.method || "Grad-CAM Attention Map")}</div></div>`);
+      }
+      if (fftSrc) {
+        mediaCards.push(`<div class="media-frame"><img src="${esc(fftSrc)}" alt="2D FFT spectrum" /><div class="media-cap">2D FFT Spectrum (HF: ${sp.high_freq_energy_ratio !== undefined ? Number(sp.high_freq_energy_ratio).toFixed(4) : "—"})</div></div>`);
+      }
+
+      const signals = [
+        ...(s.evidence_signals || []),
+        ...(m.ai_signatures || []).map((x) => `AI Signature: ${x}`),
+        ...(m.anomalies || []).map((x) => `Metadata Anomaly: ${x}`),
+      ];
+
+      $("modalBody").innerHTML = `
+        <div class="detail-section">
+          <h4>Forensic Intake &amp; Chain of Custody</h4>
+          <div class="kv">
+            <div class="k">Overall AI Risk</div><div><strong>${esc(fmtPct(s.overall_risk))}</strong> (${esc(s.verdict || (entry.error ? "ERROR" : "PENDING"))})</div>
+            <div class="k">API Latency</div><div class="num">${entry.latencyMs !== null ? `${entry.latencyMs.toLocaleString()} ms` : "—"}</div>
+            <div class="k">Origin</div><div>${esc(entry.origin)}${entry.sourceUrl ? ` · <code class="inline">${esc(entry.sourceUrl)}</code>` : ""}</div>
+            <div class="k">Intake ID</div><div><code class="inline">${esc(c.intake_id || "—")}</code></div>
+            <div class="k">SHA-256</div><div><code class="inline">${esc(c.sha256 || "—")}</code></div>
+            <div class="k">File Size</div><div>${c.file_size_bytes ? `${c.file_size_bytes.toLocaleString()} bytes` : "—"}</div>
+            <div class="k">UTC Submitted</div><div>${esc(entry.submittedAt)}</div>
+            <div class="k">Metadata Tools</div><div>FFprobe: ${m.ffprobe_available ? "available" : "unavailable"} · ExifTool: ${m.exiftool_available ? "available" : "unavailable"}</div>
+          </div>
+          ${entry.error ? `<p style="color:var(--risk-fg);font-size:0.83rem;margin:0.65rem 0 0;"><strong>Error:</strong> ${esc(entry.error)}</p>` : ""}
+        </div>
+
+        ${mediaCards.length ? `
+          <div class="detail-section">
+            <h4>Visual &amp; Explainability Artifacts</h4>
+            <div class="detail-media-grid">${mediaCards.join("")}</div>
+          </div>
+        ` : ""}
+
+        <div class="detail-section">
+          <h4>Multi-Model Score Breakdown</h4>
+          <table class="sub-table">
+            <thead><tr><th>Modality</th><th>Model</th><th>Score</th><th>Label</th></tr></thead>
+            <tbody>
+              ${subRows.length
+                ? subRows.map(([mod, name, sc, lbl]) => `<tr><td>${esc(mod)}</td><td><code class="inline">${esc(name)}</code></td><td class="num">${esc(sc)}</td><td>${esc(lbl)}</td></tr>`).join("")
+                : `<tr><td colspan="4" style="color:var(--text-muted);">No neural model scores returned for this entry.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="detail-section">
+          <h4>Evidence Signals &amp; Provenance Flags</h4>
+          ${signals.length
+            ? `<ul class="signal-list">${signals.map((sig) => `<li>${esc(sig)}</li>`).join("")}</ul>`
+            : `<p style="margin:0;font-size:0.82rem;color:var(--text-muted);">No C2PA AI signatures or metadata anomalies flagged.</p>`}
+        </div>
+
+        <div class="detail-section">
+          <h4>Analyst Audit Trail</h4>
+          <ul class="audit-list">
+            ${entry.auditTrail.map((ev) => `
+              <li>
+                <span><strong>${esc(ev.action)}</strong> — ${esc(ev.note)}</span>
+                <span style="color:var(--text-muted);font-family:var(--mono);font-size:0.72rem;">${esc(ev.actor)} · ${esc(fmtUtcShort(ev.timestamp))}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      `;
+
+      const disabledAttr = entry.status === "scanning" ? "disabled" : "";
+      $("modalActionBar").innerHTML = `
+        <button type="button" class="btn-xs ok" data-modal-action="approve" ${disabledAttr}>Approve</button>
+        <button type="button" class="btn-xs warn" data-modal-action="review" ${disabledAttr}>Flag Review</button>
+        <button type="button" class="btn-xs risk" data-modal-action="escalate" ${disabledAttr}>Escalate</button>
+      `;
+
+      $("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      activeModalId = null;
+      $("detailModal").classList.remove("open");
+    }
+
+    $("modalCloseBtn").addEventListener("click", closeDetailModal);
+    $("detailModal").addEventListener("click", (e) => {
+      if (e.target === $("detailModal")) closeDetailModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeModalId) closeDetailModal();
+    });
+    $("modalActionBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-modal-action]");
+      if (!btn || !activeModalId) return;
+      applyAnalystAction(activeModalId, btn.dataset.modalAction);
+    });
+
+    function downloadJson(filename, payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $("modalDownloadJsonBtn").addEventListener("click", () => {
+      const entry = queue.find((e) => e.id === activeModalId);
+      if (!entry) return;
+      downloadJson(`${entry.id}_audit.json`, {
+        post_id: entry.id,
+        channel: entry.channel,
+        reference: entry.reference,
+        origin: entry.origin,
+        source_url: entry.sourceUrl,
+        submitted_at: entry.submittedAt,
+        completed_at: entry.completedAt,
+        latency_ms: entry.latencyMs,
+        status: entry.status,
+        ai_suggested_label: entry.aiSuggestedLabel,
+        analyst_decision: entry.analystDecision,
+        audit_trail: entry.auditTrail,
+        report: compactReportForExport(entry.report),
+      });
+    });
+
+    /* Export full session Audit Log (JSON) */
+    $("exportAuditBtn").addEventListener("click", () => {
+      if (!queue.length) return;
+      const completed = queue.filter((e) => e.status !== "scanning" && e.status !== "error");
+      const latencies = completed.map((e) => e.latencyMs).filter((n) => typeof n === "number");
+      const avgLatency = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : null;
+      const ts = new Date().toISOString().replace(/[:.]/g, "-");
+      downloadJson(`veritrace_portal_audit_${ts}.json`, {
+        export_schema: "veritrace-df.portal-monitor.audit.v1",
+        mode: "pilot-simulation-live-ai-scoring",
+        exported_at_utc: new Date().toISOString(),
+        operator: getAnalyst(),
+        governance_notice: "Automated scores support human-in-the-loop triage only. No automated takedowns are performed without analyst sign-off.",
+        summary: {
+          total_queued: queue.length,
+          posts_scanned: completed.length,
+          flagged_or_review: completed.filter((e) => e.status === "review" || e.status === "escalated").length,
+          high_risk_escalations: completed.filter((e) => e.status === "escalated").length,
+          avg_latency_ms: avgLatency,
+        },
+        entries: queue.map((e) => ({
+          post_id: e.id,
+          channel: e.channel,
+          reference: e.reference,
+          origin: e.origin,
+          source_url: e.sourceUrl,
+          submitted_at_utc: e.submittedAt,
+          completed_at_utc: e.completedAt,
+          latency_ms: e.latencyMs,
+          current_status: statusMeta(e.status).label,
+          ai_suggested_label: e.aiSuggestedLabel,
+          analyst_decision: e.analystDecision,
+          overall_risk: e.report?.summary?.overall_risk ?? null,
+          sha256: e.report?.custody?.sha256 ?? null,
+          intake_id: e.report?.custody?.intake_id ?? null,
+          error: e.error,
+          audit_trail: e.auditTrail,
+          report: compactReportForExport(e.report),
+        })),
+      });
+      setIntakeStatus(`Exported audit log for ${queue.length} queued ${queue.length === 1 ? "post" : "posts"}.`);
+    });
+
+    renderQueue();
+  </script>
+</body>
+</html>
