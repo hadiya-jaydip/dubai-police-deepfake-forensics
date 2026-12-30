@@ -21,6 +21,7 @@ from werkzeug.utils import secure_filename
 from ..engines.registry import build_combined_pipeline, list_upstream_repos
 from ..engines.visual_detector import prewarm_models
 from ..forensics.pipeline import VeriTracePipeline
+from ..forensics.temp_store import temp_store
 from ..reports.triage_report import render_html_report, render_json_report, save_pdf_report
 
 _MAX_URL_BYTES = 50 * 1024 * 1024  # 50 MB download cap
@@ -317,6 +318,30 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
         )
         return jsonify({"configured": configured, "config": config})
 
+    @app.get("/api/temp-scans")
+    def list_temp_scans():
+        scans = temp_store.list_active(limit=50)
+        return jsonify(
+            {
+                "storage": "sqlite_ephemeral",
+                "ttl_seconds": temp_store.ttl_seconds,
+                "media_retained": False,
+                "count": len(scans),
+                "scans": scans,
+            }
+        )
+
+    @app.delete("/api/temp-scans")
+    def delete_temp_scans():
+        deleted = temp_store.clear_all()
+        return jsonify(
+            {
+                "deleted": deleted,
+                "storage": "sqlite_ephemeral",
+                "media_retained": False,
+            }
+        )
+
     @app.get("/health")
     def health():
         return jsonify(
@@ -357,6 +382,12 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             upload.save(dest)
             report = active_pipeline.analyze(dest, operator=operator, notes=notes)
 
+        temp_store.record(report, channel="Direct Upload")
+        report["storage"] = {
+            "engine": "sqlite_ephemeral",
+            "media_deleted_after_scan": True,
+            "ttl_seconds": temp_store.ttl_seconds,
+        }
         return jsonify(report), 200
 
     @app.post("/analyze/url")
@@ -388,6 +419,12 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             if media_note:
                 report["media_note"] = media_note
 
+        temp_store.record(report, channel="YouTube" if yt_id else "Direct Link")
+        report["storage"] = {
+            "engine": "sqlite_ephemeral",
+            "media_deleted_after_scan": True,
+            "ttl_seconds": temp_store.ttl_seconds,
+        }
         return jsonify(report), 200
 
     @app.post("/analyze/url/report")
@@ -421,6 +458,12 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
                 report["youtube_video_id"] = yt_id
             if media_note:
                 report["media_note"] = media_note
+            temp_store.record(report, channel="YouTube" if yt_id else "Direct Link")
+            report["storage"] = {
+                "engine": "sqlite_ephemeral",
+                "media_deleted_after_scan": True,
+                "ttl_seconds": temp_store.ttl_seconds,
+            }
 
             if fmt == "json":
                 return Response(
@@ -465,6 +508,12 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             dest = Path(tmp_dir) / safe_name
             upload.save(dest)
             report = active_pipeline.analyze(dest, operator=operator, notes=notes)
+            temp_store.record(report, channel="Direct Upload")
+            report["storage"] = {
+                "engine": "sqlite_ephemeral",
+                "media_deleted_after_scan": True,
+                "ttl_seconds": temp_store.ttl_seconds,
+            }
 
             if fmt == "json":
                 return Response(
