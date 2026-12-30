@@ -67,8 +67,11 @@
   inset: 0;
   z-index: 9999;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
   padding: 1.5rem;
   background: radial-gradient(circle at 50% 35%, #1c314d 0%, var(--vg-navy-mid) 45%, var(--vg-navy-deep) 100%);
   color: #f1f5f9;
@@ -77,11 +80,53 @@
   transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
-.vg-splash--hidden {
+.vg-splash--hidden,
+.vg-splash.vg-hidden,
+.vg-hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
+
+.vg-splash .vg-shield {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.35rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+.vg-brand { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; color: #ffffff; }
+.vg-sub { font-size: 0.86rem; color: #cbd5e1; }
+.vg-progress {
+  width: min(280px, 76vw);
+  height: 4px;
+  margin: 0.35rem auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+.vg-progress::after {
+  content: "";
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 999px;
+  background: #93c5fd;
+  animation: vg-slide 1.25s ease-in-out infinite;
+}
+@keyframes vg-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(360%); }
+}
+.vg-step { font-size: 0.82rem; color: #e2e8f0; min-height: 1.2em; }
+.vg-timer { font-size: 0.75rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+.vg-credit { margin-top: 0.8rem; font-size: 0.76rem; color: #94a3b8; letter-spacing: 0.03em; }
 
 .vg-splash-card {
   width: 100%;
