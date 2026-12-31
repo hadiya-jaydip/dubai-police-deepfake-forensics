@@ -14,9 +14,9 @@ All length-constrained narrative fields were verified programmatically with Pyth
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Q1 — Describe your idea & how it works** | EN | **178** | 200 words | 175–192 | **PASS** |
 | **Q1 — Describe your idea & how it works** | AR | **189** | 200 words | ≤ 200 | **PASS** |
-| **Q2 — Innovation & addressing deepfakes** | EN | **138** | 150 words | 125–142 | **PASS** |
+| **Q2 — Innovation & addressing deepfakes** | EN | **131** | 150 words | ≤ 150 | **PASS** |
 | **Q2 — Innovation & addressing deepfakes** | AR | **126** | 150 words | ≤ 150 | **PASS** |
-| **Q3 — Practical development & implementation** | EN | **138** | 150 words | 125–142 | **PASS** |
+| **Q3 — Practical development & implementation** | EN | **132** | 150 words | ≤ 150 | **PASS** |
 | **Q3 — Practical development & implementation** | AR | **125** | 150 words | ≤ 150 | **PASS** |
 
 ---
@@ -28,9 +28,23 @@ All length-constrained narrative fields were verified programmatically with Pyth
 | **Full Name / Team Name** | `Jaydip Hadiya — Venguard Jh Security` |
 | **Email Address** | `<YOUR_EMAIL_HERE>` *(replace privately before submitting)* |
 | **Contact Number** | `<YOUR_PHONE_HERE>` *(replace privately before submitting)* |
-| **Organization / University** *(optional)* | `Independent Security Research — Venguard Jh Security` |
+| **Organization / University** *(optional)* | `Independent Security Research — Venguard Jh Security (Org: Hacking-Devil)` |
 | **Participant Type** *(select one)* | **`Independent Innovator | مبتكر مستقل`** |
 | **Worked with Dubai Police before?** | **`No | لا`** |
+
+---
+
+## 2B. Verified Applicant Background & DFIR Experience *(from GitHub)*
+
+*For reviewer context & supporting attachment (`github.com/hadiya-jaydip` · `linkedin.com/in/jaydip-hadiya`).*
+
+**Jaydip Hadiya** — *Digital Forensics & Incident Response (DFIR) Specialist | Endpoint, Mobile & Telecom Forensics* (Based in **United Arab Emirates** · GitHub member since **July 2018**)
+
+- **Forensics Analyst & IT Systems Specialist (IT Consultant)** — *Cyber Police Department (Government Cyber Operations), March 2022 – Present (Bhavnagar, India):* Disk/mobile/endpoint forensics (**Cellebrite UFED, FTK Imager, Autopsy, EnCase, The Sleuth Kit, KAPE, Magnet AXIOM, Velociraptor**); telecom & network analysis (**CDR, IPDR, SDR**) producing court-ready forensic findings for **50+ cybercrime cases** with strict hash integrity & chain of custody; led technical rollout across a **46-member team** for a district-level Police Management & Case Tracking System.
+- **Cybersecurity Consultant (Remote)** — *DSP Office, Bhavnagar (March 2022 – September 2022):* Incident response playbooks & risk mitigation.
+- **Cyber Security Trainer** — *GMIT College (May 2021 – October 2021):* Hands-on cybersecurity & digital forensics workshops.
+- **Open-Source Security & Engineering:** Founder/Admin of [`Hacking-Devil`](https://github.com/Hacking-Devil); merged PR [`iannini25/open-security-agent#97`](https://github.com/iannini25/open-security-agent/pull/97) (`sigma_check.py` gates `S01`–`S06`, ATT&CK v19); author of *TeleTrace Sentinel* (`cdr-pro`), `Free_PDF_Edditor`, `Free-OCR`, `ScanMint-Updates`, and `dubai-police-deepfake-forensics`.
+- **Education & Standards:** **B.E. in IT** (Gyanmanjari Institute of Technology, 2020–2023, CGPA 7.76) · **Diploma in IT** (Sir Bhavsinhji Polytechnic Institute, 2017–2020, CGPA 6.63) · Standards: **ISO/IEC 27037**, **NIST SP 800-86 / 800-61**, **MITRE ATT&CK**, **UAE PDPL** · Training: IBM Cybersecurity Training & EC-Council CEHv12 iLearn Courseware · Languages: English, Hindi, Gujarati.
 
 ---
 
@@ -88,14 +102,14 @@ An interactive Forensics Lab exposes verifiable artifacts: Error Level Analysis 
 
 **Portal Limit:** Maximum **150 words**.
 
-#### English (138 / 150 words)
+#### English (131 / 150 words)
 
 ```text
-Unlike black-box detectors that return a bare probability score, VeriTrace DF v3.4 wraps audited open-weight research backbones inside a multi-layer forensic framework producing inspectable evidence: cryptographic hashes, container anomalies, ELA maps, spectral cutoffs, and per-frame timelines. This supports human analysts and judicial scrutiny without claiming models were trained from scratch.
+Unlike black-box detectors returning bare probability scores, VeriTrace DF v3.4 wraps audited open-weight research backbones inside a multi-layer forensic framework built from real Cyber Police DFIR experience (50+ cybercrime cases, ISO/IEC 27037 chain-of-custody workflows). It produces inspectable evidence: SHA-256 hashes, container anomalies, ELA maps, spectral cutoffs, and per-frame timelines supporting analysts and judicial review.
 
-Its dual-mode execution enables real-world adoption: investigators can triage media instantly in-browser using zero-server FP32 models, or switch seamlessly to a Cloudflare R2-backed GPU worker blueprint for heavier analysis without altering client workflows.
+Its dual-mode design lowers adoption friction: investigators triage instantly in-browser using zero-server FP32 models, or route to a Cloudflare R2-backed GPU worker for heavier video/audio analysis without changing workflows.
 
-Privacy-by-design ensures zero media retention: raw files stay in memory during browser or pass-through proxy inspection, while ephemeral metadata expires automatically after one hour. This architecture suits UAE government intake portals and social-media monitoring teams requiring defensible triage, rapid scalability, and explicit licensing transparency, including non-commercial research disclosures where upstream weights require separate commercial licensing.
+Privacy-by-design enforces zero media retention—raw files stay in memory during browser or proxy inspection, while ephemeral metadata auto-purges after one hour. Built for UAE government portals and social-media monitoring teams requiring defensible triage, scalability, and honest licensing transparency, including non-commercial disclosures where upstream weights require separate commercial licenses.
 ```
 
 #### Arabic (126 / 150 words)
@@ -114,16 +128,16 @@ Privacy-by-design ensures zero media retention: raw files stay in memory during 
 
 **Portal Limit:** Maximum **150 words**.
 
-#### English (138 / 150 words)
+#### English (132 / 150 words)
 
 ```text
-Implementation follows three practical, low-risk phases built on the existing live prototype rather than starting from zero.
+Built on an existing live prototype and prior rollout experience deploying a district-level police case-tracking system across a 46-member team, implementation follows three low-risk phases.
 
-Phase 1 (Pilot, Weeks 1–4): Deploy the existing zero-retention web application alongside a private Cloudflare R2 bucket (~3.94 GB, under the free tier) and containerize the cloud backend using the repository Dockerfile.cloud_gpu on approved GPU infrastructure. Conduct blind internal evaluation with UAE stakeholders using synthetic and authentic test sets.
+Phase 1 (Pilot, Weeks 1–4): Deploy the zero-retention web app alongside a private Cloudflare R2 bucket (~3.94 GB, within the free tier) and containerize the backend using Dockerfile.cloud_gpu on approved GPU infrastructure for blind evaluation with UAE stakeholders.
 
-Phase 2 (Portal Integration, Weeks 5–10): Expose stateless REST endpoints behind a secure API gateway for integration with public reporting portals, enabling automated triage reports, SHA-256 chain-of-custody records, and analyst escalation queues.
+Phase 2 (Portal Integration, Weeks 5–10): Expose stateless REST endpoints behind a secure API gateway for integration into public reporting portals—generating automated triage reports, SHA-256 chain-of-custody logs, and analyst escalation queues.
 
-Phase 3 (Calibration & Production Readiness, Weeks 11–16): Calibrate thresholds on regional Arabic speech, Gulf accents, and compressed social-media footage; complete security audits; and clear commercial licensing (securing an Idiap commercial license or equivalent replacement for VoiceShield-500M) before operational deployment.
+Phase 3 (Calibration & Production, Weeks 11–16): Calibrate thresholds on Arabic speech, Gulf accents, and compressed social footage; complete security audits; and clear commercial licensing (securing an Idiap license or commercial replacement for VoiceShield-500M) prior to operational launch.
 ```
 
 #### Arabic (125 / 150 words)
@@ -144,7 +158,7 @@ Phase 3 (Calibration & Production Readiness, Weeks 11–16): Calibrate threshold
 
 | Portal Field | Value / Attachment |
 | :--- | :--- |
-| **Supporting Presentation (PDF)** | Attach `docs/VeriTrace_DF_DeepfakeX_Pitch_Deck.pdf` *(target: **< 10 MB, 10 slides**)* |
+| **Supporting Presentation (PDF / PPTX)** | Attach `docs/VeriTrace_DF_DeepfakeX_Pitch_Deck.pdf` **or** `docs/VeriTrace_DF_DeepfakeX_Pitch_Deck.pptx` *(11 slides, well under **10 MB**)* |
 | **GitHub Repository Link** | `https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics` |
 | **Demo / Website Link** | `https://veritrace-df.pages.dev/` |
 
