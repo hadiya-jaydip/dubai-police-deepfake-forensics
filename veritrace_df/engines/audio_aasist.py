@@ -303,20 +303,20 @@ def analyze_audio(path: Path, enable_hf_wav2vec2: bool = True) -> Dict[str, Any]
             "availability": availability,
         }
 
-    if ext in _VIDEO_EXTENSIONS:
+    if ext in _VIDEO_EXTENSIONS and not shutil.which("ffmpeg"):
         return {
             "model": "Audio Ensemble (AASIST-L + Wav2Vec2)",
             "loaded": availability["neural_ready"],
             "engine_mode": "skipped_video_container",
             "risk_score": None,
             "note": (
-                "Video uploaded without ffmpeg audio demuxing. Extract the audio track as .wav/.mp3 "
+                "ffmpeg not found on PATH; extract the audio track as .wav/.mp3 "
                 "and upload it to run AASIST-L + Wav2Vec2 voice-clone detection."
             ),
             "availability": availability,
         }
 
-    if ext not in _AUDIO_EXTENSIONS:
+    if ext not in _AUDIO_EXTENSIONS and ext not in _VIDEO_EXTENSIONS:
         return {
             "model": "Audio Ensemble (AASIST-L + Wav2Vec2)",
             "loaded": availability["neural_ready"],
