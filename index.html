@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Venguard Jh Security — VeriTrace DF v3.0</title>
+  <title>Venguard Jh Security — VeriTrace DF v3.1</title>
   <style>
     :root { --bg:#f6f7f9; --surface:#fff; --subtle:#f1f3f6; --border:#e2e6ec; --bd2:#cdd4df; --text:#0f172a; --sec:#475569; --muted:#64748b; --primary:#1e3a5f; --primary-h:#172e4c; --ok-bg:#ecfdf5; --ok:#047857; --warn-bg:#fffbeb; --warn:#b45309; --risk-bg:#fef2f2; --risk:#b91c1c; }
     * { box-sizing:border-box; }
@@ -20,13 +20,17 @@
     .hero { text-align:center; padding:0.75rem 0.5rem 1.4rem; }
     .pill { display:inline-block; padding:0.25rem 0.8rem; border-radius:999px; background:#eaf0f8; color:var(--primary); font-size:0.75rem; font-weight:650; margin-bottom:0.65rem; }
     .hero h2 { margin:0 0 0.45rem; font-size:1.9rem; letter-spacing:-0.02em; }
-    .hero p { max-width:760px; margin:0 auto; color:var(--sec); font-size:0.95rem; }
+    .hero p { max-width:780px; margin:0 auto; color:var(--sec); font-size:0.95rem; }
     .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.35rem 1.5rem; margin-bottom:1.15rem; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
     .card h3 { margin:0 0 0.8rem; font-size:1rem; font-weight:650; }
-    .status-bar { display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; background:#f8fafc; border:1px solid var(--border); border-radius:9px; padding:0.68rem 0.95rem; margin-bottom:1rem; font-size:0.82rem; color:#334155; }
+    .status-bar { display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; background:#f8fafc; border:1px solid var(--border); border-radius:9px; padding:0.68rem 0.95rem; margin-bottom:0.75rem; font-size:0.82rem; color:#334155; }
+    .ai-bar { display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; background:#f2f6fa; border:1px solid #d5e1ee; border-radius:9px; padding:0.62rem 0.95rem; margin-bottom:1rem; font-size:0.82rem; color:#1e3a5f; }
+    .prog { width:100%; height:6px; background:#dbe4ee; border-radius:999px; overflow:hidden; margin-top:0.45rem; display:none; }
+    .prog > div { height:100%; width:0%; background:var(--primary); transition:width 0.15s ease; }
     .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#94a3b8; margin-right:0.42rem; vertical-align:middle; }
     .dot.ok { background:#10b981; }
     .dot.warn { background:#f59e0b; }
+    .dot.loading { background:#2563eb; }
     .tabs { display:inline-flex; background:var(--subtle); border:1px solid var(--border); border-radius:9px; padding:3px; margin-bottom:1rem; flex-wrap:wrap; gap:2px; }
     .tab { background:transparent; color:var(--sec); border:none; border-radius:7px; padding:0.44rem 0.95rem; font-size:0.84rem; font-weight:600; cursor:pointer; }
     .tab.active { background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(15,23,42,0.08); }
@@ -49,13 +53,15 @@
     #statusMsg { margin-top:0.65rem; font-size:0.84rem; color:var(--sec); min-height:1.25em; }
     .results { display:none; margin-top:1rem; }
     .verdict { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; padding:1.05rem 1.25rem; border-radius:10px; border:1px solid var(--border); margin-bottom:1rem; }
+    .verdict-bar { width:100%; height:8px; background:rgba(15,23,42,0.08); border-radius:999px; overflow:hidden; margin-top:0.5rem; }
+    .verdict-bar > div { height:100%; width:0%; background:currentColor; transition:width 0.25s ease; }
     .v-ok { background:var(--ok-bg); color:var(--ok); border-color:#a7f3d0; }
     .v-warn { background:var(--warn-bg); color:var(--warn); border-color:#fde68a; }
     .v-risk { background:var(--risk-bg); color:var(--risk); border-color:#fecaca; }
     .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0.75rem; margin-bottom:1rem; }
     .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:9px; padding:0.75rem 0.9rem; }
     .kpi .k { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
-    .kpi .v { font-size:1.1rem; font-weight:700; margin-top:0.15rem; }
+    .kpi .v { font-size:1.05rem; font-weight:700; margin-top:0.15rem; }
     table { width:100%; border-collapse:collapse; font-size:0.84rem; }
     th, td { text-align:left; padding:0.55rem 0.6rem; border-bottom:1px solid var(--border); }
     th { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); background:#f8fafc; }
@@ -76,7 +82,7 @@
     <div class="hi">
       <a class="brand" href="index.html">
         <span class="mark">VH</span>
-        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.0 · Cloud GPU + Cloudflare R2</p></div>
+        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.1 · Hybrid AI + Cloudflare R2</p></div>
       </a>
       <nav>
         <a class="active" href="index.html">Scanner</a>
@@ -89,36 +95,53 @@
 
   <main>
     <div class="hero">
-      <span class="pill">v3.0 Blueprint · WordPress + Cloudflare Worker + Cloudflare R2 + Cloud GPU</span>
+      <span class="pill">v3.1 Hybrid · Instant Neural AI + Cloudflare Worker &amp; R2 Blueprint</span>
       <h2>Deepfake &amp; AI Media Forensics</h2>
-      <p>Zero-retention multi-modal verification powered by the <strong>4-model cloud blueprint stack</strong> stored in Cloudflare R2 (<code>veritrace-df-models</code>): <strong>Bombek1 SigLIP2+DINOv2</strong>, <strong>Reju983 FFT physics</strong>, <strong>Faisal EfficientNet-ViT</strong>, and <strong>DF_Arena_500M_V_1</strong>. All raw uploads are purged immediately after scoring; only 1-hour metadata is retained.</p>
+      <p>Scans <strong>Images</strong>, <strong>Videos</strong>, and <strong>Audio</strong> with real neural AI immediately. When your Cloud GPU Worker is attached via <code>veritrace-df-gateway</code>, scans automatically run on the <strong>4-model R2 blueprint stack</strong> (<code>Bombek1</code>, <code>Reju983 FFT</code>, <code>EfficientNet-ViT</code>, <code>DF_Arena_500M_V_1</code>). While no Cloud GPU backend is connected, the calibrated <strong>in-browser FP32 neural AI engine</strong> runs automatically so every scan gives real deepfake detection.</p>
     </div>
 
     <section class="card">
       <div class="status-bar">
-        <div><span class="dot warn" id="gwDot"></span><strong id="gwText">Cloud Gateway: Configure Cloudflare Worker / GPU Backend URL below (browser screening active meanwhile)</strong></div>
+        <div><span class="dot warn" id="gwDot"></span><strong id="gwText">Checking Cloud Gateway… (Instant FP32 Neural AI active automatically if no GPU backend is attached)</strong></div>
         <button type="button" class="btn btn-sec btn-sm" id="checkStatusBtn">Check Cloud Status</button>
+      </div>
+
+      <div class="ai-bar">
+        <div>
+          <span class="dot ok" id="aiDot"></span>
+          <strong id="aiText">Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + 5-Frame Video + Wav2Vec2 Audio</strong>
+          <div style="display:flex;gap:0.75rem;align-items:center;margin-top:0.3rem;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8rem;cursor:pointer;">
+              <input type="checkbox" id="useAiCheck" checked /> Enable Instant FP32 Neural AI when Cloud GPU is unavailable
+            </label>
+          </div>
+          <div class="prog" id="aiProg"><div id="aiProgFill"></div></div>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sec btn-sm" id="preloadImgBtn">Preload Image AI</button>
+          <button type="button" class="btn btn-sec btn-sm" id="preloadAudBtn">Preload Audio AI</button>
+        </div>
       </div>
 
       <div class="tabs" role="tablist">
         <button type="button" class="tab active" id="tabFile">Upload Media</button>
         <button type="button" class="tab" id="tabDemux">Video Demux Batch</button>
         <button type="button" class="tab" id="tabUrl">Direct Link &amp; YouTube</button>
-        <button type="button" class="tab" id="tabHistory">Temporary SQLite History</button>
+        <button type="button" class="tab" id="tabHistory">Temporary History</button>
       </div>
 
       <div id="panelFile">
         <label class="drop" id="dropZone" for="fileInput">
           <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.jfif,.webp,.avif,.heic,.bmp,.png,.jpg,.jpeg,.mp4,.mov,.webm,.m4v,.wav,.mp3,.m4a,.ogg,.flac" />
           <strong id="fileLabel">Drop any image, video, or audio file — or click to browse</strong>
-          <span>Images → SigLIP2+DINOv2 &amp; FFT · Video → EfficientNet-ViT · Audio → DF_Arena_500M_V_1</span>
+          <span>Images (2× FP32 ViT consensus) · Video (5-frame timeline + audio AI) · Audio (Wav2Vec2 ASVspoof FP32)</span>
         </label>
         <img id="filePreview" class="thumb" alt="Selected media preview" />
       </div>
 
       <div id="panelDemux" style="display:none;">
         <div class="note" style="margin-top:0;margin-bottom:0.85rem;">
-          <strong>FFmpeg Demux Batch Pipeline (<code>POST /api/demux-batch</code>):</strong> Separates audio/video streams, extracts fixed-rate frames &amp; face crops, slices synchronized <code>16 kHz</code> audio chunks, runs GPU batch scoring, logs metadata to ephemeral SQLite, and purges the raw video file immediately.
+          <strong>Cloud FFmpeg Demux Batch (<code>POST /api/demux-batch</code>):</strong> Requires your Cloud GPU Worker behind <code>GPU_BACKEND_URL</code>. Extracts frames &amp; face crops + 16 kHz audio chunks, runs GPU batch scoring, logs metadata to SQLite, and purges the raw video immediately.
         </div>
         <div class="row" style="margin-top:0;">
           <input type="text" id="fpsInput" value="1.0" placeholder="FPS (0.1–10)" style="max-width:130px;" />
@@ -126,14 +149,14 @@
           <input type="text" id="chunkSecInput" value="2.0" placeholder="Chunk sec" style="max-width:130px;" />
           <button type="button" class="btn" id="demuxBtn" disabled>Run Demux Batch</button>
         </div>
-        <p style="font-size:0.8rem;color:var(--muted);margin:0.5rem 0 0;">Select a video file in the <strong>Upload Media</strong> tab first, then click <strong>Run Demux Batch</strong>.</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin:0.5rem 0 0;">Select a video file in <strong>Upload Media</strong> first, then click <strong>Run Demux Batch</strong>.</p>
       </div>
 
       <div id="panelUrl" style="display:none;">
         <div class="row" style="margin-top:0;">
           <select id="channelSelect">
             <option value="Direct Link">Direct Media Link</option>
-            <option value="YouTube">YouTube (Full Video+Audio on Cloud)</option>
+            <option value="YouTube">YouTube</option>
             <option value="X / Twitter">X / Twitter</option>
             <option value="Instagram">Instagram</option>
             <option value="TikTok">TikTok</option>
@@ -144,7 +167,7 @@
             <option value="Snapchat">Snapchat</option>
             <option value="Citizen Portal">Citizen Portal</option>
           </select>
-          <input type="url" id="urlInput" placeholder="https://example.com/media.mp4 or YouTube URL" />
+          <input type="url" id="urlInput" placeholder="https://example.com/image.jpg or YouTube URL" />
           <button type="button" class="btn" id="scanUrlBtn">Analyze Link</button>
         </div>
         <img id="urlPreview" class="thumb" alt="Media link preview" />
@@ -184,13 +207,14 @@
           <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85;">Synthetic Risk</div>
           <div style="font-size:1.3rem;font-weight:750;" id="verdictPct">—</div>
         </div>
+        <div class="verdict-bar"><div id="verdictBar"></div></div>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><div class="k">Stack / Mode</div><div class="v" id="kpiMode" style="font-size:0.9rem;">—</div></div>
+        <div class="kpi"><div class="k">Active Engine Mode</div><div class="v" id="kpiMode" style="font-size:0.9rem;">—</div></div>
         <div class="kpi"><div class="k">Visual Risk</div><div class="v" id="kpiVis">—</div></div>
         <div class="kpi"><div class="k">Audio Risk</div><div class="v" id="kpiAud">—</div></div>
-        <div class="kpi"><div class="k">Raw Media Purged</div><div class="v" id="kpiPurged">—</div></div>
+        <div class="kpi"><div class="k">Latency / Purge</div><div class="v" id="kpiPurged" style="font-size:0.9rem;">—</div></div>
       </div>
 
       <section class="card">
@@ -204,10 +228,10 @@
       </section>
 
       <section class="card" id="timelineCard" style="display:none;">
-        <h3>Synchronized Video + Audio Timeline</h3>
+        <h3>Frame-by-Frame / Synchronized Timeline</h3>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>Window / Frame</th><th>Timestamp</th><th>Visual</th><th>Audio</th><th>Combined</th></tr></thead>
+            <thead><tr><th>Frame / Window</th><th>Timestamp</th><th>Visual 1</th><th>Visual 2 / Audio</th><th>Combined</th></tr></thead>
             <tbody id="timelineBody"></tbody>
           </table>
         </div>
@@ -224,7 +248,7 @@
     </div>
 
     <section class="card">
-      <h3>Active 4-Model Blueprint Stack (Stored in Cloudflare R2 · Executed on Cloud GPU)</h3>
+      <h3>Cloud R2 4-Model Blueprint Stack (Auto-Activates Once GPU Backend URL Is Set)</h3>
       <div class="grid-4">
         <div class="mini-card"><span class="tag">Images · Semantic</span><h4>Bombek1 SigLIP2 + DINOv2</h4><p>MIT · <code>2.11 GB</code> HF weights · Flux / Midjourney v6 detection on cloud GPU worker.</p></div>
         <div class="mini-card"><span class="tag">Images · Physics</span><h4>Reju983 Frequency Detector</h4><p>Apache-2.0 · No weights on HF — delegates to live 2D FFT spectral physics &amp; 1/f slope.</p></div>
@@ -235,16 +259,16 @@
 
     <section class="card">
       <h3>Cloudflare Worker / Cloud GPU API Endpoint</h3>
-      <p style="margin:0;font-size:0.85rem;color:var(--sec);">Connect your deployed <code>cloudflare_edge/worker.js</code> URL (or RunPod/cloud GPU HTTPS URL) so every scan runs strictly in the cloud using Cloudflare R2 weights — zero local PC execution:</p>
+      <p style="margin:0;font-size:0.85rem;color:var(--sec);">Deployed Worker gateway: <code>https://veritrace-df-gateway.venguard-jh.workers.dev</code> (connects once <code>GPU_BACKEND_URL</code> points to RunPod, Modal, or HF Spaces Docker). Until then, scans automatically use the real <strong>FP32 neural AI engine</strong> above.</p>
       <div class="row">
-        <input type="url" id="cloudApiInput" placeholder="https://veritrace-gateway.<subdomain>.workers.dev" />
+        <input type="url" id="cloudApiInput" placeholder="https://veritrace-df-gateway.venguard-jh.workers.dev" />
         <button type="button" class="btn" id="saveApiBtn">Save Cloud API</button>
       </div>
     </section>
   </main>
 
   <footer>
-    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.0 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
+    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.1 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
     <p><a href="index.html">Scanner</a> · <a href="models.html">Detection Engines</a> · <a href="integration.html">API &amp; Deploy</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a></p>
   </footer>
 
@@ -252,45 +276,135 @@
   (function () {
     const STORE_KEY = "vg_v3_temp_scans";
     const TTL_MS = 3600 * 1000;
+    const TFJS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+    const MODEL_V2 = "onnx-community/Deep-Fake-Detector-v2-Model-ONNX";
+    const MODEL_CF = "onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX";
+    const MODEL_AUD = "ai8shiro/deepfake-audio-wav2vec2-ONNX";
+    const CF_MEAN = [0.48145466, 0.4578275, 0.40821073];
+    const CF_STD = [0.26862954, 0.26130258, 0.27577711];
+    const IMG_RE = /\.(png|jpe?g|jfif|webp|gif|bmp|avif|tiff?)$/i;
+    const VID_RE = /\.(mp4|mov|webm|m4v|avi|mkv|ogv)$/i;
+    const AUD_RE = /\.(wav|mp3|m4a|ogg|opus|flac|aac|wma)$/i;
     const AI_MARKERS = [
       ["trainedalgorithmicmedia", "IPTC trainedAlgorithmicMedia"],
       ["compositesynthetic", "IPTC compositeSynthetic"],
+      ["made with google ai", "Google AI tag"],
       ["synthid", "Google SynthID"],
-      ["midjourney", "Midjourney metadata"],
-      ["stable diffusion", "Stable Diffusion metadata"],
-      ["comfyui", "ComfyUI metadata"],
-      ["dall-e", "DALL-E metadata"],
-      ["adobe firefly", "Adobe Firefly metadata"],
-      ["flux.1", "FLUX.1 metadata"],
+      ["midjourney", "Midjourney"],
+      ["stable diffusion", "Stable Diffusion"],
+      ["stablediffusion", "Stable Diffusion"],
+      ["comfyui", "ComfyUI"],
+      ["automatic1111", "AUTOMATIC1111"],
+      ["dall-e", "DALL-E"],
+      ["adobe firefly", "Adobe Firefly"],
+      ["flux.1", "FLUX.1"],
       ["c2pa", "C2PA Content Credentials"],
-      ["sora", "OpenAI Sora metadata"],
-      ["kling", "Kling AI metadata"]
+      ["sora", "OpenAI Sora"],
+      ["kling", "Kling AI"]
     ];
+
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const pct = (x) => typeof x === "number" ? (x * 100).toFixed(1) + "%" : "N/A";
+    const pct = (x) => typeof x === "number" && !Number.isNaN(x) ? (x * 100).toFixed(1) + "%" : "N/A";
+    const lbl = (s) => typeof s !== "number" ? "N/A" : s >= 0.72 ? "AI / Deepfake" : s >= 0.45 ? "Uncertain / Review" : "Likely Real";
+    const isImg = (b, n) => Boolean((b && b.type && b.type.startsWith("image/")) || IMG_RE.test(String(n || "")));
+    const isVid = (b, n) => Boolean((b && b.type && b.type.startsWith("video/")) || VID_RE.test(String(n || "")));
+    const isAud = (b, n) => Boolean((b && b.type && b.type.startsWith("audio/")) || AUD_RE.test(String(n || "")));
     const getApi = () => (localStorage.getItem("vg_cloud_api") || "").trim().replace(/\/$/, "");
-    let selectedFile = null, lastReport = null;
 
-    function updateGatewayUI(statusTxt, ok) {
+    let selectedFile = null, lastReport = null, cloudReady = false;
+    let tfP = null, v2P = null, cfP = null, audP = null;
+
+    function setGw(txt, ok) {
       $("gwDot").className = "dot " + (ok ? "ok" : "warn");
-      $("gwText").textContent = statusTxt;
+      $("gwText").textContent = txt;
     }
+    function mkProg(label) {
+      return (p) => {
+        if (p && typeof p.progress === "number") {
+          $("aiProg").style.display = "block";
+          $("aiProgFill").style.width = Math.min(100, Math.round(p.progress)) + "%";
+          $("aiDot").className = "dot loading";
+          $("aiText").textContent = "Loading " + label + " (FP32): " + Math.round(p.progress) + "%";
+        }
+      };
+    }
+    const loadTf = () => tfP || (tfP = import(TFJS_CDN).then((m) => { if (m.env) m.env.allowLocalModels = false; return m; }));
+    async function ensureV2() {
+      if (!v2P) {
+        $("aiDot").className = "dot loading";
+        $("aiText").textContent = "Initializing Vision-V (FP32)…";
+        v2P = (async () => { const m = await loadTf(); return m.pipeline("image-classification", MODEL_V2, { dtype: "fp32", progress_callback: mkProg("Vision-V") }); })().catch((e) => { v2P = null; throw e; });
+      }
+      return v2P;
+    }
+    async function ensureCF() {
+      if (!cfP) {
+        $("aiDot").className = "dot loading";
+        $("aiText").textContent = "Initializing Forensics-384 (FP32)…";
+        cfP = (async () => { const m = await loadTf(); const model = await m.AutoModelForImageClassification.from_pretrained(MODEL_CF, { dtype: "fp32", progress_callback: mkProg("Forensics-384") }); return { m, model }; })().catch((e) => { cfP = null; throw e; });
+      }
+      return cfP;
+    }
+    async function ensureAud() {
+      if (!audP) {
+        $("aiDot").className = "dot loading";
+        $("aiText").textContent = "Initializing VoiceWave-ASV (FP32)…";
+        audP = (async () => { const m = await loadTf(); return m.pipeline("audio-classification", MODEL_AUD, { dtype: "fp32", progress_callback: mkProg("VoiceWave-ASV") }); })().catch((e) => { audP = null; throw e; });
+      }
+      return audP;
+    }
+
+    $("preloadImgBtn").onclick = async () => {
+      try {
+        await ensureV2();
+        await ensureCF();
+        $("aiDot").className = "dot ok";
+        $("aiText").textContent = "Image/Video AI Loaded · Vision-V + Forensics-384 (FP32)";
+        $("aiProg").style.display = "none";
+      } catch (e) {
+        $("aiDot").className = "dot warn";
+        $("aiText").textContent = "Image AI load error: " + e.message;
+      }
+    };
+    $("preloadAudBtn").onclick = async () => {
+      try {
+        await ensureAud();
+        $("aiDot").className = "dot ok";
+        $("aiText").textContent = "Audio AI Loaded · VoiceWave-ASV (Wav2Vec2 FP32)";
+        $("aiProg").style.display = "none";
+      } catch (e) {
+        $("aiDot").className = "dot warn";
+        $("aiText").textContent = "Audio AI load error: " + e.message;
+      }
+    };
+
     async function checkCloud() {
       const api = getApi();
+      cloudReady = false;
       if (!api) {
-        updateGatewayUI("Cloud Gateway not configured — paste Worker/GPU URL below (client SHA-256 + C2PA screening active).", false);
-        return;
+        setGw("No Cloud GPU URL set — Instant FP32 Neural AI (Image + Video + Audio) is ACTIVE right now.", false);
+        return false;
       }
       try {
         const r = await fetch(api + "/api/blueprint/status");
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          if (r.status === 503 && d.error === "backend_not_configured") {
+            setGw("Worker reachable, GPU_BACKEND_URL not configured yet — using Instant FP32 Neural AI automatically.", false);
+          } else {
+            setGw("Cloud Gateway returned HTTP " + r.status + " — using Instant FP32 Neural AI automatically.", false);
+          }
+          return false;
+        }
+        cloudReady = true;
         const cached = (d.summary && d.summary.cached_locally) || 0;
         const total = (d.summary && d.summary.total_models) || 4;
-        updateGatewayUI("Connected to Cloud Gateway (" + api + ") · " + cached + "/" + total + " blueprint models ready · R2/SQLite active", true);
+        setGw("Connected to Cloud R2 GPU Stack (" + cached + "/" + total + " models ready) · " + api, true);
+        return true;
       } catch (e) {
-        updateGatewayUI("Cloud Gateway unreachable (" + e.message + ") — check GPU_BACKEND_URL / Worker deployment.", false);
+        setGw("Cloud Gateway unreachable (" + e.message + ") — using Instant FP32 Neural AI automatically.", false);
+        return false;
       }
     }
 
@@ -316,14 +430,14 @@
     }
     function saveLocalHist(r) {
       const arr = loadLocalHist();
-      arr.unshift({ intake_id: r.intakeId, channel: r.channel, verdict: r.verdict, risk: r.risk, sha256: r.sha, source: "Browser", expiresAt: Date.now() + TTL_MS });
+      arr.unshift({ intake_id: r.intakeId, channel: r.channel, verdict: r.verdict, risk: r.risk, sha256: r.sha, source: r.mode, expiresAt: Date.now() + TTL_MS });
       localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 50)));
     }
     async function renderHist() {
       const tb = $("histBody");
       const rows = [];
       const api = getApi();
-      if (api) {
+      if (api && cloudReady) {
         try {
           const r = await fetch(api + "/api/temp-scans");
           const d = await r.json();
@@ -352,25 +466,24 @@
     $("cleanupBtn").onclick = async () => {
       localStorage.removeItem(STORE_KEY);
       const api = getApi();
-      if (api) {
+      if (api && cloudReady) {
         try {
           const r = await fetch(api + "/api/cleanup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ max_age_sec: 3600 }) });
           const d = await r.json();
           $("statusMsg").textContent = "Cleanup complete: " + (d.expired_sqlite_rows_deleted || 0) + " SQLite rows, " + (d.demux_dirs_removed || 0) + " temp dirs removed.";
         } catch (e) { $("statusMsg").textContent = "Cloud cleanup error: " + e.message; }
       } else {
-        $("statusMsg").textContent = "Local temporary scan history cleared.";
+        $("statusMsg").textContent = "Temporary scan history cleared.";
       }
       renderHist();
     };
-
     $("cloudApiInput").value = getApi();
     $("saveApiBtn").onclick = () => {
       const v = $("cloudApiInput").value.trim().replace(/\/$/, "");
       if (v && !/^https:\/\//i.test(v)) { $("statusMsg").textContent = "Cloud API URL must start with https://"; return; }
       localStorage.setItem("vg_cloud_api", v);
       checkCloud();
-      $("statusMsg").textContent = v ? "Saved Cloud Gateway URL." : "Cleared Cloud Gateway URL.";
+      $("statusMsg").textContent = v ? "Saved Cloud Gateway URL." : "Cleared Cloud Gateway URL — Instant FP32 Neural AI active.";
     };
     checkCloud();
 
@@ -379,7 +492,8 @@
       $("fileLabel").textContent = f.name + " · " + (f.size / 1024).toFixed(1) + " KB";
       $("scanBtn").disabled = false;
       $("demuxBtn").disabled = false;
-      if (f.type && f.type.startsWith("image/")) {
+      $("statusMsg").textContent = "Ready — click Analyze Media.";
+      if (isImg(f, f.name)) {
         const fr = new FileReader();
         fr.onload = () => { $("filePreview").src = fr.result; $("filePreview").style.display = "block"; };
         fr.readAsDataURL(f);
@@ -395,13 +509,182 @@
       else { $("urlPreview").style.display = "none"; }
     };
 
+    async function sha256(buf) {
+      return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    function scanStr(buf, n) {
+      const s = new Uint8Array(buf, 0, Math.min(buf.byteLength, n));
+      let t = "";
+      for (let i = 0; i < s.length; i++) { const c = s[i]; t += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " "; }
+      return t.toLowerCase();
+    }
+    const findMarkers = (buf) => { const low = scanStr(buf, 524288); return AI_MARKERS.filter((p) => low.includes(p[0])).map((p) => p[1]); };
+    const hasExif = (buf) => { const l = scanStr(buf, 262144); return ["canon","nikon","sony","apple","iphone","samsung","pixel ","fujifilm","xiaomi"].some((b) => l.includes(b)) && l.includes("exif"); };
+
+    function mkViews(el, sw, sh, dimLbl) {
+      const s = Math.min(1, 1024 / Math.max(sw, sh));
+      const fw = Math.max(16, Math.round(sw * s)), fh = Math.max(16, Math.round(sh * s));
+      const fc = document.createElement("canvas"); fc.width = fw; fc.height = fh; fc.getContext("2d").drawImage(el, 0, 0, fw, fh);
+      const cw = Math.max(16, Math.round(sw * 0.65)), ch = Math.max(16, Math.round(sh * 0.65));
+      const cc = document.createElement("canvas"); cc.width = cw; cc.height = ch; cc.getContext("2d").drawImage(el, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, cw, ch);
+      return { fullPng: fc.toDataURL("image/png"), cropPng: cc.toDataURL("image/png"), fullCanvas: fc, cropCanvas: cc, dims: dimLbl };
+    }
+    async function imgViews(b) {
+      const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+      return mkViews(im, im.naturalWidth || im.width, im.naturalHeight || im.height, (im.naturalWidth || im.width) + "×" + (im.naturalHeight || im.height));
+    }
+    async function vidViews(b) {
+      const u = URL.createObjectURL(b);
+      try {
+        const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = u;
+        await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = j; });
+        const d = v.duration || 1, out = [];
+        for (const f of [0.15, 0.35, 0.5, 0.65, 0.85]) {
+          v.currentTime = Math.min(Math.max(0, d - 0.05), d * f);
+          await new Promise((r) => { const t = setTimeout(r, 2000); v.onseeked = () => { clearTimeout(t); r(); }; });
+          out.push({ i: out.length + 1, ts: Number((d * f).toFixed(2)), views: mkViews(v, v.videoWidth || 320, v.videoHeight || 240, (v.videoWidth || 320) + "×" + (v.videoHeight || 240)) });
+        }
+        return out;
+      } finally { URL.revokeObjectURL(u); }
+    }
+    function chw384(cv) {
+      const c = document.createElement("canvas"); c.width = 384; c.height = 384; c.getContext("2d").drawImage(cv, 0, 0, 384, 384);
+      const p = c.getContext("2d").getImageData(0, 0, 384, 384).data;
+      const o = new Float32Array(3 * 384 * 384), pl = 384 * 384;
+      for (let i = 0; i < pl; i++) {
+        const j = i * 4;
+        o[i] = (p[j] / 255 - CF_MEAN[0]) / CF_STD[0];
+        o[pl + i] = (p[j + 1] / 255 - CF_MEAN[1]) / CF_STD[1];
+        o[2 * pl + i] = (p[j + 2] / 255 - CF_MEAN[2]) / CF_STD[2];
+      }
+      return o;
+    }
+    function parseFake(arr) {
+      let f = null;
+      if (Array.isArray(arr)) {
+        for (const x of arr) {
+          const l = String(x.label || "").toLowerCase();
+          if (/deepfake|fake|artificial|spoof/.test(l)) f = x.score;
+          else if (/real|bonafide/.test(l) && f === null) f = 1 - x.score;
+        }
+      }
+      return f;
+    }
+    async function scoreV2(vw) {
+      const p = await ensureV2();
+      const f = parseFake(await p(vw.fullPng));
+      const c = parseFake(await p(vw.cropPng));
+      return { f, c, s: (f !== null && c !== null) ? (0.65 * f + 0.35 * c) : (f ?? c) };
+    }
+    async function scoreCF(vw) {
+      const { m, model } = await ensureCF();
+      const run = async (cv) => {
+        const o = await model({ pixel_values: new m.Tensor("float32", chw384(cv), [1, 3, 384, 384]) });
+        return o.logits ? 1 / (1 + Math.exp(-Number(o.logits.data[0]))) : null;
+      };
+      const f = await run(vw.fullCanvas);
+      const c = await run(vw.cropCanvas);
+      return { f, c, s: (f !== null && c !== null) ? (0.65 * f + 0.35 * c) : (f ?? c) };
+    }
+    async function scoreAud(buf) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC();
+      const dec = await ac.decodeAudioData(buf.slice(0));
+      await ac.close();
+      const dur = Math.min(dec.duration, 12);
+      const off = new OfflineAudioContext(1, Math.max(1600, Math.floor(dur * 16000)), 16000);
+      const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start(0);
+      const pcm = (await off.startRendering()).getChannelData(0);
+      return { s: parseFake(await (await ensureAud())(pcm)), dur };
+    }
+
+    async function runBrowserAi(buf, blob, name, ch, note) {
+      const t0 = performance.now();
+      const sha = await sha256(buf);
+      const markers = findMarkers(buf);
+      const exif = hasExif(buf);
+      const useAi = $("useAiCheck").checked;
+      let vis = null, aud = null, timeline = [], lv2 = null, lcf = null;
+      let v2d = "N/A", cfd = "N/A", ad = "N/A", v2i = "Skipped", cfi = "Skipped", ai = "Skipped";
+      const notes = note ? [note] : [];
+
+      if (isImg(blob, name)) {
+        const vw = await imgViews(blob);
+        if (useAi) {
+          $("statusMsg").textContent = "Running Vision-V (FP32 ViT-224)…";
+          try { const r1 = await scoreV2(vw); lv2 = r1.s; v2d = pct(r1.f) + " / " + pct(r1.c) + " → " + pct(r1.s); v2i = lbl(r1.s); } catch (e) { v2i = "Error: " + e.message; }
+          $("statusMsg").textContent = "Running Forensics-384 (FP32 ViT-384)…";
+          try { const r2 = await scoreCF(vw); lcf = r2.s; cfd = pct(r2.f) + " / " + pct(r2.c) + " → " + pct(r2.s); cfi = lbl(r2.s); } catch (e) { cfi = "Error: " + e.message; }
+          vis = (lv2 !== null && lcf !== null) ? (0.4 * lv2 + 0.6 * lcf) : (lv2 ?? lcf);
+        }
+      } else if (isVid(blob, name)) {
+        const frames = await vidViews(blob);
+        const scores = [];
+        if (useAi) {
+          for (const fr of frames) {
+            $("statusMsg").textContent = "Scoring video frame " + fr.i + "/" + frames.length + "…";
+            let a = null, b = null;
+            try { a = (await scoreV2(fr.views)).s; } catch {}
+            try { b = (await scoreCF(fr.views)).s; } catch {}
+            const s = (a !== null && b !== null) ? (0.4 * a + 0.6 * b) : (a ?? b);
+            if (s !== null) scores.push(s);
+            timeline.push({ label: "Frame " + fr.i, ts: fr.ts + "s", c1: pct(a), c2: pct(b), comb: pct(s ?? 0) });
+          }
+          if (scores.length) {
+            vis = 0.7 * (scores.reduce((x, y) => x + y, 0) / scores.length) + 0.3 * Math.max(...scores);
+            v2d = scores.length + " frames scored"; v2i = lbl(vis);
+            cfd = "Peak " + pct(Math.max(...scores)); cfi = "Timeline";
+          }
+          $("statusMsg").textContent = "Scoring extracted audio track (Wav2Vec2 FP32)…";
+          try { const ar = await scoreAud(buf); aud = ar.s; ad = pct(aud) + " (" + ar.dur.toFixed(1) + "s)"; ai = lbl(aud); } catch { ai = "No decodable audio"; }
+        }
+      } else if (isAud(blob, name) && useAi) {
+        $("statusMsg").textContent = "Running VoiceWave-ASV (Wav2Vec2 FP32)…";
+        try { const ar = await scoreAud(buf); aud = ar.s; ad = pct(aud) + " (" + ar.dur.toFixed(1) + "s)"; ai = lbl(aud); } catch (e) { ai = "Error: " + e.message; }
+      }
+
+      const active = [vis, aud].filter((x) => typeof x === "number");
+      let riskNum = active.length ? Math.max(...active) : null;
+      const hardSig = markers.some((m) => !m.includes("C2PA"));
+      const disagree = (lv2 !== null && lcf !== null && Math.abs(lv2 - lcf) >= 0.35 && Math.min(lv2, lcf) < 0.45);
+      if (exif && !hardSig && riskNum !== null && riskNum < 0.85) {
+        riskNum = Math.max(0.02, riskNum - 0.1);
+        notes.push("Camera EXIF detected (−10% false-positive reduction).");
+      }
+      if (disagree && !hardSig) notes.push("Models disagreed significantly — downgraded to review.");
+      if (hardSig) riskNum = Math.max(riskNum ?? 0, 0.9);
+
+      const verdict = riskNum === null ? "TRIAGE_ONLY" : (hardSig || (riskNum >= 0.72 && !disagree)) ? "LIKELY_FAKE" : riskNum >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
+      $("aiDot").className = "dot ok";
+      $("aiText").textContent = "Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + 5-Frame Video + Wav2Vec2 Audio";
+      $("aiProg").style.display = "none";
+
+      return {
+        intakeId: "VT-" + sha.slice(0, 12).toUpperCase(),
+        mode: active.length ? "Instant Browser FP32 AI" : "Metadata Only (AI Disabled)",
+        vis: pct(vis), aud: pct(aud),
+        purged: Math.round(performance.now() - t0) + " ms · Local Only",
+        channel: ch, name, sha,
+        verdict, risk: pct(riskNum),
+        markers, note: notes.join(" "), timeline,
+        rows: [
+          ["Visual AI 1", "Venguard Vision-V (FP32 ViT-224)", v2d, v2i],
+          ["Visual AI 2", "Venguard Forensics-384 (FP32)", cfd, cfi],
+          ["Audio AI", "Venguard VoiceWave-ASV (Wav2Vec2 FP32)", ad, ai],
+          ["Provenance", "C2PA / AI Metadata Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"]
+        ]
+      };
+    }
+
     function showReport(r) {
       lastReport = r;
       saveLocalHist(r);
       $("results").style.display = "block";
-      $("verdictBanner").className = "verdict " + (r.verdict.includes("FAKE") || r.verdict.includes("HIGH_RISK") ? "v-risk" : r.verdict.includes("SUSPICIOUS") ? "v-warn" : "v-ok");
+      $("verdictBanner").className = "verdict " + (r.verdict.includes("FAKE") || r.verdict.includes("HIGH_RISK") ? "v-risk" : r.verdict.includes("SUSPICIOUS") ? "v-warn" : r.verdict === "LIKELY_REAL" ? "v-ok" : "v-warn");
       $("verdictText").textContent = r.verdict.replaceAll("_", " ");
       $("verdictPct").textContent = r.risk;
+      $("verdictBar").style.width = Math.min(100, parseFloat(r.risk) || 0) + "%";
       $("kpiMode").textContent = r.mode;
       $("kpiVis").textContent = r.vis;
       $("kpiAud").textContent = r.aud;
@@ -410,7 +693,7 @@
       const tc = $("timelineCard");
       if (r.timeline && r.timeline.length) {
         tc.style.display = "block";
-        $("timelineBody").innerHTML = r.timeline.map((w, i) => "<tr><td>#" + (w.window_index != null ? w.window_index : (w.frame_index != null ? w.frame_index : i)) + "</td><td>" + esc(w.start_sec != null ? (w.start_sec + "–" + w.end_sec + "s") : ((w.timestamp_sec || 0) + "s")) + "</td><td>" + pct(w.visual_risk) + "</td><td>" + pct(w.audio_risk) + "</td><td>" + pct(w.combined_risk) + "</td></tr>").join("");
+        $("timelineBody").innerHTML = r.timeline.map((w) => "<tr><td>" + esc(w.label) + "</td><td>" + esc(w.ts) + "</td><td>" + esc(w.c1) + "</td><td>" + esc(w.c2) + "</td><td>" + esc(w.comb) + "</td></tr>").join("");
       } else { tc.style.display = "none"; }
       $("custodyKv").innerHTML = [
         ["Intake ID", "<code>" + esc(r.intakeId) + "</code>"],
@@ -418,7 +701,7 @@
         ["Source", esc(r.name)],
         ["SHA-256", "<code>" + esc(r.sha) + "</code>"],
         ["AI / C2PA Markers", esc((r.markers || []).join(" · ") || "None embedded")],
-        ["Storage Policy", "Metadata only (1-hr SQLite TTL) · Raw media purged"]
+        ["Storage Policy", "Metadata only (1-hr TTL) · Zero raw media retained"]
       ].concat(r.note ? [["Note", esc(r.note)]] : []).map((p) => "<div class='k'>" + p[0] + "</div><div>" + p[1] + "</div>").join("");
     }
 
@@ -434,7 +717,7 @@
       }
       return {
         intakeId: (d.custody && d.custody.intake_id) || d.intake_id || "VT-CLOUD",
-        mode: d.youtube_mode === "full_video_audio" ? "Cloud Full YT V+A" : "v3.0 Cloud Stack",
+        mode: d.youtube_mode === "full_video_audio" ? "Cloud Full YT V+A" : "v3.0 Cloud R2 GPU",
         vis: pct(vis.risk_score != null ? vis.risk_score : (d.visual_batch_result && d.visual_batch_result.mean_risk_score)),
         aud: pct(aud.risk_score != null ? aud.risk_score : (d.audio_batch_result && d.audio_batch_result.mean_risk_score)),
         purged: (d.raw_purged || (d.storage && d.storage.media_deleted_after_scan)) ? "Yes (Purged)" : "N/A",
@@ -443,60 +726,59 @@
         risk: pct((d.summary && d.summary.overall_risk != null) ? d.summary.overall_risk : d.overall_risk),
         markers: (d.metadata && d.metadata.ai_signatures) || [],
         note: d.media_note || vis.note || "",
-        timeline: d.timeline || [],
+        timeline: (d.timeline || []).map((w, i) => ({
+          label: "#" + (w.window_index != null ? w.window_index : (w.frame_index != null ? w.frame_index : i)),
+          ts: w.start_sec != null ? (w.start_sec + "–" + w.end_sec + "s") : ((w.timestamp_sec || 0) + "s"),
+          c1: pct(w.visual_risk), c2: pct(w.audio_risk), comb: pct(w.combined_risk)
+        })),
         rows
-      };
-    }
-
-    async function localTriage(buf, name, ch, note) {
-      const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map((b) => b.toString(16).padStart(2, "0")).join("");
-      const slice = new Uint8Array(buf, 0, Math.min(buf.byteLength, 524288));
-      let s = ""; for (let i = 0; i < slice.length; i++) { const c = slice[i]; s += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " "; }
-      const low = s.toLowerCase();
-      const markers = AI_MARKERS.filter((p) => low.includes(p[0])).map((p) => p[1]);
-      return {
-        intakeId: "VT-" + sha.slice(0, 12).toUpperCase(),
-        mode: "Client Pre-Triage (No GPU)",
-        vis: "Cloud Req.", aud: "Cloud Req.", purged: "Not Uploaded",
-        channel: ch, name, sha,
-        verdict: markers.length ? "LIKELY_FAKE" : "TRIAGE_ONLY",
-        risk: markers.length ? "90.0%" : "N/A",
-        markers,
-        note: note || "Connect your Cloudflare Worker / Cloud GPU URL above to run Bombek1, Reju983 FFT, EfficientNet-ViT, and DF_Arena_500M_V_1.",
-        timeline: [],
-        rows: [
-          ["Metadata", "C2PA / AI Signature Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"],
-          ["Cloud AI", "Bombek1 + Reju983 + EfficientNet-ViT + DF_Arena", "—", "Connect Cloud API URL"]
-        ]
       };
     }
 
     $("scanBtn").onclick = async () => {
       if (!selectedFile) return;
-      $("scanBtn").disabled = true; $("statusMsg").textContent = "Processing…";
+      $("scanBtn").disabled = true;
+      $("statusMsg").textContent = "Analyzing…";
       try {
         const api = getApi();
+        let usedCloud = false;
+        let fallbackNote = "";
         if (api) {
           const fd = new FormData();
           fd.append("file", selectedFile);
           fd.append("operator", $("operatorInput").value || "analyst-01");
           fd.append("notes", $("notesInput").value || "");
-          const r = await fetch(api + "/analyze", { method: "POST", body: fd });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
-          showReport(mapCloud(d, selectedFile.name, "Direct Upload"));
-        } else {
-          showReport(await localTriage(await selectedFile.arrayBuffer(), selectedFile.name, "Direct Upload", ""));
+          try {
+            const r = await fetch(api + "/analyze", { method: "POST", body: fd });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) {
+              showReport(mapCloud(d, selectedFile.name, "Direct Upload"));
+              usedCloud = true;
+            } else {
+              fallbackNote = "Cloud Gateway unavailable (" + (d.error || ("HTTP " + r.status)) + ") — scored with Instant Browser FP32 AI.";
+            }
+          } catch (e) {
+            fallbackNote = "Cloud Gateway unreachable — scored with Instant Browser FP32 AI.";
+          }
+        }
+        if (!usedCloud) {
+          showReport(await runBrowserAi(await selectedFile.arrayBuffer(), selectedFile, selectedFile.name, "Direct Upload", fallbackNote));
         }
         $("statusMsg").textContent = "Analysis complete.";
-      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
-      finally { $("scanBtn").disabled = false; }
+      } catch (e) {
+        $("statusMsg").textContent = "Error: " + e.message;
+      } finally {
+        $("scanBtn").disabled = false;
+      }
     };
 
     $("demuxBtn").onclick = async () => {
       if (!selectedFile) return;
       const api = getApi();
-      if (!api) { $("statusMsg").textContent = "Connect your Cloudflare Worker / Cloud GPU URL first for FFmpeg demux batch."; return; }
+      if (!api || !cloudReady) {
+        $("statusMsg").textContent = "Cloud GPU backend not connected yet — switch to Upload Media to run the 5-frame Browser FP32 AI video + audio scan.";
+        return;
+      }
       $("demuxBtn").disabled = true; $("statusMsg").textContent = "Running FFmpeg demux batch on cloud worker…";
       try {
         const fd = new FormData();
@@ -519,15 +801,19 @@
       $("scanUrlBtn").disabled = true; $("statusMsg").textContent = "Analyzing link…";
       try {
         const api = getApi(), y = ytId(raw), ch = y ? "YouTube" : $("channelSelect").value;
-        if (api) {
-          const r = await fetch(api + "/analyze/url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: raw, operator: $("operatorInput").value || "analyst-01" }) });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
-          showReport(mapCloud(d, raw, ch));
-        } else {
+        let usedCloud = false, fallbackNote = y ? "YouTube thumbnail scanned with FP32 AI (connect Cloud GPU backend for full video+audio stream)." : "";
+        if (api && cloudReady) {
+          try {
+            const r = await fetch(api + "/analyze/url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: raw, operator: $("operatorInput").value || "analyst-01" }) });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) { showReport(mapCloud(d, raw, ch)); usedCloud = true; }
+          } catch {}
+        }
+        if (!usedCloud) {
           const resp = await fetch(y ? ("https://i.ytimg.com/vi/" + y + "/hqdefault.jpg") : raw);
-          if (!resp.ok) throw new Error("HTTP " + resp.status + " (connect Cloud API URL for full link/YouTube scanning)");
-          showReport(await localTriage(await resp.arrayBuffer(), raw, ch, y ? "YouTube preview thumbnail hashed. Connect Cloud API URL for full yt-dlp video+audio analysis." : ""));
+          if (!resp.ok) throw new Error("HTTP " + resp.status + " (CORS blocked direct link — download the file and use Upload Media, or connect Cloud GPU API)");
+          const blob = await resp.blob();
+          showReport(await runBrowserAi(await blob.arrayBuffer(), blob, y ? "yt.jpg" : raw, ch, fallbackNote));
         }
         $("statusMsg").textContent = "Link analysis complete.";
       } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
@@ -536,12 +822,12 @@
 
     $("dlHtmlBtn").onclick = () => {
       if (!lastReport) return;
-      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.0</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code><br><strong>Raw Media Purged:</strong> " + esc(lastReport.purged) + "</p></body></html>";
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "venguard_v3_report.html"; a.click();
+      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.1</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Mode:</strong> " + esc(lastReport.mode) + "<br><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code></p><h3>Per-Model Breakdown</h3><ul>" + (lastReport.rows || []).map((x) => "<li><strong>" + esc(x[0]) + " — " + esc(x[1]) + ":</strong> " + esc(x[2]) + " (" + esc(x[3]) + ")</li>").join("") + "</ul></body></html>";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "venguard_report.html"; a.click();
     };
     $("dlJsonBtn").onclick = () => {
       if (!lastReport) return;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.0", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_v3_report.json"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.1", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_report.json"; a.click();
     };
   })();
   </script>
