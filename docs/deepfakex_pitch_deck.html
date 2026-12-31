@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriTrace DF v3.4 — Dubai Police DeepfakeX Challenge Pitch Deck</title>
+  <style>
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-canvas: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-navy-tint: #eef2f7;
+      --navy: #1e3a5f;
+      --navy-dark: #152a45;
+      --navy-mid: #2c5282;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e6ec;
+      --border-strong: #cbd5e1;
+
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #047857;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #b45309;
+
+      --alert-bg: #fef2f2;
+      --alert-border: #fecaca;
+      --alert-text: #b91c1c;
+
+      --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Consolas', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --slide-w: 16in;
+      --slide-h: 9in;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ── Screen presentation chrome ── */
+    .deck-toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.01em;
+    }
+
+    .toolbar-brand .dot-sep {
+      color: var(--border-strong);
+    }
+
+    .toolbar-brand .sub {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-dark);
+      border-color: var(--navy-dark);
+      color: #ffffff;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--bg-navy-tint);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .deck-stage {
+      min-height: 100vh;
+      padding: 68px 24px 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .slide-scale-wrap {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform-origin: center center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .slide-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .slide-dot.active {
+      width: 26px;
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .slide-dot:hover:not(.active) {
+      border-color: var(--navy);
+      background: var(--bg-navy-tint);
+    }
+
+    /* ── Slide Canvas (16in x 9in = 1536 x 864 px at 96dpi) ── */
+    .slide {
+      display: none;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      padding: 46px 56px 36px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--navy);
+    }
+
+    /* Title slide dark hero treatment */
+    .slide.slide-title {
+      background: linear-gradient(135deg, #152a45 0%, #1e3a5f 62%, #264873 100%);
+      color: #ffffff;
+      border-color: #152a45;
+      padding: 58px 66px 42px;
+    }
+
+    .slide.slide-title::before {
+      background: #cbd5e1;
+      height: 5px;
+    }
+
+    /* ── Slide Header & Footer ── */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .slide-title-text {
+      margin: 0;
+      font-size: 31px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .slide-subtitle {
+      margin: 5px 0 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .header-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--bg-navy-tint);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 12px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .slide.slide-title .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.2);
+      color: rgba(241, 245, 249, 0.8);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ── Reusable Layout Helpers ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-2-asym { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 24px; }
+    .grid-2-wide-r { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .card-subtle {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .card-navy {
+      background: var(--bg-navy-tint);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .card ul li {
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-navy { background: var(--bg-navy-tint); color: var(--navy); border-color: var(--border-strong); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-alert { background: var(--alert-bg); color: var(--alert-text); border-color: var(--alert-border); }
+
+    .callout-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-navy-tint);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--navy);
+      border-radius: 7px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left: 4px solid var(--warn-text);
+      color: #78350f;
+    }
+
+    /* ── Tables ── */
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    table.clean-table thead th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 13px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--navy-dark);
+    }
+
+    table.clean-table tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: middle;
+      line-height: 1.38;
+    }
+
+    table.clean-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.clean-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    table.clean-table tbody tr.section-divider td {
+      background: var(--bg-navy-tint);
+      color: var(--navy);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 13px;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .cell-strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* ── Slide 1 Specific ── */
+    .title-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.28fr 0.72fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      border: 1px solid rgba(226, 232, 240, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 7px 14px;
+      border-radius: 5px;
+      margin-bottom: 22px;
+    }
+
+    .title-brand {
+      font-size: 19px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .title-main {
+      margin: 0;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.06;
+      color: #ffffff;
+    }
+
+    .title-sub {
+      margin: 18px 0 30px;
+      font-size: 21px;
+      font-weight: 400;
+      color: #e2e8f0;
+      line-height: 1.42;
+      max-width: 720px;
+    }
+
+    .title-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 22px;
+      max-width: 760px;
+    }
+
+    .title-meta-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 12px 16px;
+    }
+
+    .title-meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .title-meta-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* ── Slide 4 Task Cards ── */
+    .task-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--bg-navy-tint);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .task-visual {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 118px;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .task-spec {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .task-steps {
+      list-style: none;
+      padding: 0;
+      margin: auto 0 0;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .task-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.35;
+    }
+
+    .task-steps .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--navy);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    /* ── Tool Matrix Pills ── */
+    .tools-matrix {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .tool-pill {
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .tool-pill .t-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+    }
+
+    .tool-pill .t-role {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ── KPI Evidence Cards ── */
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 18px 15px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .kpi-card.kpi-warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .kpi-card.kpi-alert { background: var(--alert-bg); border-color: var(--alert-border); }
+    .kpi-card.kpi-ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .kpi-card.kpi-navy { background: var(--bg-navy-tint); border-color: var(--border-strong); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .kpi-warn .kpi-value { color: var(--warn-text); }
+    .kpi-alert .kpi-value { color: var(--alert-text); }
+    .kpi-ok .kpi-value { color: var(--ok-text); }
+    .kpi-navy .kpi-value { color: var(--navy); }
+
+    .kpi-detail {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── Print Layout: exact 16in x 9in full-bleed landscape PDF ── */
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 16in;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .deck-toolbar,
+      .deck-footer-bar {
+        display: none !important;
+      }
+
+      .deck-stage {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+
+      .slide-scale-wrap {
+        display: block !important;
+        width: 16in !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        width: 16in !important;
+        height: 9in !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Browser Navigation Bar (hidden on print) -->
+  <header class="deck-toolbar" aria-label="Slide navigation toolbar">
+    <div class="toolbar-brand">
+      <span>Venguard Jh Security</span>
+      <span class="dot-sep">·</span>
+      <span class="sub">VeriTrace DF v3.4 — Dubai Police DeepfakeX Challenge</span>
+    </div>
+    <div class="toolbar-controls">
+      <button type="button" class="btn" id="btnPrev" aria-label="Previous slide">← Prev</button>
+      <div class="slide-counter" id="slideCounter" aria-live="polite">1 / 10</div>
+      <button type="button" class="btn" id="btnNext" aria-label="Next slide">Next →</button>
+      <button type="button" class="btn btn-primary" id="btnPrint" aria-label="Print or save as PDF">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+    <div class="slide-scale-wrap" id="scaleWrap">
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 1: TITLE SLIDE                                               -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide slide-title active" data-slide="1" aria-label="Slide 1: Title">
+        <div class="title-layout">
+          <div>
+            <div class="title-eyebrow">Dubai Police DeepfakeX Challenge Submission</div>
+            <div class="title-brand">Venguard Jh Security</div>
+            <h1 class="title-main">VeriTrace DF v3.4</h1>
+            <p class="title-sub">
+              Explainable Multi-Modal Deepfake Detection &amp; Three-Layer Digital Media Forensics — Built for Zero-Retention Verification &amp; Practical Public-Sector Triage
+            </p>
+            <div class="title-meta-grid">
+              <div class="title-meta-item">
+                <div class="title-meta-label">Challenge Track</div>
+                <div class="title-meta-value">Deepfake Detection &amp; Analysis</div>
+              </div>
+              <div class="title-meta-item">
+                <div class="title-meta-label">Created By</div>
+                <div class="title-meta-value">Jaydip Hadiya</div>
+              </div>
+              <div class="title-meta-item">
+                <div class="title-meta-label">Live Prototype</div>
+                <div class="title-meta-value mono" style="font-size:14px;">veritrace-df.pages.dev</div>
+              </div>
+              <div class="title-meta-item">
+                <div class="title-meta-label">Privacy Posture</div>
+                <div class="title-meta-value">Zero Raw Media Retention</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:center;">
+            <!-- Crisp geometric institutional forensic emblem (inline SVG) -->
+            <svg viewBox="0 0 380 380" width="350" height="350" role="img" aria-label="Three-layer forensic shield emblem">
+              <defs>
+                <linearGradient id="shieldBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2c5282" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.45"/>
+                </linearGradient>
+              </defs>
+              <!-- Outer subtle grid rings -->
+              <circle cx="190" cy="190" r="168" fill="none" stroke="rgba(226,232,240,0.16)" stroke-width="1.2" stroke-dasharray="4 6"/>
+              <circle cx="190" cy="190" r="142" fill="none" stroke="rgba(226,232,240,0.25)" stroke-width="1.4"/>
+              <circle cx="190" cy="190" r="110" fill="none" stroke="rgba(226,232,240,0.18)" stroke-width="1.2"/>
+              <!-- Crosshair ticks -->
+              <line x1="190" y1="12" x2="190" y2="36" stroke="rgba(226,232,240,0.45)" stroke-width="1.5"/>
+              <line x1="190" y1="344" x2="190" y2="368" stroke="rgba(226,232,240,0.45)" stroke-width="1.5"/>
+              <line x1="12" y1="190" x2="36" y2="190" stroke="rgba(226,232,240,0.45)" stroke-width="1.5"/>
+              <line x1="344" y1="190" x2="368" y2="190" stroke="rgba(226,232,240,0.45)" stroke-width="1.5"/>
+              <!-- Shield silhouette -->
+              <path d="M190 56 L296 96 L284 218 C275 272 238 308 190 326 C142 308 105 272 96 218 L84 96 Z"
+                    fill="url(#shieldBg)" stroke="#e2e8f0" stroke-width="2.2"/>
+              <!-- Three stacked forensic layers inside shield -->
+              <g transform="translate(190,190)">
+                <!-- Layer 3: Provenance -->
+                <polygon points="0,-82 82,-44 0,-6 -82,-44" fill="rgba(236,253,245,0.2)" stroke="#e2e8f0" stroke-width="1.6"/>
+                <text x="0" y="-41" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" letter-spacing="0.8">C2PA PROVENANCE</text>
+                <!-- Layer 2: Signal Physics -->
+                <polygon points="0,-30 82,8 0,46 -82,8" fill="rgba(203,213,225,0.24)" stroke="#e2e8f0" stroke-width="1.6"/>
+                <text x="0" y="11" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" letter-spacing="0.8">RAW SIGNAL / FFT</text>
+                <!-- Layer 1: Metadata & Container -->
+                <polygon points="0,22 82,60 0,98 -82,60" fill="rgba(148,163,184,0.26)" stroke="#e2e8f0" stroke-width="1.6"/>
+                <text x="0" y="63" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" letter-spacing="0.8">METADATA &amp; SHA-256</text>
+              </g>
+              <!-- Corner node dots -->
+              <circle cx="190" cy="56" r="4" fill="#ffffff"/>
+              <circle cx="190" cy="326" r="4" fill="#ffffff"/>
+              <circle cx="84" cy="96" r="3.5" fill="#cbd5e1"/>
+              <circle cx="296" cy="96" r="3.5" fill="#cbd5e1"/>
+              <text x="190" y="356" text-anchor="middle" fill="rgba(226,232,240,0.85)" font-size="10.5" font-family="Consolas, monospace" letter-spacing="1.5">READ-ONLY · ZERO RETENTION</text>
+            </svg>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Independent research prototype · Not officially endorsed by or affiliated with Dubai Police.</span>
+          <span class="mono">SLIDE 01 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 2: THE PROBLEM & DEEPFAKEX TRACK ALIGNMENT                   -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="2" aria-label="Slide 2: Problem and Track Alignment">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">01 · Challenge Context</div>
+            <h2 class="slide-title-text">The Problem &amp; DeepfakeX Track Alignment</h2>
+            <p class="slide-subtitle">Modern synthetic media spans photos, compressed videos, cloned speech, and social links — single black-box scores cannot support operational triage.</p>
+          </div>
+          <div class="header-tag">Track: Deepfake Detection &amp; Analysis</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym" style="flex:1;align-items:stretch;">
+            <!-- Left column: Multi-modal threats -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card" style="border-left:4px solid #b91c1c;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                  <h3 style="margin:0;">1. Multi-Modal Synthetic Threat Surface</h3>
+                  <span class="badge badge-alert">High Risk</span>
+                </div>
+                <p>Adversaries no longer rely on static face swaps. Realistic impersonation combines <strong>edited photos</strong>, <strong>re-encoded deepfake videos</strong>, <strong>cloned voice notes</strong>, and <strong>social-platform clips</strong> stripped of original metadata.</p>
+              </div>
+
+              <div class="card" style="border-left:4px solid #b45309;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                  <h3 style="margin:0;">2. Why Bare Probability Scores Fail Investigators</h3>
+                  <span class="badge badge-warn">Audit Gap</span>
+                </div>
+                <p>A single opaque number ("82% fake") offers no forensic trail. Analysts need <strong>container structure</strong>, <strong>pixel/frequency residuals</strong>, <strong>frame-by-frame evidence</strong>, and <strong>audio window checks</strong> that survive scrutiny.</p>
+              </div>
+
+              <div class="card" style="border-left:4px solid #1e3a5f;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                  <h3 style="margin:0;">3. Privacy &amp; Evidence Integrity Constraints</h3>
+                  <span class="badge badge-navy">Governance</span>
+                </div>
+                <p>Uploading citizen-submitted media to opaque third-party clouds creates legal and privacy exposure. Intake must remain <strong>read-only, SHA-256-anchored, and zero-retention</strong> by default.</p>
+              </div>
+            </div>
+
+            <!-- Right column: Track alignment diagram (SVG) -->
+            <div class="card-subtle" style="display:flex;flex-direction:column;justify-content:space-between;padding:22px 24px;">
+              <div>
+                <h3 style="margin:0 0 6px;font-size:16px;color:var(--navy);">DeepfakeX Track Alignment</h3>
+                <p style="margin:0;font-size:13px;color:var(--text-secondary);">Strictly one primary submission track, reinforced by adjacent defense capabilities.</p>
+              </div>
+
+              <svg viewBox="0 0 540 315" width="100%" height="auto" role="img" aria-label="DeepfakeX track alignment layered diagram" style="margin:10px 0;">
+                <!-- Primary selected track -->
+                <rect x="16" y="18" width="508" height="106" rx="10" fill="#1e3a5f"/>
+                <rect x="32" y="34" width="150" height="22" rx="4" fill="#ffffff"/>
+                <text x="107" y="49" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700" letter-spacing="0.8">PRIMARY TRACK</text>
+                <text x="32" y="82" fill="#ffffff" font-size="20" font-weight="700">Deepfake Detection &amp; Analysis</text>
+                <text x="32" y="105" fill="#cbd5e1" font-size="12.5">Multi-modal AI scoring (Photo · 8-Frame Video · Audio · Social) + 3-Layer Forensics Lab</text>
+
+                <!-- Connector arrows -->
+                <line x1="160" y1="124" x2="160" y2="152" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+                <line x1="380" y1="124" x2="380" y2="152" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+
+                <!-- Supporting Layer A -->
+                <rect x="16" y="152" width="244" height="140" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+                <rect x="32" y="168" width="128" height="20" rx="4" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="96" y="182" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700" letter-spacing="0.6">SUPPORTING LAYER</text>
+                <text x="32" y="212" fill="#0f172a" font-size="16" font-weight="700">Identity Protection</text>
+                <text x="32" y="236" fill="#475569" font-size="12">• Synthetic voice-clone screening</text>
+                <text x="32" y="256" fill="#475569" font-size="12">• Face &amp; frame manipulation triage</text>
+                <text x="32" y="276" fill="#475569" font-size="12">• Citizen reporting intake readiness</text>
+
+                <!-- Supporting Layer B -->
+                <rect x="280" y="152" width="244" height="140" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+                <rect x="296" y="168" width="128" height="20" rx="4" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="360" y="182" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700" letter-spacing="0.6">SUPPORTING LAYER</text>
+                <text x="296" y="212" fill="#0f172a" font-size="16" font-weight="700">Content Authenticity</text>
+                <text x="296" y="236" fill="#475569" font-size="12">• SHA-256 read-only chain of custody</text>
+                <text x="296" y="256" fill="#475569" font-size="12">• EXIF / MP4 atom / GOP structure</text>
+                <text x="296" y="276" fill="#475569" font-size="12">• C2PA Content Credentials checks</text>
+              </svg>
+
+              <div style="font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:10px;">
+                Built to answer one operational question: <em>"Is this media trustworthy, what layers disagree, and what verifiable evidence supports human review?"</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-strip">
+            <span class="badge badge-navy">Design Principle</span>
+            <span><strong>VeriTrace DF v3.4</strong> treats AI classification as <strong>one signal inside a structured forensic workflow</strong> — pairing neural detection with deterministic signal physics, container parsing, and zero-retention privacy architecture.</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 02 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 3: FIRST RULE & THREE-LAYER FORENSICS MODEL                  -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="3" aria-label="Slide 3: Three-Layer Forensics Model">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">02 · Forensic Methodology</div>
+            <h2 class="slide-title-text">First Rule &amp; Three-Layer Forensics Model</h2>
+            <p class="slide-subtitle">Every file enters read-only and is cryptographically fingerprinted before a single parser, decoder, or neural model reads its payload.</p>
+          </div>
+          <div class="header-tag">SHA-256-First Custody</div>
+        </div>
+
+        <div class="slide-body">
+          <!-- First Rule Prominent Banner -->
+          <div class="card-navy" style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 24px;">
+            <div>
+              <div style="font-size:11.5px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:var(--navy);margin-bottom:3px;">First Rule of Digital Media Forensics</div>
+              <div style="font-size:19px;font-weight:700;color:var(--text-primary);">Read-Only Intake · Compute SHA-256 Hash First · Never Mutate Original Bytes</div>
+            </div>
+            <div class="mono" style="background:#ffffff;border:1px solid var(--border-strong);border-radius:6px;padding:9px 14px;font-size:12px;color:var(--navy);white-space:nowrap;">
+              SHA-256 → e.g. 7b119b66…8486f
+            </div>
+          </div>
+
+          <!-- Horizontal Inline SVG Architecture Flow -->
+          <div class="card-subtle" style="padding:18px 20px;">
+            <svg viewBox="0 0 1360 320" width="100%" height="auto" role="img" aria-label="Read-only SHA-256-first three-layer forensics pipeline">
+              <defs>
+                <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+                </marker>
+              </defs>
+
+              <!-- Step 1: Intake -->
+              <rect x="14" y="88" width="210" height="144" rx="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="2"/>
+              <rect x="14" y="88" width="210" height="32" rx="9" fill="#1e3a5f"/>
+              <rect x="14" y="108" width="210" height="12" fill="#1e3a5f"/>
+              <text x="119" y="109" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700" letter-spacing="0.8">INTAKE · STEP 0</text>
+              <text x="119" y="150" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="700">Read-Only Stream</text>
+              <text x="119" y="174" text-anchor="middle" fill="#475569" font-size="12.5">Photo · Video · Audio · URL</text>
+              <rect x="34" y="190" width="170" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+              <text x="119" y="208" text-anchor="middle" fill="#047857" font-size="11" font-weight="700" font-family="Consolas, monospace">SHA-256 HASH FIRST</text>
+
+              <!-- Arrow to fan-out -->
+              <line x1="224" y1="160" x2="294" y2="160" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="294" y1="54" x2="294" y2="266" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="294" y1="54" x2="346" y2="54" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrNavy)"/>
+              <line x1="294" y1="160" x2="346" y2="160" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrNavy)"/>
+              <line x1="294" y1="266" x2="346" y2="266" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrNavy)"/>
+
+              <!-- Layer 1 -->
+              <rect x="352" y="10" width="600" height="88" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+              <rect x="352" y="10" width="128" height="88" rx="8" fill="#eef2f7"/>
+              <rect x="468" y="10" width="12" height="88" fill="#eef2f7"/>
+              <line x1="480" y1="10" x2="480" y2="98" stroke="#cbd5e1" stroke-width="1.4"/>
+              <text x="416" y="48" text-anchor="middle" fill="#1e3a5f" font-size="11.5" font-weight="700" letter-spacing="0.8">LAYER 1</text>
+              <text x="416" y="70" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">Container</text>
+              <text x="502" y="40" fill="#0f172a" font-size="15.5" font-weight="700">Metadata &amp; File Structure</text>
+              <text x="502" y="63" fill="#475569" font-size="11.4">EXIF / XMP / IPTC · JPEG quantization · MP4 ISO BMFF atom tree</text>
+              <text x="502" y="82" fill="#64748b" font-size="11">FFprobe GOP (I/P/B) cadence · Software signatures · Binary carving</text>
+
+              <!-- Layer 2 -->
+              <rect x="352" y="116" width="600" height="88" rx="9" fill="#ffffff" stroke="#1e3a5f" stroke-width="2"/>
+              <rect x="352" y="116" width="128" height="88" rx="8" fill="#1e3a5f"/>
+              <rect x="468" y="116" width="12" height="88" fill="#1e3a5f"/>
+              <text x="416" y="154" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700" letter-spacing="0.8">LAYER 2</text>
+              <text x="416" y="176" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">Signal Physics</text>
+              <text x="502" y="146" fill="#0f172a" font-size="15.5" font-weight="700">Raw Pixel &amp; Audio Signal + AI Models</text>
+              <text x="502" y="169" fill="#475569" font-size="11.4">ELA (q=90/95) · PRNU 8×8 · DCT clones · 2D FFT spectral physics</text>
+              <text x="502" y="188" fill="#64748b" font-size="11">Temporal MAD · STFT spectrogram · 50/60 Hz ENF · Multi-modal AI</text>
+
+              <!-- Layer 3 -->
+              <rect x="352" y="222" width="600" height="88" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+              <rect x="352" y="222" width="128" height="88" rx="8" fill="#ecfdf5"/>
+              <rect x="468" y="222" width="12" height="88" fill="#ecfdf5"/>
+              <line x1="480" y1="222" x2="480" y2="310" stroke="#a7f3d0" stroke-width="1.4"/>
+              <text x="416" y="260" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700" letter-spacing="0.8">LAYER 3</text>
+              <text x="416" y="282" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="700">Provenance</text>
+              <text x="502" y="252" fill="#0f172a" font-size="15.5" font-weight="700">Cryptographic Provenance (C2PA)</text>
+              <text x="502" y="275" fill="#475569" font-size="11.4">JUMBF / C2PA Content Credentials manifest · Claim signature status</text>
+              <text x="502" y="294" fill="#64748b" font-size="11">Edit-action lineage · Separates stripped tags from invalid signatures</text>
+
+              <!-- Fan-in arrows -->
+              <line x1="952" y1="54" x2="1008" y2="54" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="952" y1="160" x2="1008" y2="160" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="952" y1="266" x2="1008" y2="266" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="1008" y1="54" x2="1008" y2="266" stroke="#1e3a5f" stroke-width="2.2"/>
+              <line x1="1008" y1="160" x2="1062" y2="160" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrNavy)"/>
+
+              <!-- Output Box -->
+              <rect x="1068" y="68" width="276" height="184" rx="10" fill="#1e3a5f"/>
+              <text x="1206" y="102" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700" letter-spacing="1">CONSOLIDATED OUTPUT</text>
+              <text x="1206" y="132" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">Explainable Verdict</text>
+              <line x1="1096" y1="148" x2="1316" y2="148" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+              <text x="1098" y="176" fill="#e2e8f0" font-size="12.5">• Tier: Authentic / Suspicious / Likely Fake</text>
+              <text x="1098" y="198" fill="#e2e8f0" font-size="12.5">• Layer-by-layer visual &amp; JSON bundle</text>
+              <text x="1098" y="220" fill="#e2e8f0" font-size="12.5">• Anchored to original SHA-256 digest</text>
+            </svg>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3 style="color:var(--navy);">Resilient to Social Stripping</h3>
+              <p>Platforms routinely wipe EXIF headers. Layer 1 reports missing tags neutrally rather than treating absence as guilt; Layer 2 still inspects raw signals.</p>
+            </div>
+            <div class="card">
+              <h3 style="color:var(--navy);">Detects Forged Metadata</h3>
+              <p>Even if an attacker spoofs camera EXIF fields, compression residuals, FFT spectral peaks, and PRNU noise inconsistencies expose post-processing.</p>
+            </div>
+            <div class="card">
+              <h3 style="color:var(--navy);">Reproducible Chain of Custody</h3>
+              <p>JSON outputs (<span class="mono" style="font-size:11.5px;">venguard_3layer_forensics.json</span>) bind every finding to the exact immutable input digest for analyst review.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 03 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 4: DEDICATED MULTI-MODAL AI TASKS                            -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="4" aria-label="Slide 4: Multi-Modal AI Tasks">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">03 · Multi-Modal Capabilities</div>
+            <h2 class="slide-title-text">Dedicated Multi-Modal AI Tasks</h2>
+            <p class="slide-subtitle">Four purpose-built inspection workflows replace one-size-fits-all uploads — matching each media format to the right signal pipeline.</p>
+          </div>
+          <div class="header-tag">4 Dedicated Tasks</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-4" style="flex:1;align-items:stretch;">
+            <!-- Task 1: Photo AI -->
+            <div class="task-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="task-num">TASK 01</span>
+                <span class="badge badge-navy">Image</span>
+              </div>
+              <div class="task-visual">
+                <svg viewBox="0 0 220 96" width="220" height="96" aria-hidden="true">
+                  <rect x="20" y="10" width="90" height="76" rx="6" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+                  <circle cx="46" cy="34" r="10" fill="#eef2f7" stroke="#64748b" stroke-width="1.2"/>
+                  <path d="M26 78 L58 46 L76 62 L92 48 L104 78 Z" fill="#cbd5e1"/>
+                  <line x1="118" y1="48" x2="136" y2="48" stroke="#1e3a5f" stroke-width="1.8"/>
+                  <rect x="140" y="14" width="66" height="28" rx="4" fill="#1e3a5f"/>
+                  <text x="173" y="32" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">SEMANTIC</text>
+                  <rect x="140" y="52" width="66" height="28" rx="4" fill="#eef2f7" stroke="#1e3a5f" stroke-width="1.2"/>
+                  <text x="173" y="70" text-anchor="middle" fill="#1e3a5f" font-size="9.5" font-weight="700">2D FFT</text>
+                </svg>
+              </div>
+              <h3 class="task-title">1. Photo AI</h3>
+              <p class="task-spec">Dual-domain still image verification covering diffusion, GAN, and face-swap manipulations across JPEG, PNG, and WebP.</p>
+              <ul class="task-steps">
+                <li><span class="step-dot"></span><span>Semantic fusion (<span class="mono">Vision-S2</span>) + frequency physics (<span class="mono">Spectra-FFT</span>)</span></li>
+                <li><span class="step-dot"></span><span>Instant browser FP32 fallback (<span class="mono">Vision-V224</span>, <span class="mono">Forensics-384</span>)</span></li>
+                <li><span class="step-dot"></span><span>Outputs verdict tier, score, metadata &amp; ELA/PRNU lab link</span></li>
+              </ul>
+            </div>
+
+            <!-- Task 2: Video AI -->
+            <div class="task-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="task-num">TASK 02</span>
+                <span class="badge badge-navy">AV Fusion</span>
+              </div>
+              <div class="task-visual">
+                <svg viewBox="0 0 220 96" width="220" height="96" aria-hidden="true">
+                  <!-- 8 tiny rendered frames (4x2) -->
+                  <g fill="#eef2f7" stroke="#1e3a5f" stroke-width="1.3">
+                    <rect x="14" y="12" width="44" height="26" rx="3"/>
+                    <rect x="64" y="12" width="44" height="26" rx="3"/>
+                    <rect x="114" y="12" width="44" height="26" rx="3" fill="#fef2f2" stroke="#b91c1c"/>
+                    <rect x="164" y="12" width="44" height="26" rx="3"/>
+                    <rect x="14" y="44" width="44" height="26" rx="3" fill="#fffbeb" stroke="#b45309"/>
+                    <rect x="64" y="44" width="44" height="26" rx="3"/>
+                    <rect x="114" y="44" width="44" height="26" rx="3"/>
+                    <rect x="164" y="44" width="44" height="26" rx="3" fill="#fef2f2" stroke="#b91c1c"/>
+                  </g>
+                  <g font-size="8.5" font-family="Consolas, monospace" fill="#475569" text-anchor="middle">
+                    <text x="36" y="28">F1</text><text x="86" y="28">F2</text><text x="136" y="28" fill="#b91c1c" font-weight="700">F3</text><text x="186" y="28">F4</text>
+                    <text x="36" y="60" fill="#b45309" font-weight="700">F5</text><text x="86" y="60">F6</text><text x="136" y="60">F7</text><text x="186" y="60" fill="#b91c1c" font-weight="700">F8</text>
+                  </g>
+                  <!-- Audio bar underneath -->
+                  <rect x="14" y="77" width="194" height="10" rx="3" fill="#1e3a5f"/>
+                  <text x="111" y="85" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="700" letter-spacing="0.8">SEPARATED AUDIO TRACK SCORED</text>
+                </svg>
+              </div>
+              <h3 class="task-title">2. Video AI<br><span style="font-size:13px;font-weight:600;color:var(--text-secondary);">(8-Frame Rendered + Audio)</span></h3>
+              <p class="task-spec">Samples and visibly renders 8 timeline frames alongside demuxed audio analysis so investigators can inspect flagged moments directly.</p>
+              <ul class="task-steps">
+                <li><span class="step-dot"></span><span>8 rendered thumbnail frames with per-frame scoring</span></li>
+                <li><span class="step-dot"></span><span>Audio track scored separately to catch lip-sync/dubbing swaps</span></li>
+                <li><span class="step-dot"></span><span>Backed by <span class="mono">FrameGuard-EV</span> + <span class="mono">VoiceShield-500M</span></span></li>
+              </ul>
+            </div>
+
+            <!-- Task 3: Audio AI -->
+            <div class="task-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="task-num">TASK 03</span>
+                <span class="badge badge-navy">Speech</span>
+              </div>
+              <div class="task-visual">
+                <svg viewBox="0 0 220 96" width="220" height="96" aria-hidden="true">
+                  <!-- Multi-window brackets -->
+                  <rect x="12" y="14" width="60" height="68" rx="4" fill="#eef2f7" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+                  <rect x="80" y="14" width="60" height="68" rx="4" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+                  <rect x="148" y="14" width="60" height="68" rx="4" fill="#eef2f7" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+                  <!-- Waveform bars -->
+                  <g fill="#1e3a5f">
+                    <rect x="20" y="42" width="4" height="14" rx="1"/><rect x="28" y="34" width="4" height="30" rx="1"/><rect x="36" y="40" width="4" height="18" rx="1"/><rect x="44" y="29" width="4" height="40" rx="1"/><rect x="52" y="38" width="4" height="22" rx="1"/><rect x="60" y="44" width="4" height="10" rx="1"/>
+                  </g>
+                  <g fill="#b91c1c">
+                    <rect x="88" y="30" width="4" height="38" rx="1"/><rect x="96" y="22" width="4" height="54" rx="1"/><rect x="104" y="27" width="4" height="44" rx="1"/><rect x="112" y="20" width="4" height="58" rx="1"/><rect x="120" y="28" width="4" height="42" rx="1"/><rect x="128" y="33" width="4" height="32" rx="1"/>
+                  </g>
+                  <g fill="#1e3a5f">
+                    <rect x="156" y="41" width="4" height="16" rx="1"/><rect x="164" y="32" width="4" height="34" rx="1"/><rect x="172" y="39" width="4" height="20" rx="1"/><rect x="180" y="35" width="4" height="28" rx="1"/><rect x="188" y="42" width="4" height="14" rx="1"/><rect x="196" y="44" width="4" height="10" rx="1"/>
+                  </g>
+                  <text x="42" y="80" text-anchor="middle" fill="#475569" font-size="8" font-family="Consolas, monospace">WIN 1</text>
+                  <text x="110" y="80" text-anchor="middle" fill="#b91c1c" font-size="8" font-weight="700" font-family="Consolas, monospace">WIN 2</text>
+                  <text x="178" y="80" text-anchor="middle" fill="#475569" font-size="8" font-family="Consolas, monospace">WIN 3</text>
+                </svg>
+              </div>
+              <h3 class="task-title">3. Audio AI<br><span style="font-size:13px;font-weight:600;color:var(--text-secondary);">(Multi-Window Wav2Vec2)</span></h3>
+              <p class="task-spec">Sliding multi-window speech spoofing inspection prevents attackers from hiding a short cloned phrase inside a longer benign recording.</p>
+              <ul class="task-steps">
+                <li><span class="step-dot"></span><span>Supports WAV, MP3, M4A, OGG with window-level scoring</span></li>
+                <li><span class="step-dot"></span><span>Instant browser <span class="mono">VoiceWave-ASV</span> + cloud <span class="mono">VoiceShield-500M</span></span></li>
+                <li><span class="step-dot"></span><span>Pairs with STFT spectrogram &amp; 50/60 Hz ENF lab tools</span></li>
+              </ul>
+            </div>
+
+            <!-- Task 4: YouTube & Social -->
+            <div class="task-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="task-num">TASK 04</span>
+                <span class="badge badge-navy">Social URL</span>
+              </div>
+              <div class="task-visual">
+                <svg viewBox="0 0 220 96" width="220" height="96" aria-hidden="true">
+                  <rect x="14" y="12" width="122" height="72" rx="6" fill="#1e3a5f"/>
+                  <polygon points="64,34 64,62 90,48" fill="#ffffff"/>
+                  <text x="75" y="76" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-family="Consolas, monospace">EMBED PREVIEW</text>
+                  <g fill="#eef2f7" stroke="#1e3a5f" stroke-width="1.2">
+                    <rect x="146" y="12" width="29" height="20" rx="2"/>
+                    <rect x="179" y="12" width="29" height="20" rx="2"/>
+                    <rect x="146" y="36" width="29" height="20" rx="2"/>
+                    <rect x="179" y="36" width="29" height="20" rx="2"/>
+                  </g>
+                  <rect x="146" y="62" width="62" height="22" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+                  <text x="177" y="76" text-anchor="middle" fill="#047857" font-size="7.5" font-weight="700">GPU yt-dlp</text>
+                </svg>
+              </div>
+              <h3 class="task-title">4. YouTube &amp; Social<br><span style="font-size:13px;font-weight:600;color:var(--text-secondary);">(Embed + 4 Frames / yt-dlp)</span></h3>
+              <p class="task-spec">Direct URL screening tailored for fast-moving social media claims, with dual edge-preview and full cloud-GPU ingestion modes.</p>
+              <ul class="task-steps">
+                <li><span class="step-dot"></span><span>Edge mode: SSRF-safe preview embed + 4 frame checks</span></li>
+                <li><span class="step-dot"></span><span>Cloud GPU mode: full <span class="mono">yt-dlp</span> fetch + AV forensic run</span></li>
+                <li><span class="step-dot"></span><span>Zero persistent URL payload storage on gateway</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Unified Verdict Legend -->
+          <div class="card-subtle" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;">
+            <span style="font-size:13px;font-weight:700;color:var(--text-primary);">Consistent Verdict Taxonomy Across All 4 Tasks:</span>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span class="badge badge-ok">Authentic · Low Risk</span>
+              <span class="badge badge-warn">Suspicious · Review Signals</span>
+              <span class="badge badge-alert">Likely Fake · High Anomaly</span>
+              <span style="font-size:12px;color:var(--text-muted);">Always paired with human analyst review</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 04 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 5: VENGUARD JH SECURITY ENGINE SUITE                          -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="5" aria-label="Slide 5: Engine Suite">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">04 · Model Architecture &amp; Licensing Transparency</div>
+            <h2 class="slide-title-text">Venguard Jh Security Engine Suite</h2>
+            <p class="slide-subtitle">Dual-mode execution pairs a 4-model Cloud GPU Blueprint (~3.94 GB in Cloudflare R2) with an instant zero-server browser FP32 trio.</p>
+          </div>
+          <div class="header-tag">~3.94 GB · 10 GB Free Tier</div>
+        </div>
+
+        <div class="slide-body">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th style="width:17%;">Engine Name</th>
+                <th style="width:15%;">Modality / Role</th>
+                <th style="width:14%;">Execution Mode</th>
+                <th style="width:11%;">Weight Size</th>
+                <th style="width:14%;">License</th>
+                <th style="width:29%;">Technical Scope &amp; Backbone Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="section-divider">
+                <td colspan="6">Cloud GPU Blueprint Suite — Stored Centrally in Cloudflare R2 (veritrace-df-models · models/v3)</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">Vision-S2</td>
+                <td>Photo · Semantic</td>
+                <td><span class="badge badge-navy">Cloud GPU</span></td>
+                <td class="mono">2.11 GB</td>
+                <td><span class="badge badge-ok">MIT</span></td>
+                <td>Dual-backbone semantic image detector (SigLIP2 + DINOv2 wrapper)</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">Spectra-FFT</td>
+                <td>Photo · Frequency</td>
+                <td><span class="badge badge-navy">Cloud GPU</span></td>
+                <td class="mono">0.08 MB</td>
+                <td><span class="badge badge-ok">Apache-2.0</span></td>
+                <td>2D FFT spectral physics delegate exposing upsampling &amp; GAN grid peaks</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">FrameGuard-EV</td>
+                <td>Video · 8-Frame</td>
+                <td><span class="badge badge-navy">Cloud GPU</span></td>
+                <td class="mono">82.44 MB</td>
+                <td><span class="badge badge-ok">MIT</span></td>
+                <td>EfficientNet + ViT frame manipulation scorer fused with audio check</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">VoiceShield-500M</td>
+                <td>Audio · Multi-Win</td>
+                <td><span class="badge badge-navy">Cloud GPU</span></td>
+                <td class="mono">1.75 GB</td>
+                <td><span class="badge badge-warn">Non-Commercial*</span></td>
+                <td>Multi-window Wav2Vec2 speech spoofing detector (<span class="mono" style="font-size:11px;">DF_Arena_500M_V_1</span>)</td>
+              </tr>
+              <tr class="section-divider">
+                <td colspan="6">Instant Browser FP32 Trio — Zero-Server Client-Side Triage (No GPU Cold Start)</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">Vision-V224</td>
+                <td>Photo · Instant</td>
+                <td><span class="badge badge-ok">Browser FP32</span></td>
+                <td class="mono">Client-side</td>
+                <td><span class="badge badge-navy">Open-weight*</span></td>
+                <td>Fast client-side image triage directly inside analyst/user browser</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">Forensics-384</td>
+                <td>Photo / Frame</td>
+                <td><span class="badge badge-ok">Browser FP32</span></td>
+                <td class="mono">Client-side</td>
+                <td><span class="badge badge-navy">Open-weight*</span></td>
+                <td>Higher-resolution visual screening for zero-backend forensic preview</td>
+              </tr>
+              <tr>
+                <td class="cell-strong mono">VoiceWave-ASV</td>
+                <td>Audio · Instant</td>
+                <td><span class="badge badge-ok">Browser FP32</span></td>
+                <td class="mono">Client-side</td>
+                <td><span class="badge badge-navy">Open-weight*</span></td>
+                <td>Lightweight browser acoustic anti-spoofing check for rapid voice triage</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Storage + Honest Licensing Footnote -->
+          <div class="grid-2-wide-r" style="gap:18px;">
+            <div class="card-subtle" style="padding:14px 18px;">
+              <div style="font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">R2 Cloud Weight Budget (~3.94 GB of 10 GB Free Tier)</div>
+              <svg viewBox="0 0 540 54" width="100%" height="54" role="img" aria-label="R2 storage budget bar showing 3.94 GB used out of 10 GB">
+                <rect x="0" y="6" width="540" height="24" rx="5" fill="#e2e6ec"/>
+                <!-- Vision-S2 2.11 GB (114px) -->
+                <rect x="0" y="6" width="114" height="24" rx="5" fill="#1e3a5f"/>
+                <rect x="106" y="6" width="8" height="24" fill="#1e3a5f"/>
+                <!-- VoiceShield 1.75 GB (95px) -->
+                <rect x="115" y="6" width="95" height="24" fill="#475569"/>
+                <!-- FrameGuard 0.08 GB (5px) -->
+                <rect x="211" y="6" width="5" height="24" fill="#047857"/>
+                <text x="10" y="22" fill="#ffffff" font-size="10.5" font-weight="700">2.11 GB</text>
+                <text x="128" y="22" fill="#ffffff" font-size="10.5" font-weight="700">1.75 GB</text>
+                <text x="226" y="22" fill="#475569" font-size="10.5" font-weight="600">6.06 GB headroom remaining ($0 egress)</text>
+                <text x="0" y="46" fill="#64748b" font-size="10.5">■ Vision-S2 (2.11 GB)   ■ VoiceShield-500M (1.75 GB)   ■ FrameGuard-EV (82.44 MB)   ■ Spectra-FFT (0.08 MB code)</text>
+              </svg>
+            </div>
+
+            <div class="callout-strip callout-warn" style="padding:13px 18px;font-size:12.2px;align-items:flex-start;">
+              <div>
+                <strong>*Honest Attribution &amp; Licensing Disclosure:</strong> Venguard Jh Security engines are forensic orchestration wrappers around audited open-weight research backbones — <strong>not</strong> claimed as trained from scratch. <strong>VoiceShield-500M</strong> wraps <span class="mono">Speech-Arena-2025/DF_Arena_500M_V_1</span>, licensed <strong>Non-Commercial</strong> (<span class="mono">other</span>). Production or commercial agency deployment requires explicit license clearance (e.g., from Idiap / original rights holder) or replacement with a commercially licensed audio backbone.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 05 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 6: DEEP FORENSIC EXTRACTION LAB                              -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="6" aria-label="Slide 6: Deep Forensic Extraction Lab">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">05 · Deterministic Signal Inspection</div>
+            <h2 class="slide-title-text">Deep Forensic Extraction Lab</h2>
+            <p class="slide-subtitle">Three read-only Python forensic modules deliver visual artifacts, container structures, and acoustic physics independently of AI scoring.</p>
+          </div>
+          <div class="header-tag">3 Python Modules · 7 Tools</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex:1;align-items:stretch;">
+            <!-- image_deep.py -->
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="mono" style="font-size:13.5px;font-weight:700;color:var(--navy);">image_deep.py</span>
+                <span class="badge badge-ok">Layer 1 &amp; 2</span>
+              </div>
+              <!-- Inline SVG mini schematic: ELA + PRNU 8x8 + Histogram -->
+              <svg viewBox="0 0 380 175" width="100%" height="175" role="img" aria-label="Image deep forensics ELA, PRNU grid, and histogram schematic" style="background:#f6f7f9;border:1px solid #e2e6ec;border-radius:6px;">
+                <!-- ELA q=90/95 tile map -->
+                <text x="16" y="20" fill="#1e3a5f" font-size="10.5" font-weight="700">ELA (q=90 / 95) &amp; PRNU 8×8</text>
+                <g transform="translate(16,28)">
+                  <rect x="0" y="0" width="152" height="128" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                  <!-- 8x8 grid with muted residual intensity -->
+                  <g fill="#e2e6ec" stroke="#f8fafc" stroke-width="1">
+                    <rect x="0" y="0" width="19" height="16"/><rect x="19" y="0" width="19" height="16"/><rect x="38" y="0" width="19" height="16"/><rect x="57" y="0" width="19" height="16" fill="#cbd5e1"/>
+                    <rect x="76" y="0" width="19" height="16"/><rect x="95" y="0" width="19" height="16"/><rect x="114" y="0" width="19" height="16"/><rect x="133" y="0" width="19" height="16"/>
+                    <rect x="0" y="16" width="19" height="16"/><rect x="19" y="16" width="19" height="16" fill="#cbd5e1"/><rect x="38" y="16" width="19" height="16" fill="#94a3b8"/><rect x="57" y="16" width="19" height="16" fill="#b45309" opacity="0.55"/>
+                    <rect x="76" y="16" width="19" height="16" fill="#b45309" opacity="0.45"/><rect x="95" y="16" width="19" height="16" fill="#cbd5e1"/><rect x="114" y="16" width="19" height="16"/><rect x="133" y="16" width="19" height="16"/>
+                    <rect x="0" y="32" width="19" height="16"/><rect x="19" y="32" width="19" height="16" fill="#94a3b8"/><rect x="38" y="32" width="19" height="16" fill="#b91c1c" opacity="0.65"/><rect x="57" y="32" width="19" height="16" fill="#b91c1c" opacity="0.8"/>
+                    <rect x="76" y="32" width="19" height="16" fill="#b91c1c" opacity="0.7"/><rect x="95" y="32" width="19" height="16" fill="#b45309" opacity="0.5"/><rect x="114" y="32" width="19" height="16"/><rect x="133" y="32" width="19" height="16"/>
+                    <rect x="0" y="48" width="19" height="16"/><rect x="19" y="48" width="19" height="16"/><rect x="38" y="48" width="19" height="16" fill="#b45309" opacity="0.5"/><rect x="57" y="48" width="19" height="16" fill="#b91c1c" opacity="0.55"/>
+                    <rect x="76" y="48" width="19" height="16" fill="#b45309" opacity="0.45"/><rect x="95" y="48" width="19" height="16" fill="#cbd5e1"/><rect x="114" y="48" width="19" height="16"/><rect x="133" y="48" width="19" height="16"/>
+                    <rect x="0" y="64" width="19" height="16"/><rect x="19" y="64" width="19" height="16"/><rect x="38" y="64" width="19" height="16"/><rect x="57" y="64" width="19" height="16" fill="#cbd5e1"/>
+                    <rect x="76" y="64" width="19" height="16"/><rect x="95" y="64" width="19" height="16"/><rect x="114" y="64" width="19" height="16" fill="#1e3a5f" opacity="0.35"/><rect x="133" y="64" width="19" height="16" fill="#1e3a5f" opacity="0.35"/>
+                    <rect x="0" y="80" width="19" height="16"/><rect x="19" y="80" width="19" height="16" fill="#1e3a5f" opacity="0.25"/><rect x="38" y="80" width="19" height="16"/><rect x="57" y="80" width="19" height="16"/>
+                    <rect x="76" y="80" width="19" height="16"/><rect x="95" y="80" width="19" height="16"/><rect x="114" y="80" width="19" height="16" fill="#1e3a5f" opacity="0.45"/><rect x="133" y="80" width="19" height="16" fill="#1e3a5f" opacity="0.35"/>
+                    <rect x="0" y="96" width="19" height="16"/><rect x="19" y="96" width="19" height="16"/><rect x="38" y="96" width="19" height="16"/><rect x="57" y="96" width="19" height="16"/>
+                    <rect x="76" y="96" width="19" height="16"/><rect x="95" y="96" width="19" height="16"/><rect x="114" y="96" width="19" height="16"/><rect x="133" y="96" width="19" height="16"/>
+                    <rect x="0" y="112" width="19" height="16"/><rect x="19" y="112" width="19" height="16"/><rect x="38" y="112" width="19" height="16"/><rect x="57" y="112" width="19" height="16"/>
+                    <rect x="76" y="112" width="19" height="16"/><rect x="95" y="112" width="19" height="16"/><rect x="114" y="112" width="19" height="16"/><rect x="133" y="112" width="19" height="16"/>
+                  </g>
+                  <rect x="36" y="16" width="58" height="46" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="3 2"/>
+                </g>
+                <!-- DCT Clone + RGB Histogram -->
+                <text x="188" y="20" fill="#1e3a5f" font-size="10.5" font-weight="700">RGB / Luma Histogram</text>
+                <rect x="188" y="28" width="176" height="84" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                <path d="M196 106 Q216 96 232 62 T270 50 T308 82 T356 106" fill="none" stroke="#1e3a5f" stroke-width="1.8"/>
+                <path d="M196 106 Q220 90 242 74 T284 58 T322 72 T356 106" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <path d="M196 106 Q226 98 250 84 T294 74 T332 90 T356 106" fill="none" stroke="#b45309" stroke-width="1.4"/>
+                <rect x="188" y="122" width="176" height="34" rx="4" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="276" y="137" text-anchor="middle" fill="#1e3a5f" font-size="9.5" font-weight="700">DCT CLONE CLUSTER CHECK</text>
+                <text x="276" y="150" text-anchor="middle" fill="#475569" font-size="8.5" font-family="Consolas, monospace">NaN-safe clipped [0.0, 1.0]</text>
+              </svg>
+              <ul>
+                <li><strong>ELA (<span class="mono">q=90</span> &amp; <span class="mono">q=95</span>):</strong> Dual-quality recompression differential PNG heatmaps</li>
+                <li><strong>PRNU <span class="mono">8×8</span> Residual:</strong> Tile-level sensor noise variance map for splicing checks</li>
+                <li><strong>DCT Clone Clusters:</strong> Flags duplicated block textures (copy-move edits)</li>
+                <li><strong>Histogram Analysis:</strong> Luminance &amp; channel clipping/comb-artifact screening</li>
+              </ul>
+            </div>
+
+            <!-- video_deep.py -->
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="mono" style="font-size:13.5px;font-weight:700;color:var(--navy);">video_deep.py</span>
+                <span class="badge badge-ok">Layer 1 &amp; 2</span>
+              </div>
+              <!-- Inline SVG mini schematic: MP4 Atom tree + GOP I/P/B + MAD -->
+              <svg viewBox="0 0 380 175" width="100%" height="175" role="img" aria-label="Video deep forensics MP4 atom tree, GOP cadence, and temporal MAD chart" style="background:#f6f7f9;border:1px solid #e2e6ec;border-radius:6px;">
+                <text x="16" y="20" fill="#1e3a5f" font-size="9.8" font-weight="700">MP4 Atom Tree</text>
+                <g font-family="Consolas, monospace" font-size="10">
+                  <rect x="16" y="28" width="110" height="22" rx="3" fill="#1e3a5f"/>
+                  <text x="71" y="43" text-anchor="middle" fill="#ffffff" font-weight="700">ftyp (isom)</text>
+                  <rect x="16" y="55" width="110" height="22" rx="3" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.2"/>
+                  <text x="71" y="70" text-anchor="middle" fill="#1e3a5f" font-weight="700">moov / trak</text>
+                  <line x1="34" y1="77" x2="34" y2="92" stroke="#94a3b8" stroke-width="1.2"/>
+                  <line x1="34" y1="92" x2="46" y2="92" stroke="#94a3b8" stroke-width="1.2"/>
+                  <rect x="46" y="82" width="80" height="19" rx="3" fill="#eef2f7" stroke="#cbd5e1"/>
+                  <text x="86" y="95" text-anchor="middle" fill="#475569" font-size="9">udta / meta</text>
+                  <rect x="16" y="108" width="110" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+                  <text x="71" y="123" text-anchor="middle" fill="#475569">mdat (stream)</text>
+                  <rect x="16" y="136" width="110" height="20" rx="3" fill="#fffbeb" stroke="#fde68a"/>
+                  <text x="71" y="150" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="700">carved strings</text>
+                </g>
+
+                <!-- GOP I/P/B Cadence -->
+                <text x="148" y="20" fill="#1e3a5f" font-size="9.8" font-weight="700">FFprobe GOP (I/P/B)</text>
+                <rect x="148" y="28" width="216" height="58" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                <g transform="translate(158,38)" font-family="Consolas, monospace" font-size="8.5" font-weight="700" text-anchor="middle">
+                  <rect x="0" y="0" width="16" height="36" fill="#1e3a5f" rx="2"/><text x="8" y="22" fill="#fff">I</text>
+                  <rect x="20" y="12" width="12" height="24" fill="#64748b" rx="2"/><text x="26" y="28" fill="#fff">P</text>
+                  <rect x="36" y="20" width="11" height="16" fill="#cbd5e1" rx="2"/><text x="41.5" y="32" fill="#0f172a">B</text>
+                  <rect x="51" y="20" width="11" height="16" fill="#cbd5e1" rx="2"/><text x="56.5" y="32" fill="#0f172a">B</text>
+                  <rect x="66" y="12" width="12" height="24" fill="#64748b" rx="2"/><text x="72" y="28" fill="#fff">P</text>
+                  <rect x="82" y="20" width="11" height="16" fill="#cbd5e1" rx="2"/><text x="87.5" y="32" fill="#0f172a">B</text>
+                  <rect x="97" y="0" width="16" height="36" fill="#1e3a5f" rx="2"/><text x="105" y="22" fill="#fff">I</text>
+                  <rect x="117" y="12" width="12" height="24" fill="#64748b" rx="2"/><text x="123" y="28" fill="#fff">P</text>
+                  <rect x="133" y="20" width="11" height="16" fill="#cbd5e1" rx="2"/><text x="138.5" y="32" fill="#0f172a">B</text>
+                  <rect x="148" y="10" width="12" height="26" fill="#b45309" rx="2"/><text x="154" y="28" fill="#fff">P</text>
+                  <rect x="164" y="20" width="11" height="16" fill="#cbd5e1" rx="2"/><text x="169.5" y="32" fill="#0f172a">B</text>
+                  <rect x="179" y="0" width="16" height="36" fill="#1e3a5f" rx="2"/><text x="187" y="22" fill="#fff">I</text>
+                </g>
+
+                <!-- Temporal MAD chart -->
+                <text x="148" y="105" fill="#1e3a5f" font-size="10.5" font-weight="700">Temporal MAD (Edit Spike)</text>
+                <rect x="148" y="112" width="216" height="44" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                <polyline points="156,144 176,141 196,143 216,140 236,142 252,118 268,141 288,143 308,139 328,142 356,140"
+                          fill="none" stroke="#1e3a5f" stroke-width="1.8"/>
+                <circle cx="252" cy="118" r="3.5" fill="#b91c1c"/>
+                <text x="278" y="123" fill="#b91c1c" font-size="8.5" font-weight="700">cut anomaly</text>
+              </svg>
+              <ul>
+                <li><strong>MP4 Atom Tree:</strong> Parses box layout (<span class="mono">ftyp</span>, <span class="mono">moov</span>, <span class="mono">udta</span>, <span class="mono">mdat</span>) for re-mux clues</li>
+                <li><strong>FFprobe GOP <span class="mono">I/P/B</span>:</strong> Reveals double-encoding &amp; irregular keyframe cadence</li>
+                <li><strong>Temporal MAD:</strong> Detects abrupt inter-frame motion/splice discontinuities</li>
+                <li><strong>Binary Carving:</strong> Surfaces embedded encoder tags &amp; trailing payload bytes</li>
+              </ul>
+            </div>
+
+            <!-- audio_deep.py -->
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="mono" style="font-size:13.5px;font-weight:700;color:var(--navy);">audio_deep.py</span>
+                <span class="badge badge-ok">Layer 2</span>
+              </div>
+              <!-- Inline SVG mini schematic: Waveform + STFT + 50/60 Hz ENF -->
+              <svg viewBox="0 0 380 175" width="100%" height="175" role="img" aria-label="Audio deep forensics waveform, STFT spectrogram, and 50/60 Hz ENF tracker" style="background:#f6f7f9;border:1px solid #e2e6ec;border-radius:6px;">
+                <text x="16" y="20" fill="#1e3a5f" font-size="10.5" font-weight="700">Waveform · Silence · Phase</text>
+                <rect x="16" y="28" width="348" height="32" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                <line x1="22" y1="44" x2="358" y2="44" stroke="#e2e6ec" stroke-width="1"/>
+                <path d="M24,44 L30,36 L36,52 L42,32 L48,56 L54,39 L60,48 L66,44 L98,44 L104,35 L110,54 L116,30 L122,57 L128,38 L134,50 L140,42 L146,46 L152,33 L158,54 L164,44 L204,44 L210,36 L216,52 L222,31 L228,56 L234,39 L240,49 L246,37 L252,51 L258,41 L264,46 L270,44 L300,44 L308,35 L316,53 L324,33 L332,55 L340,40 L348,48 L356,44"
+                      fill="none" stroke="#1e3a5f" stroke-width="1.35"/>
+
+                <text x="16" y="78" fill="#1e3a5f" font-size="10.5" font-weight="700">STFT Spectrogram (720×300 PNG output)</text>
+                <rect x="16" y="84" width="348" height="40" rx="4" fill="#152a45"/>
+                <g opacity="0.65">
+                  <rect x="20" y="110" width="80" height="10" fill="#64748b"/>
+                  <rect x="108" y="102" width="120" height="18" fill="#94a3b8"/>
+                  <rect x="236" y="108" width="120" height="12" fill="#64748b"/>
+                  <rect x="30" y="96" width="54" height="6" fill="#cbd5e1"/>
+                  <rect x="130" y="90" width="84" height="6" fill="#e2e8f0"/>
+                  <rect x="260" y="94" width="76" height="5" fill="#cbd5e1"/>
+                </g>
+
+                <text x="16" y="140" fill="#1e3a5f" font-size="10.5" font-weight="700">50 / 60 Hz ENF Hum Tracker</text>
+                <rect x="16" y="146" width="348" height="20" rx="3" fill="#fffbeb" stroke="#fde68a"/>
+                <polyline points="26,158 66,155 106,157 146,153 186,158 226,152 266,156 306,154 352,155"
+                          fill="none" stroke="#b45309" stroke-width="1.5"/>
+                <text x="274" y="140" fill="#b45309" font-size="8.5" font-weight="700">Ref log required</text>
+              </svg>
+              <ul>
+                <li><strong>Waveform / Silence / Phase:</strong> Checks clipped silence &amp; splice phase jumps</li>
+                <li><strong>STFT Spectrogram:</strong> Reveals vocoder cutoffs &amp; spectral banding artifacts</li>
+                <li><strong>50 / 60 Hz ENF Tracker:</strong> Tracks mains-frequency drift for splice continuity</li>
+                <li><strong>Honest Note:</strong> Absolute recording timestamp requires verified regional utility ENF reference logs</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Open-Source Reference Tools Matrix -->
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Open-Source Forensic Tools Matrix (Complementary Verification Ecosystem)</div>
+            <div class="tools-matrix">
+              <div class="tool-pill"><span class="t-name">ExifTool</span><span class="t-role">EXIF / XMP / IPTC</span></div>
+              <div class="tool-pill"><span class="t-name">Forensically</span><span class="t-role">ELA &amp; Clone UI</span></div>
+              <div class="tool-pill"><span class="t-name">JPEGsnoop</span><span class="t-role">DQT &amp; Quant Tables</span></div>
+              <div class="tool-pill"><span class="t-name">FFprobe / FFmpeg</span><span class="t-role">GOP &amp; Stream Demux</span></div>
+              <div class="tool-pill"><span class="t-name">MediaInfo</span><span class="t-role">Container Specs</span></div>
+              <div class="tool-pill"><span class="t-name">Audacity</span><span class="t-role">Spectral Inspection</span></div>
+              <div class="tool-pill"><span class="t-name">Binwalk / strings</span><span class="t-role">Binary Carving</span></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 06 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 7: ZERO-RETENTION CLOUD ARCHITECTURE                         -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="7" aria-label="Slide 7: Zero-Retention Cloud Architecture">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">06 · Privacy-by-Design Infrastructure</div>
+            <h2 class="slide-title-text">Zero-Retention Cloud Architecture</h2>
+            <p class="slide-subtitle">Edge-delivered UI, SSRF-safe stateless gateway, central R2 model storage, and immediate raw media purge after scoring.</p>
+          </div>
+          <div class="header-tag">Zero Media Stored</div>
+        </div>
+
+        <div class="slide-body">
+          <!-- Main Inline SVG Architecture Flow -->
+          <div class="card-subtle" style="padding:22px 18px;">
+            <svg viewBox="0 0 1380 350" width="100%" height="auto" role="img" aria-label="Zero-retention cloud architecture from user portal to Cloudflare Pages, Worker gateway, Cloud GPU, R2 storage, and ephemeral SQLite">
+              <defs>
+                <marker id="arrFlow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+                </marker>
+                <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+                </marker>
+              </defs>
+
+              <!-- Security boundary box around Cloudflare Edge -->
+              <rect x="234" y="16" width="528" height="202" rx="12" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4"/>
+              <text x="252" y="38" fill="#1e3a5f" font-size="11" font-weight="700" letter-spacing="1">CLOUDFLARE EDGE · STATELESS PASS-THROUGH</text>
+
+              <!-- Node 1: User / Portal -->
+              <rect x="16" y="72" width="182" height="122" rx="9" fill="#ffffff" stroke="#1e3a5f" stroke-width="2"/>
+              <text x="107" y="102" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700" letter-spacing="0.8">CLIENT</text>
+              <text x="107" y="130" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="700">User / Portal</text>
+              <text x="107" y="153" text-anchor="middle" fill="#475569" font-size="11.5">Citizen or Analyst Browser</text>
+              <text x="107" y="173" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="700">HTTPS · Read-Only File</text>
+
+              <!-- Arrow 1->2 -->
+              <line x1="198" y1="133" x2="250" y2="133" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrFlow)"/>
+
+              <!-- Node 2: Cloudflare Pages -->
+              <rect x="256" y="64" width="222" height="136" rx="9" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+              <rect x="256" y="64" width="222" height="28" rx="8" fill="#1e3a5f"/>
+              <rect x="256" y="80" width="222" height="12" fill="#1e3a5f"/>
+              <text x="367" y="82" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700" letter-spacing="0.7">CLOUDFLARE PAGES</text>
+              <text x="367" y="114" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700" font-family="Consolas, monospace">veritrace-df.pages.dev</text>
+              <text x="367" y="138" text-anchor="middle" fill="#475569" font-size="11.8">Static UI + Forensics Lab</text>
+              <text x="367" y="157" text-anchor="middle" fill="#475569" font-size="11.8">Instant Browser FP32 Trio</text>
+              <rect x="278" y="168" width="178" height="21" rx="4" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="367" y="182" text-anchor="middle" fill="#047857" font-size="10" font-weight="700">ZERO TRACKER / CDN DEPS</text>
+
+              <!-- Arrow 2->3 -->
+              <line x1="478" y1="133" x2="516" y2="133" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrFlow)"/>
+
+              <!-- Node 3: Worker Gateway -->
+              <rect x="522" y="64" width="222" height="136" rx="9" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+              <rect x="522" y="64" width="222" height="28" rx="8" fill="#1e3a5f"/>
+              <rect x="522" y="80" width="222" height="12" fill="#1e3a5f"/>
+              <text x="633" y="82" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700" letter-spacing="0.7">WORKER GATEWAY</text>
+              <text x="633" y="111" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="Consolas, monospace">veritrace-df-gateway.</text>
+              <text x="633" y="126" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="Consolas, monospace">venguard-jh.workers.dev</text>
+              <text x="633" y="148" text-anchor="middle" fill="#475569" font-size="11.5">SSRF-safe proxy · CORS</text>
+              <rect x="546" y="168" width="174" height="21" rx="4" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="633" y="182" text-anchor="middle" fill="#047857" font-size="10" font-weight="700">ZERO PAYLOAD STORAGE</text>
+
+              <!-- Arrow 3->4 -->
+              <line x1="744" y1="133" x2="808" y2="133" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrFlow)"/>
+              <text x="776" y="122" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">HTTPS</text>
+
+              <!-- Node 4: Cloud GPU Worker -->
+              <rect x="814" y="48" width="256" height="162" rx="10" fill="#1e3a5f"/>
+              <text x="942" y="76" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700" letter-spacing="0.9">ON-DEMAND COMPUTE</text>
+              <text x="942" y="106" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">Cloud GPU Worker</text>
+              <text x="942" y="128" text-anchor="middle" fill="#e2e8f0" font-size="12" font-family="Consolas, monospace">Dockerfile.cloud_gpu</text>
+              <line x1="842" y1="142" x2="1042" y2="142" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+              <text x="942" y="163" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Vision-S2 · Spectra-FFT</text>
+              <text x="942" y="181" text-anchor="middle" fill="#e2e8f0" font-size="11.5">FrameGuard-EV · VoiceShield-500M</text>
+              <text x="942" y="199" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Gunicorn :7860 · yt-dlp ingest</text>
+
+              <!-- Arrow R2 -> Cloud GPU (bottom) -->
+              <line x1="942" y1="262" x2="942" y2="216" stroke="#047857" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+              <text x="1028" y="244" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="700">pull once at boot ($0 egress)</text>
+
+              <!-- Node 5: Cloudflare R2 -->
+              <rect x="780" y="266" width="324" height="68" rx="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+              <text x="942" y="292" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700" letter-spacing="0.6">CLOUDFLARE R2 · veritrace-df-models</text>
+              <text x="942" y="315" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="600">~3.94 GB weights · 10 GB/mo free tier · Central cache</text>
+
+              <!-- Arrow 4 -> 6 (Ephemeral SQLite) -->
+              <line x1="1070" y1="98" x2="1122" y2="98" stroke="#1e3a5f" stroke-width="2.2" marker-end="url(#arrFlow)"/>
+              <!-- Arrow 4 -> 7 (Purge) -->
+              <line x1="1070" y1="168" x2="1122" y2="168" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrFlow)"/>
+
+              <!-- Node 6: 1-Hr Ephemeral SQLite -->
+              <rect x="1128" y="48" width="236" height="82" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+              <text x="1246" y="75" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700" letter-spacing="0.7">1-HR EPHEMERAL SQLITE</text>
+              <text x="1246" y="97" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">Metadata Only (TTL)</text>
+              <text x="1246" y="117" text-anchor="middle" fill="#475569" font-size="11">SHA-256, scores &amp; timestamps</text>
+
+              <!-- Node 7: Immediate Raw Media Purge -->
+              <rect x="1128" y="142" width="236" height="68" rx="9" fill="#fef2f2" stroke="#fecaca" stroke-width="1.8"/>
+              <text x="1246" y="168" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="700" letter-spacing="0.7">IMMEDIATE PURGE</text>
+              <text x="1246" y="191" text-anchor="middle" fill="#7f1d1d" font-size="12.5" font-weight="700">Raw media deleted post-response</text>
+
+              <!-- Local PC Note -->
+              <rect x="16" y="266" width="728" height="68" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="38" y="292" fill="#1e3a5f" font-size="11.5" font-weight="700">CLOUD-ONLY LOCAL ROUTER MODE  ·  VERITRACE_CLOUD_ONLY=1</text>
+              <text x="38" y="315" fill="#475569" font-size="11">Disables local neural model loading &amp; downloads — keeps endpoints free of 4 GB weight footprints.</text>
+            </svg>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3 style="color:var(--navy);">Zero Raw Media Retention</h3>
+              <p>Images, videos, and audio files exist only during active inference and are purged immediately after verdict generation — only 1-hour TTL metadata persists.</p>
+            </div>
+            <div class="card">
+              <h3 style="color:var(--navy);">SSRF-Safe Edge Gateway</h3>
+              <p>The Cloudflare Worker enforces strict scheme/host checks and zero body caching, separating public browser traffic from private GPU worker endpoints.</p>
+            </div>
+            <div class="card">
+              <h3 style="color:var(--navy);">Sovereign Portability</h3>
+              <p>Because the GPU worker is a standard Docker container (<span class="mono" style="font-size:11.5px;">Dockerfile.cloud_gpu</span>) backed by S3-compatible R2, agencies can self-host inside UAE infrastructure.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 07 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 8: LIVE PROTOTYPE & VERIFIED EVIDENCE                        -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="8" aria-label="Slide 8: Live Prototype and Verified Evidence">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">07 · Empirical Verification</div>
+            <h2 class="slide-title-text">Live Prototype &amp; Verified Evidence</h2>
+            <p class="slide-subtitle">Strictly real, reproducible outputs from live v3.4 smoke tests and automated QA — zero invented benchmarks or dataset claims.</p>
+          </div>
+          <div class="header-tag">Zero Fabricated Metrics</div>
+        </div>
+
+        <div class="slide-body">
+          <!-- 4 KPI Evidence Cards -->
+          <div class="grid-4">
+            <div class="kpi-card kpi-warn">
+              <div class="kpi-label">Live v3.4 Photo AI Test</div>
+              <div class="kpi-value">51.6%</div>
+              <div class="kpi-detail"><strong>SUSPICIOUS</strong> · <span class="mono">test_loader.png</span><br><strong>0</strong> runtime/console errors</div>
+            </div>
+
+            <div class="kpi-card kpi-alert">
+              <div class="kpi-label">Live Video AI (8-Frame + Audio)</div>
+              <div class="kpi-value">73.7%</div>
+              <div class="kpi-detail"><strong>LIKELY FAKE</strong> · <span class="mono">test_video.mp4</span><br>8 rendered frames + synthetic audio flagged <strong>73.7%</strong></div>
+            </div>
+
+            <div class="kpi-card kpi-warn">
+              <div class="kpi-label">Live YouTube 4-Frame Test</div>
+              <div class="kpi-value">65.9%</div>
+              <div class="kpi-detail">Video ID: <span class="mono">jNQXAC9IVRw</span><br>Live embed + 4-frame extraction verified</div>
+            </div>
+
+            <div class="kpi-card kpi-ok">
+              <div class="kpi-label">Python 3-Layer Forensics QA</div>
+              <div class="kpi-value">11 / 11</div>
+              <div class="kpi-detail"><span class="mono">py_compile</span> pass · <strong>3 / 3</strong> self-tests pass<br>Backed by <strong>73-PDF</strong> research archive</div>
+            </div>
+          </div>
+
+          <!-- Bottom split: Visual bar chart of real smoke test scores + QA matrix -->
+          <div class="grid-2-wide-r" style="flex:1;align-items:stretch;">
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <h3>Observed Live Smoke-Test Scores (Single Samples)</h3>
+                <p style="font-size:12px;color:var(--text-muted);">Visualizing actual live prototype outputs only — NOT population accuracy or AUC benchmarks.</p>
+              </div>
+              <svg viewBox="0 0 520 205" width="100%" height="205" role="img" aria-label="Horizontal bar chart of single-sample live prototype scores: Photo AI 51.6%, YouTube 4-frame 65.9%, Video AI 73.7%">
+                <!-- Threshold gridlines -->
+                <line x1="170" y1="20" x2="170" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="250" y1="20" x2="250" y2="172" stroke="#e2e6ec" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="330" y1="20" x2="330" y2="172" stroke="#e2e6ec" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="410" y1="20" x2="410" y2="172" stroke="#e2e6ec" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="490" y1="20" x2="490" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+
+                <!-- Bar 1: Photo AI 51.6% (width = 51.6 * 3.2 = 165.1) -->
+                <text x="160" y="54" text-anchor="end" fill="#0f172a" font-size="12.5" font-weight="700">Photo AI</text>
+                <text x="160" y="70" text-anchor="end" fill="#64748b" font-size="10.5" font-family="Consolas, monospace">test_loader.png</text>
+                <rect x="170" y="38" width="320" height="32" rx="4" fill="#f1f5f9"/>
+                <rect x="170" y="38" width="165" height="32" rx="4" fill="#b45309"/>
+                <text x="344" y="59" fill="#b45309" font-size="12.5" font-weight="700">51.6% · SUSPICIOUS</text>
+
+                <!-- Bar 2: Video AI 73.7% (width = 73.7 * 3.2 = 235.8) -->
+                <text x="160" y="106" text-anchor="end" fill="#0f172a" font-size="12.5" font-weight="700">Video AI (8F+Audio)</text>
+                <text x="160" y="122" text-anchor="end" fill="#64748b" font-size="10.5" font-family="Consolas, monospace">test_video.mp4</text>
+                <rect x="170" y="90" width="320" height="32" rx="4" fill="#f1f5f9"/>
+                <rect x="170" y="90" width="236" height="32" rx="4" fill="#b91c1c"/>
+                <text x="415" y="111" fill="#b91c1c" font-size="12.5" font-weight="700">73.7% · FAKE</text>
+
+                <!-- Bar 3: YouTube 65.9% (width = 65.9 * 3.2 = 210.9) -->
+                <text x="160" y="158" text-anchor="end" fill="#0f172a" font-size="12.5" font-weight="700">YouTube (4-Frame)</text>
+                <text x="160" y="174" text-anchor="end" fill="#64748b" font-size="10.5" font-family="Consolas, monospace">jNQXAC9IVRw</text>
+                <rect x="170" y="142" width="320" height="32" rx="4" fill="#f1f5f9"/>
+                <rect x="170" y="142" width="211" height="32" rx="4" fill="#1e3a5f"/>
+                <text x="390" y="163" fill="#1e3a5f" font-size="12.5" font-weight="700">65.9%</text>
+
+                <!-- X-axis labels -->
+                <g fill="#64748b" font-size="10.5" font-family="Consolas, monospace" text-anchor="middle">
+                  <text x="170" y="192">0%</text>
+                  <text x="250" y="192">25%</text>
+                  <text x="330" y="192">50%</text>
+                  <text x="410" y="192">75%</text>
+                  <text x="490" y="192">100%</text>
+                </g>
+              </svg>
+              <div style="font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;">
+                Note: Formal UAE/GCC validation accuracy requires a labeled regional test corpus in Phase 3.
+              </div>
+            </div>
+
+            <div class="card" style="padding:18px 20px;">
+              <h3 style="margin-bottom:10px;">Verified Automated QA Checklist</h3>
+              <table class="clean-table" style="font-size:12.3px;">
+                <thead>
+                  <tr>
+                    <th style="width:42%;">Verification Suite</th>
+                    <th style="width:38%;">Scope</th>
+                    <th style="width:20%;">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-strong">Python Syntax (<span class="mono">py_compile</span>)</td>
+                    <td>3 deep modules + 8 forensics files</td>
+                    <td><span class="badge badge-ok">11 / 11 Pass</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-strong">Module Self-Tests</td>
+                    <td><span class="mono">image_deep</span>, <span class="mono">video_deep</span>, <span class="mono">audio_deep</span></td>
+                    <td><span class="badge badge-ok">3 / 3 Pass</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-strong">PRNU Gradient JPEG Fix</td>
+                    <td>Zero warnings (<span class="mono">-W error::RuntimeWarning</span>)</td>
+                    <td><span class="badge badge-ok">Pass</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-strong">JSON &amp; SHA-256 Order</td>
+                    <td><span class="mono">allow_nan=False</span>, read-only byte match</td>
+                    <td><span class="badge badge-ok">Pass</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-strong">Forensics Lab UI JS</td>
+                    <td><span class="mono">node --check</span>, 0 external calls</td>
+                    <td><span class="badge badge-ok">Pass</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-strong">Research Grounding</td>
+                    <td>Peer-reviewed literature archive</td>
+                    <td><span class="badge badge-navy">73 PDFs</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 08 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 9: PRACTICAL DUBAI POLICE IMPLEMENTATION ROADMAP             -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="9" aria-label="Slide 9: Implementation Roadmap">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">08 · Deployment Plan</div>
+            <h2 class="slide-title-text">Practical Dubai Police Implementation Roadmap</h2>
+            <p class="slide-subtitle">A phased, low-risk rollout progressing from isolated pilot sandbox to portal integration and regional commercial clearance.</p>
+          </div>
+          <div class="header-tag">3-Phase Rollout</div>
+        </div>
+
+        <div class="slide-body">
+          <!-- Inline SVG 3-Phase Chevron Timeline -->
+          <svg viewBox="0 0 1360 88" width="100%" height="88" role="img" aria-label="Three-phase implementation timeline">
+            <!-- Phase 1 chevron -->
+            <polygon points="0,8 430,8 456,44 430,80 0,80" fill="#1e3a5f"/>
+            <text x="26" y="34" fill="#cbd5e1" font-size="11" font-weight="700" letter-spacing="1">PHASE 1 · WEEKS 1–4</text>
+            <text x="26" y="59" fill="#ffffff" font-size="18" font-weight="700">Pilot Sandbox &amp; R2/GPU Activation</text>
+
+            <!-- Phase 2 chevron -->
+            <polygon points="444,8 882,8 908,44 882,80 444,80 470,44" fill="#2c5282"/>
+            <text x="488" y="34" fill="#cbd5e1" font-size="11" font-weight="700" letter-spacing="1">PHASE 2 · MONTHS 2–3</text>
+            <text x="488" y="59" fill="#ffffff" font-size="18" font-weight="700">Reporting Portal &amp; API Integration</text>
+
+            <!-- Phase 3 chevron -->
+            <polygon points="896,8 1336,8 1360,44 1336,80 896,80 922,44" fill="#047857"/>
+            <text x="940" y="34" fill="#d1fae5" font-size="11" font-weight="700" letter-spacing="1">PHASE 3 · MONTHS 4–6</text>
+            <text x="940" y="59" fill="#ffffff" font-size="18" font-weight="700">Regional Calibration &amp; Licensing</text>
+          </svg>
+
+          <!-- Detailed 3-Column Phase Cards -->
+          <div class="grid-3" style="flex:1;align-items:stretch;">
+            <div class="card" style="border-top:4px solid #1e3a5f;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <span class="badge badge-navy">Pilot Sandbox</span>
+                  <span class="mono" style="font-size:11.5px;color:var(--text-muted);">Weeks 1–4</span>
+                </div>
+                <h3>Isolated R2 + Cloud GPU Stand-Up</h3>
+                <ul>
+                  <li>Seed agency-owned Cloudflare R2 bucket (<span class="mono">veritrace-df-models</span>, ~3.94 GB) directly in cloud — zero local downloads.</li>
+                  <li>Deploy containerized worker (<span class="mono">Dockerfile.cloud_gpu</span>) behind SSRF-safe Worker gateway.</li>
+                  <li>Validate immediate raw media purge and 1-hour ephemeral SQLite TTL on controlled test clips.</li>
+                  <li>Conduct analyst usability walkthrough of the 3-layer Forensics Lab outputs.</li>
+                </ul>
+              </div>
+              <div class="card-subtle" style="margin-top:14px;padding:10px 12px;font-size:12px;">
+                <strong>Exit Gate:</strong> Verified zero-retention audit &amp; end-to-end latency profiling across Photo, Video, Audio, and Social tasks.
+              </div>
+            </div>
+
+            <div class="card" style="border-top:4px solid #2c5282;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <span class="badge badge-navy">Integration</span>
+                  <span class="mono" style="font-size:11.5px;color:var(--text-muted);">Months 2–3</span>
+                </div>
+                <h3>Reporting Portal &amp; API Workflows</h3>
+                <ul>
+                  <li>Connect REST scoring &amp; forensics endpoints to authorized public-reporting or analyst triage queues.</li>
+                  <li>Standardize intake receipts anchored to immutable <span class="mono">SHA-256</span> file digests.</li>
+                  <li>Export structured JSON bundles (<span class="mono">venguard_3layer_forensics.json</span>) + printable landscape case summaries.</li>
+                  <li>Add role-based access control (RBAC), rate limiting, and agency SIEM audit logging.</li>
+                </ul>
+              </div>
+              <div class="card-subtle" style="margin-top:14px;padding:10px 12px;font-size:12px;">
+                <strong>Exit Gate:</strong> Live API contract tested with human-in-the-loop escalation routing and fallback browser FP32 mode.
+              </div>
+            </div>
+
+            <div class="card" style="border-top:4px solid #047857;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <span class="badge badge-ok">Production Prep</span>
+                  <span class="mono" style="font-size:11.5px;color:var(--text-muted);">Months 4–6</span>
+                </div>
+                <h3>Arabic/UAE Calibration &amp; Clearance</h3>
+                <ul>
+                  <li>Evaluate &amp; calibrate thresholds on Arabic/Gulf dialects and regional social re-encoding profiles (WhatsApp, X, TikTok, YouTube).</li>
+                  <li>Integrate verified GCC <span class="mono">50 Hz</span> utility ENF reference logs to enable timestamp matching.</li>
+                  <li><strong>Commercial Licensing Clearance:</strong> Replace or license <span class="mono">VoiceShield-500M</span> (<span class="mono">Non-Commercial*</span>) before production use.</li>
+                  <li>Establish recurring benchmark regression suite &amp; adversarial red-team cadence.</li>
+                </ul>
+              </div>
+              <div class="card-subtle" style="margin-top:14px;padding:10px 12px;font-size:12px;">
+                <strong>Exit Gate:</strong> Documented regional FPR/FNR report, cleared commercial licenses, and sign-off from legal/governance leads.
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-strip">
+            <span class="badge badge-ok">Governance Guardrail</span>
+            <span>All phases enforce <strong>human-in-the-loop review</strong>: VeriTrace DF v3.4 assists triage and evidence prioritization — it does <strong>not</strong> make automated legal, enforcement, or attribution decisions.</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 09 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 10: LINKS, RESPONSIBLE DISCLOSURE & CLOSING                  -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="10" aria-label="Slide 10: Links, Responsible Disclosure and Closing">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">09 · Submission Summary &amp; Disclosure</div>
+            <h2 class="slide-title-text">Links, Responsible Disclosure &amp; Closing</h2>
+            <p class="slide-subtitle">Explore the live prototype, inspect the complete source code, and review our transparent scope and research-prototype disclosures.</p>
+          </div>
+          <div class="header-tag">Thank You</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym" style="flex:1;align-items:stretch;">
+            <!-- Left: Primary Submission Links Card -->
+            <div style="background:#1e3a5f;color:#ffffff;border-radius:10px;padding:30px 32px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#cbd5e1;margin-bottom:8px;">Submission Resources</div>
+                <h3 style="margin:0 0 22px;font-size:28px;font-weight:800;letter-spacing:-0.02em;color:#ffffff;">VeriTrace DF v3.4</h3>
+
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:13px 16px;">
+                    <div style="font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:#cbd5e1;margin-bottom:4px;">Live Demo Portal</div>
+                    <a href="https://veritrace-df.pages.dev/" style="color:#ffffff;text-decoration:underline;font-family:Consolas,monospace;font-size:15px;font-weight:700;">https://veritrace-df.pages.dev/</a>
+                  </div>
+
+                  <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:13px 16px;">
+                    <div style="font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:#cbd5e1;margin-bottom:4px;">GitHub Repository</div>
+                    <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" style="color:#ffffff;text-decoration:underline;font-family:Consolas,monospace;font-size:13.2px;font-weight:700;word-break:break-all;">https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics</a>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:12px 15px;">
+                      <div style="font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:#cbd5e1;margin-bottom:4px;">Submission Track</div>
+                      <div style="font-size:14px;font-weight:700;color:#ffffff;">Deepfake Detection &amp; Analysis</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:7px;padding:12px 15px;">
+                      <div style="font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:#cbd5e1;margin-bottom:4px;">Author &amp; Team</div>
+                      <div style="font-size:14px;font-weight:700;color:#ffffff;">Jaydip Hadiya — Venguard Jh Security</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:14px;margin-top:20px;font-size:12.5px;color:#e2e8f0;line-height:1.45;">
+                Edge Gateway Endpoint: <span class="mono" style="font-size:11.5px;">veritrace-df-gateway.venguard-jh.workers.dev</span>
+              </div>
+            </div>
+
+            <!-- Right: Responsible Disclosure & Scope -->
+            <div style="display:flex;flex-direction:column;gap:14px;justify-content:space-between;">
+              <div class="card" style="flex:1;">
+                <h3 style="color:var(--navy);margin-bottom:10px;font-size:17px;">Responsible Disclosure &amp; Scope</h3>
+                <ul style="font-size:13.2px;line-height:1.58;margin-top:0;">
+                  <li><strong>Independent Research Prototype:</strong> Created by Jaydip Hadiya (Venguard Jh Security) for the Dubai Police DeepfakeX Challenge. <strong>Not officially endorsed by, affiliated with, or certified by Dubai Police.</strong></li>
+                  <li><strong>Probabilistic Triage Only:</strong> AI scores and signal indicators assist human analysts; they are not standalone proof of authenticity or forgery in legal proceedings.</li>
+                  <li><strong>Transparent Backbone Attribution:</strong> Named Venguard Jh Security engines wrap audited open-weight research models — not trained from scratch. <span class="mono">VoiceShield-500M</span> uses a <strong>Non-Commercial</strong> backbone requiring license clearance before production use.</li>
+                  <li><strong>ENF Honesty Note:</strong> The <span class="mono">50/60 Hz</span> ENF tracker analyzes intra-file continuity only; exact time-of-recording attribution requires verified regional utility reference logs.</li>
+                  <li><strong>Privacy-First Guarantee:</strong> Zero raw media retention, SHA-256 read-only custody, zero external ad/tracker CDNs.</li>
+                </ul>
+              </div>
+
+              <div class="card-navy" style="padding:16px 20px;">
+                <div style="font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--navy);margin-bottom:4px;">Ready for Pilot Evaluation</div>
+                <div style="font-size:14.5px;color:var(--text-primary);font-weight:600;line-height:1.4;">
+                  Every layer — live browser demo, Cloudflare R2 blueprint, Docker GPU worker, and 3-layer Python forensics suite — is reproducible and ready for technical review.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-strip" style="justify-content:center;text-align:center;background:var(--bg-page);border-left:1px solid var(--border-strong);">
+            <span><strong>VeriTrace DF v3.4</strong> · Independent research prototype by <strong>Jaydip Hadiya (Venguard Jh Security)</strong> · Not officially endorsed by Dubai Police.</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
+          <span class="mono">SLIDE 10 / 10</span>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Slide Dot Navigation (hidden on print) -->
+  <footer class="deck-footer-bar" aria-label="Slide selector bar">
+    <span>Use <strong>← / →</strong> arrow keys or toolbar buttons to navigate</span>
+    <div class="slide-dots" id="slideDots" role="tablist" aria-label="Jump to slide"></div>
+    <span>Print / Save PDF exports 10 full-bleed 16:9 landscape pages</span>
+  </footer>
+
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var total = slides.length;
+      var current = 0;
+
+      var btnPrev = document.getElementById('btnPrev');
+      var btnNext = document.getElementById('btnNext');
+      var btnPrint = document.getElementById('btnPrint');
+      var counter = document.getElementById('slideCounter');
+      var dotsWrap = document.getElementById('slideDots');
+      var scaleWrap = document.getElementById('scaleWrap');
+
+      // Build quick-jump dots
+      var dots = [];
+      for (var i = 0; i < total; i++) {
+        (function (idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'slide-dot' + (idx === 0 ? ' active' : '');
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', 'Go to slide ' + (idx + 1));
+          dot.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+          dot.addEventListener('click', function () {
+            goTo(idx);
+          });
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        })(i);
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        dots[current].setAttribute('aria-selected', 'false');
+
+        current = index;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+        dots[current].setAttribute('aria-selected', 'true');
+
+        counter.textContent = (current + 1) + ' / ' + total;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+      }
+
+      function fitSlide() {
+        if (window.matchMedia && window.matchMedia('print').matches) {
+          scaleWrap.style.transform = 'none';
+          return;
+        }
+        // Native slide size: 16in x 9in = 1536px x 864px at 96dpi
+        var availW = Math.max(320, window.innerWidth - 48);
+        var availH = Math.max(200, window.innerHeight - 132);
+        var scale = Math.min(availW / 1536, availH / 864, 1);
+        scaleWrap.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      }
+
+      btnPrev.addEventListener('click', function () { goTo(current - 1); });
+      btnNext.addEventListener('click', function () { goTo(current + 1); });
+      btnPrint.addEventListener('click', function () { window.print(); });
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1);
+        }
+      });
+
+      window.addEventListener('resize', fitSlide);
+      window.addEventListener('beforeprint', function () {
+        scaleWrap.style.transform = 'none';
+      });
+      window.addEventListener('afterprint', fitSlide);
+
+      // Initialize
+      goTo(0);
+      fitSlide();
+    })();
+  </script>
+</body>
+</html>
