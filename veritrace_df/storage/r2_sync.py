@@ -39,14 +39,12 @@ AASIST_WEIGHTS_DIR = PROJECT_ROOT / "third_party" / "aasist" / "models" / "weigh
 DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "veritrace_df" / "data" / "r2_model_manifest.json"
 DEFAULT_HF_HUB = Path.home() / ".cache" / "huggingface" / "hub"
 
-# Commercial-safe & audited models included in the R2 inventory
+# Primary 4-model blueprint stack tracked for Cloudflare R2 storage
 TRACKED_HF_REPOS: Tuple[Tuple[str, str, str], ...] = (
-    ("Organika/sdxl-detector", "visual", "mit"),
-    ("prithivMLmods/Deep-Fake-Detector-v2-Model", "visual", "apache-2.0"),
-    ("umm-maybe/AI-image-detector", "visual", "apache-2.0"),
-    ("MelodyMachine/Deepfake-audio-detection-V2", "audio", "apache-2.0"),
-    ("buildborderless/CommunityForensics-DeepfakeDet-ViT", "visual_diagnostic", "mit"),
-    ("faisalishfaq2005/deepfake-detection-efficientnet-vit", "visual_diagnostic", "mit"),
+    ("Bombek1/ai-image-detector-siglip-dinov2", "image_semantic", "mit"),
+    ("Reju983/ai-generated-image-detector", "image_frequency_code_only", "apache-2.0"),
+    ("faisalishfaq2005/deepfake-detection-efficientnet-vit", "video_frames", "mit"),
+    ("Speech-Arena-2025/DF_Arena_500M_V_1", "audio_non_commercial", "other"),
 )
 
 
@@ -115,8 +113,8 @@ def discover_local_models(hf_hub: Path = DEFAULT_HF_HUB, include_hashes: bool = 
             }
         )
 
-    # Local MIT-licensed AASIST weights (clovaai/aasist)
-    if AASIST_WEIGHTS_DIR.is_dir():
+    # Legacy MIT-licensed AASIST weights are excluded unless explicitly requested
+    if os.environ.get("R2_INCLUDE_LEGACY_AASIST") == "1" and AASIST_WEIGHTS_DIR.is_dir():
         aasist_files: List[Dict[str, object]] = []
         aasist_bytes = 0
         for fname in ("AASIST-L.pth", "AASIST.pth"):
