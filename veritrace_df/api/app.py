@@ -23,10 +23,13 @@ import uuid
 from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 
-from ..engines.audio_aasist import analyze_audio
-from ..engines.blueprint_models import get_blueprint_status
+from ..engines.blueprint_models import (
+    get_blueprint_status,
+    score_df_arena_audio,
+    score_efficientnet_vit_batch,
+)
+from ..engines.primary_blueprint import prewarm_blueprint_models
 from ..engines.registry import build_combined_pipeline, list_upstream_repos
-from ..engines.visual_detector import prewarm_models, score_pil_image
 from ..forensics.cleanup import purge_ephemeral_storage
 from ..forensics.pipeline import VeriTracePipeline
 from ..forensics.temp_store import temp_store
@@ -250,9 +253,9 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
 
     active_pipeline = pipeline or build_combined_pipeline()
 
-    # Pre-warm local AI models in a background thread so the first scan is fast
+    # Pre-warm lightweight cached blueprint model (EfficientNet-ViT) in background
     if pipeline is None:
-        threading.Thread(target=prewarm_models, name="vt-prewarm", daemon=True).start()
+        threading.Thread(target=prewarm_blueprint_models, name="vt-prewarm-bp", daemon=True).start()
 
     @app.get("/")
     def index():
@@ -431,37 +434,25 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
         chunk_seconds = max(0.5, min(10.0, chunk_seconds))
 
         def _frame_scorer(frame_paths: list[Path]) -> dict[str, Any]:
-            from PIL import Image
-
+            batch = score_efficientnet_vit_batch(frame_paths, batch_size=8, allow_download=True)
             results: list[dict[str, Any]] = []
-            for idx, fpath in enumerate(frame_paths):
-                try:
-                    with Image.open(fpath) as img:
-                        res = score_pil_image(img.convert("RGB"))
-                    score = res.get("risk_score")
-                    results.append(
-                        {
-                            "index": idx,
-                            "risk_score": score,
-                            "face_detected": bool(res.get("face_detected")),
-                            "loaded": score is not None,
-                        }
-                    )
-                except Exception as exc:
-                    results.append(
-                        {
-                            "index": idx,
-                            "risk_score": None,
-                            "loaded": False,
-                            "error": str(exc),
-                        }
-                    )
-            valid = [float(r["risk_score"]) for r in results if isinstance(r.get("risk_score"), (int, float))]
+            for item in batch.get("items", []):
+                results.append(
+                    {
+                        "index": item.get("index"),
+                        "risk_score": item.get("probability_fake"),
+                        "face_detected": False,
+                        "loaded": bool(batch.get("loaded")) and item.get("probability_fake") is not None,
+                        "label": item.get("label"),
+                        "error": item.get("error"),
+                    }
+                )
             return {
-                "engine": "visual_detector_ensemble",
-                "loaded": bool(valid),
-                "mean_risk_score": round(sum(valid) / len(valid), 4) if valid else None,
-                "max_risk_score": round(max(valid), 4) if valid else None,
+                "engine": batch.get("model", "faisalishfaq2005/deepfake-detection-efficientnet-vit"),
+                "loaded": bool(batch.get("loaded")),
+                "mean_risk_score": batch.get("mean_risk_score"),
+                "max_risk_score": batch.get("max_risk_score"),
+                "latency_ms": batch.get("latency_ms"),
                 "results": results,
             }
 
@@ -469,15 +460,15 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             results: list[dict[str, Any]] = []
             for idx, cpath in enumerate(chunk_paths):
                 try:
-                    res = analyze_audio(cpath, enable_hf_wav2vec2=False)
-                    score = res.get("risk_score")
+                    res = score_df_arena_audio(cpath, sr=16_000)
                     results.append(
                         {
                             "index": idx,
-                            "risk_score": score,
+                            "risk_score": res.get("risk_score"),
                             "loaded": bool(res.get("loaded")),
                             "engine_mode": res.get("engine_mode"),
                             "label": res.get("label"),
+                            "note": res.get("note") or res.get("error"),
                         }
                     )
                 except Exception as exc:
@@ -491,7 +482,7 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
                     )
             valid = [float(r["risk_score"]) for r in results if isinstance(r.get("risk_score"), (int, float))]
             return {
-                "engine": "audio_aasist_local",
+                "engine": "Speech-Arena-2025/DF_Arena_500M_V_1",
                 "loaded": any(r.get("loaded") for r in results),
                 "mean_risk_score": round(sum(valid) / len(valid), 4) if valid else None,
                 "max_risk_score": round(max(valid), 4) if valid else None,
@@ -590,7 +581,8 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             {
                 "status": "ok",
                 "service": "veritrace-df",
-                "version": "2.0-live-ai",
+                "version": "3.0-blueprint-primary",
+                "stack": "blueprint_4_model_primary",
                 "mode": "offline-first-multi-ai",
                 "hooks": active_pipeline.hooks_status(),
             }
@@ -601,7 +593,9 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
         return jsonify(
             {
                 "service": "veritrace-df",
+                "stack": "blueprint_4_model_primary",
                 "hooks": active_pipeline.hooks_status(),
+                "blueprint_models": get_blueprint_status(),
                 "repositories": list_upstream_repos(),
             }
         )
