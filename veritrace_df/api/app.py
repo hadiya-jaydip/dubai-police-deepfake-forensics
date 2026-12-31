@@ -2,26 +2,35 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import ipaddress
 import mimetypes
 import os
 import re
+import shutil
 import socket
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
+import uuid
 
 from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 
+from ..engines.audio_aasist import analyze_audio
+from ..engines.blueprint_models import get_blueprint_status
 from ..engines.registry import build_combined_pipeline, list_upstream_repos
-from ..engines.visual_detector import prewarm_models
+from ..engines.visual_detector import prewarm_models, score_pil_image
+from ..forensics.cleanup import purge_ephemeral_storage
 from ..forensics.pipeline import VeriTracePipeline
 from ..forensics.temp_store import temp_store
+from ..forensics.video_demux import run_demux_batch_pipeline
 from ..reports.triage_report import render_html_report, render_json_report, save_pdf_report
 
 _MAX_URL_BYTES = 50 * 1024 * 1024  # 50 MB download cap
@@ -374,6 +383,206 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
                 "media_retained": False,
             }
         )
+
+    @app.get("/api/blueprint/status")
+    def blueprint_status():
+        status = get_blueprint_status()
+        yt_dlp_bin = shutil.which("yt-dlp") is not None
+        yt_dlp_mod = importlib.util.find_spec("yt_dlp") is not None
+        active_scans = temp_store.list_active(limit=200)
+        return jsonify(
+            {
+                **status,
+                "tools": {
+                    "ffmpeg": shutil.which("ffmpeg") is not None,
+                    "ffprobe": shutil.which("ffprobe") is not None,
+                    "yt_dlp": yt_dlp_bin or yt_dlp_mod,
+                    "yt_dlp_cli": yt_dlp_bin,
+                    "yt_dlp_module": yt_dlp_mod,
+                },
+                "temp_store": {
+                    "storage": "sqlite_ephemeral",
+                    "active_rows": len(active_scans),
+                    "ttl_seconds": temp_store.ttl_seconds,
+                    "media_retained": False,
+                },
+            }
+        )
+
+    @app.post("/api/demux-batch")
+    def demux_batch():
+        if "file" not in request.files:
+            return jsonify({"error": "Missing multipart form field 'file'."}), 400
+
+        upload = request.files["file"]
+        if not upload.filename:
+            return jsonify({"error": "Empty filename provided."}), 400
+
+        safe_name = secure_filename(upload.filename) or "upload.mp4"
+        try:
+            fps = float(request.form.get("fps", "1.0"))
+            max_frames = int(request.form.get("max_frames", "16"))
+            chunk_seconds = float(request.form.get("chunk_seconds", "2.0"))
+        except ValueError:
+            return jsonify({"error": "Invalid numeric parameter (fps, max_frames, chunk_seconds)."}), 400
+
+        fps = max(0.1, min(10.0, fps))
+        max_frames = max(1, min(64, max_frames))
+        chunk_seconds = max(0.5, min(10.0, chunk_seconds))
+
+        def _frame_scorer(frame_paths: list[Path]) -> dict[str, Any]:
+            from PIL import Image
+
+            results: list[dict[str, Any]] = []
+            for idx, fpath in enumerate(frame_paths):
+                try:
+                    with Image.open(fpath) as img:
+                        res = score_pil_image(img.convert("RGB"))
+                    score = res.get("risk_score")
+                    results.append(
+                        {
+                            "index": idx,
+                            "risk_score": score,
+                            "face_detected": bool(res.get("face_detected")),
+                            "loaded": score is not None,
+                        }
+                    )
+                except Exception as exc:
+                    results.append(
+                        {
+                            "index": idx,
+                            "risk_score": None,
+                            "loaded": False,
+                            "error": str(exc),
+                        }
+                    )
+            valid = [float(r["risk_score"]) for r in results if isinstance(r.get("risk_score"), (int, float))]
+            return {
+                "engine": "visual_detector_ensemble",
+                "loaded": bool(valid),
+                "mean_risk_score": round(sum(valid) / len(valid), 4) if valid else None,
+                "max_risk_score": round(max(valid), 4) if valid else None,
+                "results": results,
+            }
+
+        def _audio_chunk_scorer(chunk_paths: list[Path]) -> dict[str, Any]:
+            results: list[dict[str, Any]] = []
+            for idx, cpath in enumerate(chunk_paths):
+                try:
+                    res = analyze_audio(cpath, enable_hf_wav2vec2=False)
+                    score = res.get("risk_score")
+                    results.append(
+                        {
+                            "index": idx,
+                            "risk_score": score,
+                            "loaded": bool(res.get("loaded")),
+                            "engine_mode": res.get("engine_mode"),
+                            "label": res.get("label"),
+                        }
+                    )
+                except Exception as exc:
+                    results.append(
+                        {
+                            "index": idx,
+                            "risk_score": None,
+                            "loaded": False,
+                            "error": str(exc),
+                        }
+                    )
+            valid = [float(r["risk_score"]) for r in results if isinstance(r.get("risk_score"), (int, float))]
+            return {
+                "engine": "audio_aasist_local",
+                "loaded": any(r.get("loaded") for r in results),
+                "mean_risk_score": round(sum(valid) / len(valid), 4) if valid else None,
+                "max_risk_score": round(max(valid), 4) if valid else None,
+                "results": results,
+            }
+
+        t0 = time.perf_counter()
+        with tempfile.TemporaryDirectory(prefix="veritrace_demux_upload_") as tmp_dir:
+            dest = Path(tmp_dir) / safe_name
+            upload.save(dest)
+
+            digest = hashlib.sha256()
+            with dest.open("rb") as fh:
+                for block in iter(lambda: fh.read(65536), b""):
+                    digest.update(block)
+            sha256_hex = digest.hexdigest()
+
+            try:
+                result = run_demux_batch_pipeline(
+                    video_path=dest,
+                    frame_scorer=_frame_scorer,
+                    audio_chunk_scorer=_audio_chunk_scorer,
+                    fps=fps,
+                    max_frames=max_frames,
+                    chunk_seconds=chunk_seconds,
+                    purge_raw=True,
+                    delete_source_video=True,
+                )
+            except Exception as exc:
+                return jsonify({"error": f"Demux batch pipeline failed: {exc}"}), 400
+
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        window_risks = [
+            float(w["combined_risk"])
+            for w in result.get("timeline", [])
+            if isinstance(w.get("combined_risk"), (int, float))
+        ]
+        overall_risk = round(max(window_risks), 4) if window_risks else None
+        anomaly_count = sum(1 for r in window_risks if r >= 0.45)
+        if overall_risk is None:
+            verdict = "TRIAGE_ONLY"
+        elif overall_risk >= 0.72:
+            verdict = "HIGH_RISK_SYNTHETIC"
+        elif overall_risk >= 0.45:
+            verdict = "SUSPICIOUS_REVIEW"
+        else:
+            verdict = "LOW_RISK_AUTHENTIC"
+
+        intake_id = f"demux-{uuid.uuid4().hex[:12]}"
+        temp_store.record(
+            {
+                "custody": {"intake_id": intake_id, "sha256": sha256_hex},
+                "summary": {
+                    "verdict": verdict,
+                    "overall_risk": overall_risk,
+                    "anomaly_count": anomaly_count,
+                    "elapsed_ms": elapsed_ms,
+                },
+            },
+            channel="Demux Batch",
+        )
+
+        result["intake_id"] = intake_id
+        result["sha256"] = sha256_hex
+        result["verdict"] = verdict
+        result["overall_risk"] = overall_risk
+        result["elapsed_ms"] = elapsed_ms
+        result["storage"] = {
+            "engine": "sqlite_ephemeral",
+            "media_deleted_after_scan": True,
+            "ttl_seconds": temp_store.ttl_seconds,
+        }
+        return jsonify(result), 200
+
+    @app.post("/api/cleanup")
+    def api_cleanup():
+        data = request.get_json(silent=True) or {}
+        raw_max_age = data.get("max_age_sec", request.form.get("max_age_sec", 3600))
+        try:
+            max_age_seconds = max(0, int(raw_max_age))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid 'max_age_sec' integer value."}), 400
+        raw_dry_run = data.get("dry_run", request.form.get("dry_run", False))
+        if isinstance(raw_dry_run, str):
+            dry_run = raw_dry_run.strip().lower() in {"1", "true", "yes", "on"}
+        else:
+            dry_run = bool(raw_dry_run)
+
+        summary = purge_ephemeral_storage(max_age_seconds=max_age_seconds, dry_run=dry_run)
+        summary["dry_run"] = dry_run
+        return jsonify(summary), 200
 
     @app.get("/health")
     def health():
