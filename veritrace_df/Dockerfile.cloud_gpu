@@ -1,0 +1,31 @@
+# Cloud GPU Worker for VeriTrace DF v3.0 (4-model blueprint stack)
+# Pulls AI model weights from Cloudflare R2 at startup — zero local PC execution.
+FROM nvidia/cuda:12.1.0-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV PORT=7860
+ENV HF_HOME=/models/r2_cache
+ENV R2_CACHE_DIR=/models/r2_cache
+ENV VERITRACE_CLOUD_ONLY=0
+ENV VERITRACE_TEMP_TTL_SEC=3600
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip ffmpeg libsndfile1 libglib2.0-0 libgl1 && \
+    ln -sf /usr/bin/python3 /usr/bin/python && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu121 torch torchvision torchaudio && \
+    pip install --no-cache-dir \
+      flask flask-cors gunicorn certifi numpy pillow opencv-python-headless \
+      reportlab transformers timm safetensors huggingface-hub soundfile scipy \
+      yt-dlp peft einops boto3
+
+COPY veritrace_df ./veritrace_df
+RUN chmod +x /app/veritrace_df/cloud_entrypoint.sh && mkdir -p /models/r2_cache /app/veritrace_df/data
+
+EXPOSE 7860
+ENTRYPOINT ["/app/veritrace_df/cloud_entrypoint.sh"]
