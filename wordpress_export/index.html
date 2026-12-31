@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Venguard Jh Security — VeriTrace DF v3.1</title>
+  <title>Venguard Jh Security — VeriTrace DF v3.2</title>
   <style>
     :root { --bg:#f6f7f9; --surface:#fff; --subtle:#f1f3f6; --border:#e2e6ec; --bd2:#cdd4df; --text:#0f172a; --sec:#475569; --muted:#64748b; --primary:#1e3a5f; --primary-h:#172e4c; --ok-bg:#ecfdf5; --ok:#047857; --warn-bg:#fffbeb; --warn:#b45309; --risk-bg:#fef2f2; --risk:#b91c1c; }
     * { box-sizing:border-box; }
@@ -48,8 +48,13 @@
     .btn-sec { background:#fff; color:#334155; border:1px solid var(--bd2); }
     .btn-sec:hover:not(:disabled) { background:var(--subtle); color:var(--text); }
     .btn-sm { padding:0.36rem 0.72rem; font-size:0.78rem; }
-    .thumb { max-width:260px; max-height:180px; border-radius:8px; border:1px solid var(--border); margin-top:0.75rem; display:none; }
+    .thumb { max-width:300px; max-height:190px; border-radius:8px; border:1px solid var(--border); margin-top:0.75rem; display:none; }
+    .url-meta { display:none; margin-top:0.75rem; padding:0.75rem 0.9rem; border:1px solid var(--border); border-radius:9px; background:#f8fafc; gap:0.85rem; align-items:center; flex-wrap:wrap; }
+    .url-meta img { width:132px; height:74px; object-fit:cover; border-radius:6px; border:1px solid var(--border); }
+    .url-meta .meta-t { font-size:0.9rem; font-weight:650; color:var(--text); }
+    .url-meta .meta-s { font-size:0.79rem; color:var(--muted); margin-top:0.15rem; }
     .note { background:var(--subtle); border-left:3px solid var(--primary); padding:0.68rem 0.95rem; border-radius:6px; font-size:0.83rem; color:#334155; margin-top:0.8rem; }
+    .banner-note { display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:0.72rem 0.95rem; border-radius:9px; font-size:0.83rem; margin-bottom:1rem; }
     #statusMsg { margin-top:0.65rem; font-size:0.84rem; color:var(--sec); min-height:1.25em; }
     .results { display:none; margin-top:1rem; }
     .verdict { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; padding:1.05rem 1.25rem; border-radius:10px; border:1px solid var(--border); margin-bottom:1rem; }
@@ -73,6 +78,10 @@
     .tag { display:inline-block; padding:0.15rem 0.55rem; border-radius:999px; background:#eaf0f8; color:var(--primary); font-size:0.7rem; font-weight:650; margin-bottom:0.4rem; }
     .mini-card h4 { margin:0 0 0.25rem; font-size:0.94rem; }
     .mini-card p { margin:0; font-size:0.8rem; color:var(--muted); }
+    .yt-thumbs { display:none; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:0.65rem; margin-top:0.65rem; }
+    .yt-thumbs figure { margin:0; background:#f8fafc; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    .yt-thumbs img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+    .yt-thumbs figcaption { padding:0.35rem 0.5rem; font-size:0.75rem; color:var(--sec); }
     footer { max-width:1040px; margin:0 auto; padding:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); text-align:center; }
     footer a { color:var(--primary); text-decoration:none; }
   </style>
@@ -82,7 +91,7 @@
     <div class="hi">
       <a class="brand" href="index.html">
         <span class="mark">VH</span>
-        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.1 · Hybrid AI + Cloudflare R2</p></div>
+        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.2 · Hybrid AI + Cloudflare Edge</p></div>
       </a>
       <nav>
         <a class="active" href="index.html">Scanner</a>
@@ -95,21 +104,21 @@
 
   <main>
     <div class="hero">
-      <span class="pill">v3.1 Hybrid · Instant Neural AI + Cloudflare Worker &amp; R2 Blueprint</span>
+      <span class="pill">v3.2 Hybrid · CORS-Safe Direct Links + Multi-Frame YouTube + FP32 AI</span>
       <h2>Deepfake &amp; AI Media Forensics</h2>
-      <p>Scans <strong>Images</strong>, <strong>Videos</strong>, and <strong>Audio</strong> with real neural AI immediately. When your Cloud GPU Worker is attached via <code>veritrace-df-gateway</code>, scans automatically run on the <strong>4-model R2 blueprint stack</strong> (<code>Bombek1</code>, <code>Reju983 FFT</code>, <code>EfficientNet-ViT</code>, <code>DF_Arena_500M_V_1</code>). While no Cloud GPU backend is connected, the calibrated <strong>in-browser FP32 neural AI engine</strong> runs automatically so every scan gives real deepfake detection.</p>
+      <p>Scans <strong>Images</strong>, <strong>Videos</strong>, <strong>Audio</strong>, <strong>Direct Links</strong> (via our zero-retention Cloudflare Worker CORS proxy), and <strong>YouTube videos</strong> (4 real video frames + oEmbed metadata). Automatically upgrades to the <strong>4-model R2 Cloud GPU stack</strong> once <code>GPU_BACKEND_URL</code> is connected.</p>
     </div>
 
     <section class="card">
       <div class="status-bar">
-        <div><span class="dot warn" id="gwDot"></span><strong id="gwText">Checking Cloud Gateway… (Instant FP32 Neural AI active automatically if no GPU backend is attached)</strong></div>
+        <div><span class="dot warn" id="gwDot"></span><strong id="gwText">Checking Cloud Gateway… (Instant FP32 Neural AI + Worker Link Proxy active)</strong></div>
         <button type="button" class="btn btn-sec btn-sm" id="checkStatusBtn">Check Cloud Status</button>
       </div>
 
       <div class="ai-bar">
         <div>
           <span class="dot ok" id="aiDot"></span>
-          <strong id="aiText">Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + 5-Frame Video + Wav2Vec2 Audio</strong>
+          <strong id="aiText">Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + Video/YT Timeline + Wav2Vec2 Audio</strong>
           <div style="display:flex;gap:0.75rem;align-items:center;margin-top:0.3rem;flex-wrap:wrap;">
             <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8rem;cursor:pointer;">
               <input type="checkbox" id="useAiCheck" checked /> Enable Instant FP32 Neural AI when Cloud GPU is unavailable
@@ -167,10 +176,20 @@
             <option value="Snapchat">Snapchat</option>
             <option value="Citizen Portal">Citizen Portal</option>
           </select>
-          <input type="url" id="urlInput" placeholder="https://example.com/image.jpg or YouTube URL" />
+          <input type="url" id="urlInput" placeholder="https://example.com/photo.jpg, social post, or YouTube URL" />
           <button type="button" class="btn" id="scanUrlBtn">Analyze Link</button>
         </div>
-        <img id="urlPreview" class="thumb" alt="Media link preview" />
+        <div style="font-size:0.79rem;color:var(--muted);margin-top:0.5rem;">
+          Direct links automatically route through our zero-retention Cloudflare Worker proxy if a site blocks browser CORS. YouTube scans <strong>4 real frames</strong> (Cover + Start + Middle + End) plus title/channel metadata; full YouTube audio/video streams require a connected Cloud GPU backend.
+        </div>
+        <div class="url-meta" id="urlMetaCard">
+          <img id="urlMetaImg" alt="Link preview" />
+          <div>
+            <div class="meta-t" id="urlMetaTitle">—</div>
+            <div class="meta-s" id="urlMetaSub">—</div>
+          </div>
+        </div>
+        <img id="urlPreview" class="thumb" alt="Fetched media preview" />
       </div>
 
       <div id="panelHistory" style="display:none;">
@@ -198,6 +217,8 @@
     </section>
 
     <div class="results" id="results">
+      <div class="banner-note" id="modeNotice"></div>
+
       <div class="verdict v-warn" id="verdictBanner">
         <div>
           <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85;">Assessment Summary</div>
@@ -235,6 +256,7 @@
             <tbody id="timelineBody"></tbody>
           </table>
         </div>
+        <div class="yt-thumbs" id="ytThumbs"></div>
       </section>
 
       <section class="card">
@@ -259,7 +281,7 @@
 
     <section class="card">
       <h3>Cloudflare Worker / Cloud GPU API Endpoint</h3>
-      <p style="margin:0;font-size:0.85rem;color:var(--sec);">Deployed Worker gateway: <code>https://veritrace-df-gateway.venguard-jh.workers.dev</code> (connects once <code>GPU_BACKEND_URL</code> points to RunPod, Modal, or HF Spaces Docker). Until then, scans automatically use the real <strong>FP32 neural AI engine</strong> above.</p>
+      <p style="margin:0;font-size:0.85rem;color:var(--sec);">Zero-retention link proxy &amp; API gateway: <code>https://veritrace-df-gateway.venguard-jh.workers.dev</code> (handles CORS-safe media fetch automatically). Connect <code>GPU_BACKEND_URL</code> on the Worker for full cloud GPU + <code>yt-dlp</code> video+audio inference.</p>
       <div class="row">
         <input type="url" id="cloudApiInput" placeholder="https://veritrace-df-gateway.venguard-jh.workers.dev" />
         <button type="button" class="btn" id="saveApiBtn">Save Cloud API</button>
@@ -268,12 +290,13 @@
   </main>
 
   <footer>
-    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.1 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
+    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.2 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
     <p><a href="index.html">Scanner</a> · <a href="models.html">Detection Engines</a> · <a href="integration.html">API &amp; Deploy</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a></p>
   </footer>
 
   <script>
   (function () {
+    const DEFAULT_WORKER = "https://veritrace-df-gateway.venguard-jh.workers.dev";
     const STORE_KEY = "vg_v3_temp_scans";
     const TTL_MS = 3600 * 1000;
     const TFJS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
@@ -282,9 +305,9 @@
     const MODEL_AUD = "ai8shiro/deepfake-audio-wav2vec2-ONNX";
     const CF_MEAN = [0.48145466, 0.4578275, 0.40821073];
     const CF_STD = [0.26862954, 0.26130258, 0.27577711];
-    const IMG_RE = /\.(png|jpe?g|jfif|webp|gif|bmp|avif|tiff?)$/i;
-    const VID_RE = /\.(mp4|mov|webm|m4v|avi|mkv|ogv)$/i;
-    const AUD_RE = /\.(wav|mp3|m4a|ogg|opus|flac|aac|wma)$/i;
+    const IMG_RE = /\.(png|jpe?g|jfif|webp|gif|bmp|avif|tiff?)(?:$|\?)/i;
+    const VID_RE = /\.(mp4|mov|webm|m4v|avi|mkv|ogv)(?:$|\?)/i;
+    const AUD_RE = /\.(wav|mp3|m4a|ogg|opus|flac|aac|wma)(?:$|\?)/i;
     const AI_MARKERS = [
       ["trainedalgorithmicmedia", "IPTC trainedAlgorithmicMedia"],
       ["compositesynthetic", "IPTC compositeSynthetic"],
@@ -311,13 +334,24 @@
     const isVid = (b, n) => Boolean((b && b.type && b.type.startsWith("video/")) || VID_RE.test(String(n || "")));
     const isAud = (b, n) => Boolean((b && b.type && b.type.startsWith("audio/")) || AUD_RE.test(String(n || "")));
     const getApi = () => (localStorage.getItem("vg_cloud_api") || "").trim().replace(/\/$/, "");
+    const getProxyBase = () => getApi() || DEFAULT_WORKER;
 
-    let selectedFile = null, lastReport = null, cloudReady = false;
+    let selectedFile = null, lastReport = null, cloudReady = false, previewObjUrl = null;
     let tfP = null, v2P = null, cfP = null, audP = null;
 
     function setGw(txt, ok) {
       $("gwDot").className = "dot " + (ok ? "ok" : "warn");
       $("gwText").textContent = txt;
+    }
+    function setPreviewUrl(blob) {
+      if (previewObjUrl) { URL.revokeObjectURL(previewObjUrl); previewObjUrl = null; }
+      if (blob && blob.type && blob.type.startsWith("image/")) {
+        previewObjUrl = URL.createObjectURL(blob);
+        $("urlPreview").src = previewObjUrl;
+        $("urlPreview").style.display = "block";
+      } else {
+        $("urlPreview").style.display = "none";
+      }
     }
     function mkProg(label) {
       return (p) => {
@@ -357,8 +391,7 @@
 
     $("preloadImgBtn").onclick = async () => {
       try {
-        await ensureV2();
-        await ensureCF();
+        await ensureV2(); await ensureCF();
         $("aiDot").className = "dot ok";
         $("aiText").textContent = "Image/Video AI Loaded · Vision-V + Forensics-384 (FP32)";
         $("aiProg").style.display = "none";
@@ -383,7 +416,7 @@
       const api = getApi();
       cloudReady = false;
       if (!api) {
-        setGw("No Cloud GPU URL set — Instant FP32 Neural AI (Image + Video + Audio) is ACTIVE right now.", false);
+        setGw("Instant FP32 AI + Cloudflare Worker Link Proxy active (set Cloud GPU backend URL for R2 stack & full YT audio).", false);
         return false;
       }
       try {
@@ -391,9 +424,9 @@
         const d = await r.json().catch(() => ({}));
         if (!r.ok) {
           if (r.status === 503 && d.error === "backend_not_configured") {
-            setGw("Worker reachable, GPU_BACKEND_URL not configured yet — using Instant FP32 Neural AI automatically.", false);
+            setGw("Worker active (CORS link proxy live), GPU_BACKEND_URL not set yet — Instant FP32 AI active.", false);
           } else {
-            setGw("Cloud Gateway returned HTTP " + r.status + " — using Instant FP32 Neural AI automatically.", false);
+            setGw("Cloud Gateway HTTP " + r.status + " — Instant FP32 AI active.", false);
           }
           return false;
         }
@@ -403,23 +436,63 @@
         setGw("Connected to Cloud R2 GPU Stack (" + cached + "/" + total + " models ready) · " + api, true);
         return true;
       } catch (e) {
-        setGw("Cloud Gateway unreachable (" + e.message + ") — using Instant FP32 Neural AI automatically.", false);
+        setGw("Cloud Gateway unreachable (" + e.message + ") — Instant FP32 AI active.", false);
         return false;
       }
     }
 
     function ytId(u) {
       try {
-        const p = new URL(u.trim()), h = p.hostname.replace(/^(www|m|music)\./, "").toLowerCase();
-        if (h === "youtu.be") return p.pathname.slice(1).split("/")[0] || null;
-        if (h.includes("youtube")) {
-          if (p.pathname === "/watch") return p.searchParams.get("v");
-          const m = p.pathname.match(/^\/(shorts|embed|live)\/([A-Za-z0-9_-]{6,20})/);
+        const p = new URL(u.trim());
+        const h = p.hostname.replace(/^(www|m|music)\./, "").toLowerCase();
+        if (h === "youtu.be") {
+          const id = p.pathname.slice(1).split("/")[0];
+          return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
+        }
+        if (h === "youtube.com" || h === "youtube-nocookie.com" || h.endsWith(".youtube.com")) {
+          if (p.pathname === "/watch") {
+            const v = p.searchParams.get("v");
+            return v && /^[A-Za-z0-9_-]{6,20}$/.test(v) ? v : null;
+          }
+          const m = p.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,20})/);
           if (m) return m[2];
         }
       } catch {}
       return null;
     }
+
+    async function fetchYtMeta(id, rawUrl) {
+      try {
+        const r = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) + "&format=json");
+        if (r.ok) return await r.json();
+      } catch {}
+      return { title: "YouTube Video (" + id + ")", author_name: "Unknown channel", thumbnail_url: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" };
+    }
+
+    let ytPreviewTimer = null;
+    $("urlInput").oninput = () => {
+      const val = $("urlInput").value.trim();
+      const y = ytId(val);
+      $("urlPreview").style.display = "none";
+      if (y) {
+        $("channelSelect").value = "YouTube";
+        $("urlMetaImg").src = "https://i.ytimg.com/vi/" + y + "/mqdefault.jpg";
+        $("urlMetaTitle").textContent = "Loading YouTube video info…";
+        $("urlMetaSub").textContent = "ID: " + y + " · Will score 4 real frames (Cover + Start + Middle + End)";
+        $("urlMetaCard").style.display = "flex";
+        clearTimeout(ytPreviewTimer);
+        ytPreviewTimer = setTimeout(async () => {
+          const meta = await fetchYtMeta(y, val);
+          if (ytId($("urlInput").value.trim()) === y) {
+            $("urlMetaTitle").textContent = meta.title || ("YouTube Video (" + y + ")");
+            $("urlMetaSub").textContent = "Channel: " + (meta.author_name || "Unknown") + " · ID: " + y + " · 4-frame browser AI ready";
+          }
+        }, 250);
+      } else {
+        $("urlMetaCard").style.display = "none";
+      }
+    };
+
     function loadLocalHist() {
       const now = Date.now();
       let arr = [];
@@ -472,9 +545,7 @@
           const d = await r.json();
           $("statusMsg").textContent = "Cleanup complete: " + (d.expired_sqlite_rows_deleted || 0) + " SQLite rows, " + (d.demux_dirs_removed || 0) + " temp dirs removed.";
         } catch (e) { $("statusMsg").textContent = "Cloud cleanup error: " + e.message; }
-      } else {
-        $("statusMsg").textContent = "Temporary scan history cleared.";
-      }
+      } else { $("statusMsg").textContent = "Temporary scan history cleared."; }
       renderHist();
     };
     $("cloudApiInput").value = getApi();
@@ -483,7 +554,7 @@
       if (v && !/^https:\/\//i.test(v)) { $("statusMsg").textContent = "Cloud API URL must start with https://"; return; }
       localStorage.setItem("vg_cloud_api", v);
       checkCloud();
-      $("statusMsg").textContent = v ? "Saved Cloud Gateway URL." : "Cleared Cloud Gateway URL — Instant FP32 Neural AI active.";
+      $("statusMsg").textContent = v ? "Saved Cloud Gateway URL." : "Cleared Cloud Gateway URL — default Worker proxy + FP32 AI active.";
     };
     checkCloud();
 
@@ -503,11 +574,6 @@
     $("dropZone").ondragleave = () => $("dropZone").classList.remove("drag");
     $("dropZone").ondrop = (e) => { e.preventDefault(); $("dropZone").classList.remove("drag"); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); };
     $("fileInput").onchange = () => { if ($("fileInput").files[0]) setFile($("fileInput").files[0]); };
-    $("urlInput").oninput = () => {
-      const y = ytId($("urlInput").value);
-      if (y) { $("channelSelect").value = "YouTube"; $("urlPreview").src = "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg"; $("urlPreview").style.display = "block"; }
-      else { $("urlPreview").style.display = "none"; }
-    };
 
     async function sha256(buf) {
       return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -599,7 +665,120 @@
       return { s: parseFake(await (await ensureAud())(pcm)), dur };
     }
 
-    async function runBrowserAi(buf, blob, name, ch, note) {
+    async function fetchDirectMediaSmart(rawUrl) {
+      // 1. Try direct browser fetch first (fast path for CORS-enabled hosts)
+      try {
+        const r = await fetch(rawUrl);
+        if (r.ok) {
+          const ct = (r.headers.get("Content-Type") || "").toLowerCase();
+          if (ct.startsWith("image/") || ct.startsWith("video/") || ct.startsWith("audio/")) {
+            return { blob: await r.blob(), sourceUrl: rawUrl, via: "Direct CORS Fetch", metaTitle: null };
+          }
+        }
+      } catch {}
+
+      // 2. Retry through zero-retention Cloudflare Worker CORS proxy
+      const proxy = getProxyBase();
+      const pr = await fetch(proxy + "/api/fetch-media?url=" + encodeURIComponent(rawUrl));
+      if (pr.ok) {
+        return { blob: await pr.blob(), sourceUrl: rawUrl, via: "Cloudflare Worker Proxy", metaTitle: null };
+      }
+
+      // 3. If it's a webpage / social post (HTML), extract og:image / og:video via Worker
+      const pErr = await pr.json().catch(() => ({}));
+      if (pr.status === 415 || pErr.error === "not_media") {
+        const mr = await fetch(proxy + "/api/extract-meta?url=" + encodeURIComponent(rawUrl));
+        const md = await mr.json().catch(() => ({}));
+        if (!mr.ok || !md.media_url) {
+          throw new Error("This link is a webpage without a public image/video preview (it may require login or block scraping). Download the file and use Upload Media.");
+        }
+        const mfr = await fetch(proxy + "/api/fetch-media?url=" + encodeURIComponent(md.media_url));
+        if (!mfr.ok) throw new Error("Found preview media (" + md.media_url + ") but remote host returned HTTP " + mfr.status + ".");
+        return { blob: await mfr.blob(), sourceUrl: md.media_url, via: "Social/Page Preview (Worker Proxy)", metaTitle: md.title || null };
+      }
+      throw new Error(pErr.message || ("Remote host returned HTTP " + pr.status + ". Check that the URL is public or upload the file directly."));
+    }
+
+    async function runYouTubeMultiFrame(id, rawUrl) {
+      const t0 = performance.now();
+      const meta = await fetchYtMeta(id, rawUrl);
+      $("urlMetaImg").src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+      $("urlMetaTitle").textContent = meta.title || ("YouTube Video (" + id + ")");
+      $("urlMetaSub").textContent = "Channel: " + (meta.author_name || "Unknown") + " · ID: " + id;
+      $("urlMetaCard").style.display = "flex";
+
+      // Clean 16:9 cover (no black letterbox bars) + 3 real timeline frames (start / middle / end)
+      const candidates = [
+        { label: "Cover (HD)", urls: ["https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"], ts: "Thumbnail" },
+        { label: "Frame 1 (Start)", urls: ["https://i.ytimg.com/vi/" + id + "/1.jpg"], ts: "~25%" },
+        { label: "Frame 2 (Middle)", urls: ["https://i.ytimg.com/vi/" + id + "/2.jpg"], ts: "~50%" },
+        { label: "Frame 3 (End)", urls: ["https://i.ytimg.com/vi/" + id + "/3.jpg"], ts: "~75%" }
+      ];
+
+      const fetched = [];
+      for (const c of candidates) {
+        for (const u of c.urls) {
+          try {
+            const r = await fetch(u);
+            if (r.ok) {
+              const b = await r.blob();
+              if (b.size > 1500) {
+                fetched.push({ label: c.label, ts: c.ts, url: u, blob: b, buf: await b.arrayBuffer() });
+                break;
+              }
+            }
+          } catch {}
+        }
+      }
+      if (!fetched.length) throw new Error("Could not fetch YouTube thumbnails/frames for video ID '" + id + "' (private or deleted video?).");
+
+      const sha = await sha256(fetched[0].buf);
+      const useAi = $("useAiCheck").checked;
+      const scores = [], timeline = [], thumbItems = [];
+      let v2Sum = 0, v2Cnt = 0, cfSum = 0, cfCnt = 0;
+
+      for (let i = 0; i < fetched.length; i++) {
+        const f = fetched[i];
+        $("statusMsg").textContent = "Scoring YouTube " + f.label + " (" + (i + 1) + "/" + fetched.length + ")…";
+        let a = null, b = null;
+        if (useAi) {
+          const vw = await imgViews(f.blob);
+          try { a = (await scoreV2(vw)).s; if (a !== null) { v2Sum += a; v2Cnt++; } } catch {}
+          try { b = (await scoreCF(vw)).s; if (b !== null) { cfSum += b; cfCnt++; } } catch {}
+        }
+        const comb = (a !== null && b !== null) ? (0.4 * a + 0.6 * b) : (a ?? b);
+        if (comb !== null) scores.push(comb);
+        timeline.push({ label: f.label, ts: f.ts, c1: pct(a), c2: pct(b), comb: pct(comb) });
+        thumbItems.push({ url: f.url, caption: f.label + " · " + pct(comb) });
+      }
+
+      const vis = scores.length ? (0.7 * (scores.reduce((x, y) => x + y, 0) / scores.length) + 0.3 * Math.max(...scores)) : null;
+      const v2Avg = v2Cnt ? (v2Sum / v2Cnt) : null;
+      const cfAvg = cfCnt ? (cfSum / cfCnt) : null;
+      const verdict = vis === null ? "TRIAGE_ONLY" : vis >= 0.72 ? "LIKELY_FAKE" : vis >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
+      $("aiDot").className = "dot ok";
+      $("aiText").textContent = "Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + Video/YT Timeline + Wav2Vec2 Audio";
+      $("aiProg").style.display = "none";
+
+      return {
+        intakeId: "VT-" + sha.slice(0, 12).toUpperCase(),
+        mode: "YouTube 4-Frame FP32 AI",
+        notice: "YouTube Multi-Frame Browser Scan: Scored " + fetched.length + " real visual frames (Cover + Start + Middle + End) + oEmbed metadata ('" + (meta.title || id) + "' by " + (meta.author_name || "Unknown") + "). Audio track & full 30fps stream require connecting a Cloud GPU backend (yt-dlp + ffmpeg) to GPU_BACKEND_URL.",
+        vis: pct(vis), aud: "Cloud Req.",
+        purged: Math.round(performance.now() - t0) + " ms · Zero Stored",
+        channel: "YouTube", name: rawUrl, sha, verdict, risk: pct(vis),
+        markers: [], note: "Video Title: " + (meta.title || id) + " · Channel: " + (meta.author_name || "Unknown"),
+        timeline, thumbs: thumbItems,
+        rows: [
+          ["Visual AI 1", "Venguard Vision-V (FP32 ViT-224)", pct(v2Avg) + " avg (" + v2Cnt + " frames)", lbl(v2Avg)],
+          ["Visual AI 2", "Venguard Forensics-384 (FP32)", pct(cfAvg) + " avg (" + cfCnt + " frames)", lbl(cfAvg)],
+          ["Audio AI", "DF_Arena_500M_V_1 / VoiceWave-ASV", "Cloud GPU Req.", "YouTube blocks browser audio"],
+          ["Metadata", "YouTube oEmbed", meta.author_name || "Verified", (meta.title || id).slice(0, 48)]
+        ]
+      };
+    }
+
+    async function runBrowserAi(buf, blob, name, ch, note, notice) {
       const t0 = performance.now();
       const sha = await sha256(buf);
       const markers = findMarkers(buf);
@@ -657,17 +836,18 @@
 
       const verdict = riskNum === null ? "TRIAGE_ONLY" : (hardSig || (riskNum >= 0.72 && !disagree)) ? "LIKELY_FAKE" : riskNum >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
       $("aiDot").className = "dot ok";
-      $("aiText").textContent = "Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + 5-Frame Video + Wav2Vec2 Audio";
+      $("aiText").textContent = "Instant Neural AI Ready · Dual FP32 Vision (224 + 384) + Video/YT Timeline + Wav2Vec2 Audio";
       $("aiProg").style.display = "none";
 
       return {
         intakeId: "VT-" + sha.slice(0, 12).toUpperCase(),
         mode: active.length ? "Instant Browser FP32 AI" : "Metadata Only (AI Disabled)",
+        notice: notice || "",
         vis: pct(vis), aud: pct(aud),
-        purged: Math.round(performance.now() - t0) + " ms · Local Only",
+        purged: Math.round(performance.now() - t0) + " ms · Zero Stored",
         channel: ch, name, sha,
         verdict, risk: pct(riskNum),
-        markers, note: notes.join(" "), timeline,
+        markers, note: notes.join(" "), timeline, thumbs: [],
         rows: [
           ["Visual AI 1", "Venguard Vision-V (FP32 ViT-224)", v2d, v2i],
           ["Visual AI 2", "Venguard Forensics-384 (FP32)", cfd, cfi],
@@ -681,6 +861,8 @@
       lastReport = r;
       saveLocalHist(r);
       $("results").style.display = "block";
+      const mn = $("modeNotice");
+      if (r.notice) { mn.textContent = r.notice; mn.style.display = "block"; } else { mn.style.display = "none"; }
       $("verdictBanner").className = "verdict " + (r.verdict.includes("FAKE") || r.verdict.includes("HIGH_RISK") ? "v-risk" : r.verdict.includes("SUSPICIOUS") ? "v-warn" : r.verdict === "LIKELY_REAL" ? "v-ok" : "v-warn");
       $("verdictText").textContent = r.verdict.replaceAll("_", " ");
       $("verdictPct").textContent = r.risk;
@@ -694,6 +876,11 @@
       if (r.timeline && r.timeline.length) {
         tc.style.display = "block";
         $("timelineBody").innerHTML = r.timeline.map((w) => "<tr><td>" + esc(w.label) + "</td><td>" + esc(w.ts) + "</td><td>" + esc(w.c1) + "</td><td>" + esc(w.c2) + "</td><td>" + esc(w.comb) + "</td></tr>").join("");
+        const tg = $("ytThumbs");
+        if (r.thumbs && r.thumbs.length) {
+          tg.style.display = "grid";
+          tg.innerHTML = r.thumbs.map((t) => "<figure><img src='" + esc(t.url) + "' alt='" + esc(t.caption) + "' /><figcaption>" + esc(t.caption) + "</figcaption></figure>").join("");
+        } else { tg.style.display = "none"; tg.innerHTML = ""; }
       } else { tc.style.display = "none"; }
       $("custodyKv").innerHTML = [
         ["Intake ID", "<code>" + esc(r.intakeId) + "</code>"],
@@ -718,6 +905,7 @@
       return {
         intakeId: (d.custody && d.custody.intake_id) || d.intake_id || "VT-CLOUD",
         mode: d.youtube_mode === "full_video_audio" ? "Cloud Full YT V+A" : "v3.0 Cloud R2 GPU",
+        notice: "",
         vis: pct(vis.risk_score != null ? vis.risk_score : (d.visual_batch_result && d.visual_batch_result.mean_risk_score)),
         aud: pct(aud.risk_score != null ? aud.risk_score : (d.audio_batch_result && d.audio_batch_result.mean_risk_score)),
         purged: (d.raw_purged || (d.storage && d.storage.media_deleted_after_scan)) ? "Yes (Purged)" : "N/A",
@@ -731,19 +919,17 @@
           ts: w.start_sec != null ? (w.start_sec + "–" + w.end_sec + "s") : ((w.timestamp_sec || 0) + "s"),
           c1: pct(w.visual_risk), c2: pct(w.audio_risk), comb: pct(w.combined_risk)
         })),
-        rows
+        thumbs: [], rows
       };
     }
 
     $("scanBtn").onclick = async () => {
       if (!selectedFile) return;
-      $("scanBtn").disabled = true;
-      $("statusMsg").textContent = "Analyzing…";
+      $("scanBtn").disabled = true; $("statusMsg").textContent = "Analyzing…";
       try {
         const api = getApi();
-        let usedCloud = false;
-        let fallbackNote = "";
-        if (api) {
+        let usedCloud = false, fallbackNote = "";
+        if (api && cloudReady) {
           const fd = new FormData();
           fd.append("file", selectedFile);
           fd.append("operator", $("operatorInput").value || "analyst-01");
@@ -751,34 +937,20 @@
           try {
             const r = await fetch(api + "/analyze", { method: "POST", body: fd });
             const d = await r.json().catch(() => ({}));
-            if (r.ok) {
-              showReport(mapCloud(d, selectedFile.name, "Direct Upload"));
-              usedCloud = true;
-            } else {
-              fallbackNote = "Cloud Gateway unavailable (" + (d.error || ("HTTP " + r.status)) + ") — scored with Instant Browser FP32 AI.";
-            }
-          } catch (e) {
-            fallbackNote = "Cloud Gateway unreachable — scored with Instant Browser FP32 AI.";
-          }
+            if (r.ok) { showReport(mapCloud(d, selectedFile.name, "Direct Upload")); usedCloud = true; }
+            else fallbackNote = "Cloud Gateway returned HTTP " + r.status + " — scored with Instant Browser FP32 AI.";
+          } catch { fallbackNote = "Cloud Gateway unreachable — scored with Instant Browser FP32 AI."; }
         }
-        if (!usedCloud) {
-          showReport(await runBrowserAi(await selectedFile.arrayBuffer(), selectedFile, selectedFile.name, "Direct Upload", fallbackNote));
-        }
+        if (!usedCloud) showReport(await runBrowserAi(await selectedFile.arrayBuffer(), selectedFile, selectedFile.name, "Direct Upload", fallbackNote, ""));
         $("statusMsg").textContent = "Analysis complete.";
-      } catch (e) {
-        $("statusMsg").textContent = "Error: " + e.message;
-      } finally {
-        $("scanBtn").disabled = false;
-      }
+      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
+      finally { $("scanBtn").disabled = false; }
     };
 
     $("demuxBtn").onclick = async () => {
       if (!selectedFile) return;
       const api = getApi();
-      if (!api || !cloudReady) {
-        $("statusMsg").textContent = "Cloud GPU backend not connected yet — switch to Upload Media to run the 5-frame Browser FP32 AI video + audio scan.";
-        return;
-      }
+      if (!api || !cloudReady) { $("statusMsg").textContent = "Cloud GPU backend not connected yet — use Upload Media for the 5-frame Browser FP32 AI video + audio scan."; return; }
       $("demuxBtn").disabled = true; $("statusMsg").textContent = "Running FFmpeg demux batch on cloud worker…";
       try {
         const fd = new FormData();
@@ -798,36 +970,41 @@
     $("scanUrlBtn").onclick = async () => {
       const raw = $("urlInput").value.trim();
       if (!/^https?:\/\//i.test(raw)) { $("statusMsg").textContent = "Enter a valid https:// URL."; return; }
-      $("scanUrlBtn").disabled = true; $("statusMsg").textContent = "Analyzing link…";
+      $("scanUrlBtn").disabled = true; $("statusMsg").textContent = "Fetching link…";
       try {
         const api = getApi(), y = ytId(raw), ch = y ? "YouTube" : $("channelSelect").value;
-        let usedCloud = false, fallbackNote = y ? "YouTube thumbnail scanned with FP32 AI (connect Cloud GPU backend for full video+audio stream)." : "";
         if (api && cloudReady) {
           try {
             const r = await fetch(api + "/analyze/url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: raw, operator: $("operatorInput").value || "analyst-01" }) });
             const d = await r.json().catch(() => ({}));
-            if (r.ok) { showReport(mapCloud(d, raw, ch)); usedCloud = true; }
+            if (r.ok) { showReport(mapCloud(d, raw, ch)); $("statusMsg").textContent = "Cloud link analysis complete."; return; }
           } catch {}
         }
-        if (!usedCloud) {
-          const resp = await fetch(y ? ("https://i.ytimg.com/vi/" + y + "/hqdefault.jpg") : raw);
-          if (!resp.ok) throw new Error("HTTP " + resp.status + " (CORS blocked direct link — download the file and use Upload Media, or connect Cloud GPU API)");
-          const blob = await resp.blob();
-          showReport(await runBrowserAi(await blob.arrayBuffer(), blob, y ? "yt.jpg" : raw, ch, fallbackNote));
+        if (y) {
+          showReport(await runYouTubeMultiFrame(y, raw));
+          $("statusMsg").textContent = "YouTube 4-frame analysis complete.";
+        } else {
+          $("urlMetaCard").style.display = "none";
+          $("statusMsg").textContent = "Fetching media (with automatic Cloudflare Worker CORS proxy)…";
+          const got = await fetchDirectMediaSmart(raw);
+          setPreviewUrl(got.blob);
+          const extraNote = (got.metaTitle ? ("Page title: " + got.metaTitle + " · ") : "") + "Retrieved via " + got.via + (got.sourceUrl !== raw ? (" (" + got.sourceUrl + ")") : "");
+          const notice = got.sourceUrl !== raw ? ("Social/Webpage Link: Extracted & AI-scanned the public preview media from this page via " + got.via + ".") : "";
+          showReport(await runBrowserAi(await got.blob.arrayBuffer(), got.blob, got.sourceUrl, ch, extraNote, notice));
+          $("statusMsg").textContent = "Link analysis complete.";
         }
-        $("statusMsg").textContent = "Link analysis complete.";
       } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
       finally { $("scanUrlBtn").disabled = false; }
     };
 
     $("dlHtmlBtn").onclick = () => {
       if (!lastReport) return;
-      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.1</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Mode:</strong> " + esc(lastReport.mode) + "<br><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code></p><h3>Per-Model Breakdown</h3><ul>" + (lastReport.rows || []).map((x) => "<li><strong>" + esc(x[0]) + " — " + esc(x[1]) + ":</strong> " + esc(x[2]) + " (" + esc(x[3]) + ")</li>").join("") + "</ul></body></html>";
+      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.2</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Mode:</strong> " + esc(lastReport.mode) + "<br><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code></p><h3>Per-Model Breakdown</h3><ul>" + (lastReport.rows || []).map((x) => "<li><strong>" + esc(x[0]) + " — " + esc(x[1]) + ":</strong> " + esc(x[2]) + " (" + esc(x[3]) + ")</li>").join("") + "</ul></body></html>";
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "venguard_report.html"; a.click();
     };
     $("dlJsonBtn").onclick = () => {
       if (!lastReport) return;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.1", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_report.json"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.2", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_report.json"; a.click();
     };
   })();
   </script>
