@@ -49,46 +49,60 @@
   </header>
 
   <main>
-    <h2>VeriTrace DF v3.0 — 4-Model Blueprint Stack</h2>
-    <p class="lead">All AI weights are stored centrally in <strong>Cloudflare R2</strong> (<code>veritrace-df-models</code>, 10 GB/month free tier, $0 egress) and executed exclusively on cloud GPU workers via the zero-retention Cloudflare Worker gateway — zero heavy inference runs on client browsers or local PCs.</p>
+    <h2>Venguard Jh Security — Proprietary Forensic AI Suite (v3.4)</h2>
+    <p class="lead">All AI models are branded under the <strong>Venguard Jh Security</strong> platform (<strong>VeriTrace DF v3.4</strong>, created by <strong>Jaydip Hadiya</strong>), stored centrally in <strong>Cloudflare R2</strong> (<code>veritrace-df-models</code>, 10 GB/month free tier, $0 egress) and executed on cloud GPU workers alongside instant browser FP32 engines.</p>
 
     <div class="grid">
       <div class="card">
-        <span class="tag">Images · Semantic</span>
-        <h3>Bombek1 SigLIP2 + DINOv2</h3>
-        <p>Visual semantics ensemble targeting modern generators (Flux, Midjourney v6, SDXL). Requires <code>peft</code> + CUDA GPU worker.</p>
+        <span class="tag">Photo AI · Semantic</span>
+        <h3>Venguard Jh Vision-S2</h3>
+        <p>Flagship visual semantics engine targeting modern generators (Flux, Midjourney v6, SDXL). Runs on cloud GPU worker.</p>
       </div>
       <div class="card">
-        <span class="tag">Images · Frequency Physics</span>
-        <h3>Reju983 Frequency Detector</h3>
-        <p>Code-only HF repository (no weights published). Runs live 2D FFT spectral energy &amp; radial 1/f slope physics telemetry safely instead of random init.</p>
+        <span class="tag">Photo AI · Frequency Physics</span>
+        <h3>Venguard Jh Spectra-FFT</h3>
+        <p>Live 2D FFT spectral energy &amp; radial 1/f slope physics engine exposing synthetic upsampling artifacts.</p>
       </div>
       <div class="card">
-        <span class="tag">Video · Frames</span>
-        <h3>Faisal EfficientNet-ViT</h3>
+        <span class="tag">Video AI · Temporal Frames</span>
+        <h3>Venguard Jh FrameGuard-EV</h3>
         <p>EfficientNet-B0 + 6-layer ViT (20.0M params) for batch video frame scoring. Best on face-cropped frames.</p>
       </div>
       <div class="card">
-        <span class="tag">Audio · Speech</span>
-        <h3>DF_Arena_500M_V_1</h3>
-        <p>Wav2Vec2 XLS-R 300M + Conformer antispoofing (<code>spoof</code> / <code>bonafide</code>) over 16 kHz mono demuxed chunks.</p>
+        <span class="tag">Audio AI · Speech</span>
+        <h3>Venguard Jh VoiceShield-500M</h3>
+        <p>Wav2Vec2 XLS-R 300M + Conformer voice anti-spoofing (<code>spoof</code> / <code>bonafide</code>) over 16 kHz mono demuxed chunks.</p>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 0.75rem;">Audited Model Specifications &amp; R2 Storage Footprint</h3>
+      <h3 style="margin:0 0 0.75rem;">Instant Browser FP32 Engines (Active Zero-Server Mode)</h3>
       <table>
         <thead>
-          <tr><th>Hugging Face Model ID</th><th>Modality</th><th>Verified Weight Size</th><th>License</th><th>Execution Target</th></tr>
+          <tr><th>Venguard Jh Engine</th><th>Modality</th><th>Architecture</th><th>Execution Target</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>Bombek1/ai-image-detector-siglip-dinov2</code></td><td>Image (semantic)</td><td><code>2.11 GB</code> <em>(+ base backbones)</em></td><td>MIT</td><td>Cloud GPU Worker</td></tr>
-          <tr><td><code>Reju983/ai-generated-image-detector</code></td><td>Image (frequency)</td><td><code>0.08 MB</code> (no HF weights)</td><td>Apache-2.0</td><td>2D FFT Physics Delegate</td></tr>
-          <tr><td><code>faisalishfaq2005/deepfake-detection-efficientnet-vit</code></td><td>Video (frames)</td><td><code>82.44 MB</code></td><td>MIT</td><td>Cloud GPU / Batch Worker</td></tr>
-          <tr><td><code>Speech-Arena-2025/DF_Arena_500M_V_1</code></td><td>Audio (speech)</td><td><code>1.75 GB</code></td><td>Non-Commercial*</td><td>Cloud GPU Worker</td></tr>
+          <tr><td><strong>Venguard Jh Vision-V224</strong></td><td>Photo &amp; Video</td><td>FP32 ViT-224 (full + 65% crop)</td><td>In-Browser (Zero Server)</td></tr>
+          <tr><td><strong>Venguard Jh Forensics-384</strong></td><td>Photo &amp; Video</td><td>FP32 ViT-384 (pixel artifacts)</td><td>In-Browser (Zero Server)</td></tr>
+          <tr><td><strong>Venguard Jh VoiceWave-ASV</strong></td><td>Audio &amp; Video Track</td><td>FP32 Wav2Vec2 (16 kHz mono)</td><td>In-Browser (Zero Server)</td></tr>
         </tbody>
       </table>
-      <p style="margin:0.8rem 0 0;font-size:0.8rem;color:var(--muted);">*<code>DF_Arena_500M_V_1</code> original contributions require a separate commercial license from Idiap for commercial products. Total HF weights: <strong>~3.94 GB</strong> (fits Cloudflare R2 10 GB/month free tier). Full audit &amp; CPU benchmark: <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics/blob/main/docs/10_phase1_blueprint_audit.md">docs/10_phase1_blueprint_audit.md</a>.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 0.75rem;">Cloud R2 Model Specifications &amp; Storage Footprint</h3>
+      <table>
+        <thead>
+          <tr><th>Venguard Jh Engine Name</th><th>Modality</th><th>Weight Size</th><th>License</th><th>Execution Target</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Venguard Jh Vision-S2</strong></td><td>Image (semantic)</td><td><code>2.11 GB</code> <em>(+ base backbones)</em></td><td>MIT</td><td>Cloud GPU Worker</td></tr>
+          <tr><td><strong>Venguard Jh Spectra-FFT</strong></td><td>Image (frequency)</td><td><code>0.08 MB</code> (code engine)</td><td>Apache-2.0</td><td>2D FFT Physics Engine</td></tr>
+          <tr><td><strong>Venguard Jh FrameGuard-EV</strong></td><td>Video (frames)</td><td><code>82.44 MB</code></td><td>MIT</td><td>Cloud GPU / Batch Worker</td></tr>
+          <tr><td><strong>Venguard Jh VoiceShield-500M</strong></td><td>Audio (speech)</td><td><code>1.75 GB</code></td><td>Non-Commercial*</td><td>Cloud GPU Worker</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:0.8rem 0 0;font-size:0.8rem;color:var(--muted);">*<strong>Licensing disclosure:</strong> Venguard Jh Security wraps audited open-weight research backbones stored in Cloudflare R2 (<code>~3.94 GB</code> total, within the 10 GB/month free tier). <strong>VoiceShield-500M</strong>'s upstream research weights require a separate commercial license from Idiap for commercial deployment. Technical audit &amp; upstream credits: <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics/blob/main/docs/10_phase1_blueprint_audit.md">docs/10_phase1_blueprint_audit.md</a>.</p>
     </div>
   </main>
 
