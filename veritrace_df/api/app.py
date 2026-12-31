@@ -84,6 +84,39 @@ def resolve_media_url(url: str) -> tuple[str, Optional[str]]:
     return url, None
 
 
+def _download_youtube_video(url: str, dest_dir: Path, max_seconds: int = 60) -> Optional[Path]:
+    """Download a temporary <=480p clip (<=50 MB, <=60s) via yt-dlp for full video+audio analysis."""
+    try:
+        import yt_dlp
+        from yt_dlp.utils import download_range_func
+    except ImportError:
+        return None
+
+    out_tmpl = str(dest_dir / "yt_clip.%(ext)s")
+    ydl_opts = {
+        "outtmpl": out_tmpl,
+        "format": "best[height<=480][ext=mp4]/bestvideo[height<=480]+bestaudio/best[height<=480]/worst",
+        "merge_output_format": "mp4",
+        "noplaylist": True,
+        "max_filesize": _MAX_URL_BYTES,
+        "download_ranges": download_range_func(None, [(0, max_seconds)]),
+        "force_keyframes_at_cuts": False,
+        "quiet": True,
+        "no_warnings": True,
+        "socket_timeout": 20,
+    }
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url])
+    except Exception:
+        return None
+
+    for candidate in sorted(dest_dir.glob("yt_clip.*")):
+        if candidate.is_file() and candidate.stat().st_size > 1000 and candidate.suffix.lower() in {".mp4", ".webm", ".mkv", ".mov", ".m4a"}:
+            return candidate
+    return None
+
+
 def _build_media_headers(url: str, accept: str = "image/*,video/*,audio/*,*/*;q=0.8") -> dict[str, str]:
     """Build browser-compatible request headers so social CDNs allow public media fetches."""
     parsed = urllib.parse.urlparse(url)
@@ -408,14 +441,23 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             return jsonify({"error": str(exc)}), 400
 
         with tempfile.TemporaryDirectory(prefix="veritrace_url_") as tmp_dir:
-            try:
-                dest = _download_url_to_file(fetch_url, Path(tmp_dir))
-            except Exception as exc:
-                return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
+            dest: Optional[Path] = None
+            yt_full_video = False
+            if yt_id:
+                dest = _download_youtube_video(safe_url, Path(tmp_dir))
+                if dest is not None:
+                    yt_full_video = True
+                    media_note = "YouTube full video + audio analyzed (<=480p, up to 60s, auto-deleted after scan)."
+            if dest is None:
+                try:
+                    dest = _download_url_to_file(fetch_url, Path(tmp_dir))
+                except Exception as exc:
+                    return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
             report = active_pipeline.analyze(dest, operator=operator, notes=(notes or f"source_url={safe_url}"))
             report["source_url"] = safe_url
             if yt_id:
                 report["youtube_video_id"] = yt_id
+                report["youtube_mode"] = "full_video_audio" if yt_full_video else "thumbnail_fallback"
             if media_note:
                 report["media_note"] = media_note
 
@@ -448,14 +490,23 @@ def create_app(pipeline: VeriTracePipeline | None = None) -> Flask:
             return jsonify({"error": str(exc)}), 400
 
         with tempfile.TemporaryDirectory(prefix="veritrace_url_") as tmp_dir:
-            try:
-                dest = _download_url_to_file(fetch_url, Path(tmp_dir))
-            except Exception as exc:
-                return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
+            dest: Optional[Path] = None
+            yt_full_video = False
+            if yt_id:
+                dest = _download_youtube_video(safe_url, Path(tmp_dir))
+                if dest is not None:
+                    yt_full_video = True
+                    media_note = "YouTube full video + audio analyzed (<=480p, up to 60s, auto-deleted after scan)."
+            if dest is None:
+                try:
+                    dest = _download_url_to_file(fetch_url, Path(tmp_dir))
+                except Exception as exc:
+                    return jsonify({"error": f"Failed to fetch URL: {exc}"}), 400
             report = active_pipeline.analyze(dest, operator=operator, notes=(notes or f"source_url={safe_url}"))
             report["source_url"] = safe_url
             if yt_id:
                 report["youtube_video_id"] = yt_id
+                report["youtube_mode"] = "full_video_audio" if yt_full_video else "thumbnail_fallback"
             if media_note:
                 report["media_note"] = media_note
             temp_store.record(report, channel="YouTube" if yt_id else "Direct Link")
