@@ -1,49 +1,49 @@
-# Storing VeriTrace DF AI Models in Cloudflare R2
+# Cloud-Only AI Architecture & Cloudflare R2 Model Storage
 
-Cloudflare R2 provides S3-compatible object storage with a **10 GB/month free tier** and **$0 egress fees**. All VeriTrace DF model weights fit comfortably inside the free tier:
+All **4 blueprint AI models** are stored centrally in **Cloudflare R2** (`veritrace-df-models`, **10 GB/month free tier, \$0 egress fees**) and execute **solely on cloud GPU workers** — never on your local PC.
 
-## 1. Storage Budget
-
-| Group | Models | Size | Fits 10 GB Free Tier? |
-|---|---|---:|---|
-| **Local / CPU Ensemble (already cached)** | `Organika/sdxl-detector` (347.5 MB), `prithivMLmods/Deep-Fake-Detector-v2-Model` (343.2 MB), `umm-maybe/AI-image-detector` (347.5 MB), `MelodyMachine/Deepfake-audio-detection-V2` (378.3 MB), `clovaai/aasist` (1.7 MB) + diagnostics `CommunityForensics-ViT` (87.3 MB) & `EfficientNet-ViT` (82.4 MB) | **~1.59 GB** | Yes (16% of free tier) |
-| **Optional GPU-Worker Models** | `Bombek1/ai-image-detector-siglip-dinov2` (2.11 GB, MIT) + `Speech-Arena-2025/DF_Arena_500M_V_1` (1.75 GB, Non-Commercial) | **~3.85 GB** | Yes (combined **~5.44 GB**, 54% of free tier) |
-
-> **Important Cloudflare requirement:** Even though 10 GB/month storage and all egress are free, **Cloudflare requires a payment method on file** to activate R2 in the dashboard (overage protection). Stay under 10 GB to avoid charges.
-
-## 2. One-Time Cloudflare R2 Setup
-
-1. Open the Cloudflare Dashboard → **R2 Object Storage** → enable R2.
-2. Create a bucket named **`veritrace-df-models`** (leave public access **disabled** unless you specifically want browser ONNX downloads from R2).
-3. Go to **R2 → Manage R2 API Tokens → Create API Token**:
-   - Permission: **Object Read & Write** scoped to `veritrace-df-models`.
-   - Copy the **Access Key ID** and **Secret Access Key** (never commit them to GitHub!).
-
-## 3. Upload All Cached Models with One Command
-
-```powershell
-pip install boto3
-$env:CLOUDFLARE_ACCOUNT_ID = "<YOUR_CLOUDFLARE_ACCOUNT_ID>"
-$env:R2_BUCKET             = "veritrace-df-models"
-$env:R2_ACCESS_KEY_ID      = "<YOUR_R2_ACCESS_KEY_ID>"
-$env:R2_SECRET_ACCESS_KEY  = "<YOUR_R2_SECRET_ACCESS_KEY>"
-
-# Preview inventory & verify total fits under 10 GB
-python -m veritrace_df.storage.r2_sync --manifest-only
-
-# Upload all local weights + manifest.json to R2
-python -m veritrace_df.storage.r2_sync --upload --sha256
+```mermaid
+flowchart LR
+    U["User Browser"] --> W["WordPress / Cloudflare Pages\n(veritrace-df.pages.dev)"]
+    W --> CFW["Cloudflare Worker Gateway\n(cloudflare_edge/worker.js)"]
+    CFW -->|"HTTPS pass-through\n(zero media stored)"| GPU["Cloud GPU Worker\n(Dockerfile.cloud_gpu — RunPod / Modal / HF)"]
+    R2["Cloudflare R2 Bucket\n(veritrace-df-models · ~3.94 GB)"] -->|"pull once at boot"| GPU
+    GPU -->|"metadata only\n(1 hr TTL)"| DB["Ephemeral SQLite"]
 ```
 
-## 4. Pull Models onto Any GPU Worker / Cloud Server
+## 1. Exact 4-Model Blueprint Storage Budget
+
+| Role | Model ID | HF Weight Size | License |
+|---|---|---:|---|
+| Images (semantic) | `Bombek1/ai-image-detector-siglip-dinov2` | `2.11 GB` | MIT |
+| Images (frequency) | `Reju983/ai-generated-image-detector` | `0.08 MB` *(code-only; FFT delegate)* | Apache-2.0 |
+| Video (frames) | `faisalishfaq2005/deepfake-detection-efficientnet-vit` | `82.44 MB` | MIT |
+| Audio (speech) | `Speech-Arena-2025/DF_Arena_500M_V_1` | `1.75 GB` | `other` (Non-Commercial) |
+| **Total HF Weights** | **4 Blueprint Models** | **`~3.94 GB`** *(fits 10 GB free tier)* | — |
+
+> *Note: When `Bombek1` initializes, it also pulls `google/siglip2-so400m-patch14-384` and `vit_large_patch14_dinov2.lvd142m` backbones on the cloud GPU worker. Cloudflare requires enabling R2 once in the dashboard (payment method on file for overage protection; \$0 while under 10 GB/month).*
+
+## 2. Seed Cloudflare R2 Directly in the Cloud (Zero Local Download)
+
+Run `seed_r2_from_hf.py` inside **Google Colab / Kaggle / RunPod** so your laptop never downloads 4 GB of weights:
 
 ```bash
 export CLOUDFLARE_ACCOUNT_ID="<YOUR_CLOUDFLARE_ACCOUNT_ID>"
 export R2_BUCKET="veritrace-df-models"
+export R2_PREFIX="models/v3"
 export R2_ACCESS_KEY_ID="<YOUR_R2_ACCESS_KEY_ID>"
 export R2_SECRET_ACCESS_KEY="<YOUR_R2_SECRET_ACCESS_KEY>"
 
-python -m veritrace_df.storage.r2_sync --download --dest ./models_r2_cache
+pip install huggingface-hub boto3
+python -m veritrace_df.storage.seed_r2_from_hf
 ```
 
-*(For browser ONNX inference directly from R2 instead of Hugging Face CDN, enable CORS `GET` for `https://veritrace-df.pages.dev` and your WordPress domain on the R2 bucket and update the model URLs in the web scanner.)*
+## 3. Launch Cloud GPU Worker Pulling from Cloudflare R2
+
+Build and deploy `veritrace_df/Dockerfile.cloud_gpu` (RunPod / Vast.ai / Lambda / cloud Docker host) with those same 4 R2 environment variables (`CLOUDFLARE_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`). On boot, `cloud_entrypoint.sh` automatically pulls weights from R2 into `/models/r2_cache` and starts Gunicorn on port `7860`.
+
+Then point your Cloudflare Worker (`cloudflare_edge/worker.js`) `GPU_BACKEND_URL` secret to the cloud GPU worker's HTTPS endpoint.
+
+## 4. Keep Your Local PC 100% Free of AI Execution
+
+Set `VERITRACE_CLOUD_ONLY=1` if you run the lightweight API locally as a router — it disables all local neural model loading and downloads (`engine_mode: "cloud_only_no_local_inference"`).
