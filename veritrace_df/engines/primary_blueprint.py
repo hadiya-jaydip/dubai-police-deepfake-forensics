@@ -14,6 +14,7 @@ Never silently falls back to the legacy models (`Organika`, `Deep-Fake-v2`,
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -36,6 +37,11 @@ _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
 _VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
 _AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aac", ".opus", ".wma"}
 _MAX_VIDEO_FRAMES = 8
+
+
+def _is_cloud_only() -> bool:
+    """When VERITRACE_CLOUD_ONLY=1, never execute or download neural weights locally."""
+    return os.environ.get("VERITRACE_CLOUD_ONLY", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _extract_keyframes_cv2(video_path: Path, max_frames: int = _MAX_VIDEO_FRAMES) -> List[Tuple[int, float, Any]]:
@@ -67,6 +73,23 @@ def analyze_visual_blueprint(path: Path) -> Dict[str, Any]:
     """Primary visual analyzer: Bombek1 + Reju983 (images), EfficientNet-ViT (video)."""
     target = Path(path).expanduser().resolve()
     ext = target.suffix.lower()
+
+    if _is_cloud_only():
+        return {
+            "model": f"{SIGLIP_DINOV2_ID} + {REJU_FREQ_ID} + {EFFICIENTNET_VIT_ID}",
+            "stack": "blueprint_4_model_primary",
+            "execution_mode": "cloud_only_delegated",
+            "loaded": False,
+            "engine_mode": "cloud_only_no_local_inference",
+            "risk_score": None,
+            "sub_models": [],
+            "timeline": [],
+            "note": (
+                "VERITRACE_CLOUD_ONLY=1: local AI execution is disabled. "
+                "Route requests through Cloudflare Worker (env.GPU_BACKEND_URL) "
+                "to the cloud GPU worker backed by Cloudflare R2 model storage."
+            ),
+        }
 
     if not target.is_file():
         return {
@@ -107,7 +130,7 @@ def analyze_visual_blueprint(path: Path) -> Dict[str, Any]:
             }
 
         pil_frames = [item[2] for item in kf]
-        batch_res = score_efficientnet_vit_batch(pil_frames, batch_size=8, allow_download=True)
+        batch_res = score_efficientnet_vit_batch(pil_frames, batch_size=8, allow_download=False)
         items = batch_res.get("items", [])
         timeline: List[Dict[str, Any]] = []
         for (f_idx, ts, _), item in zip(kf, items):
@@ -224,6 +247,22 @@ def analyze_audio_blueprint(path: Path) -> Dict[str, Any]:
     target = Path(path).expanduser().resolve()
     ext = target.suffix.lower()
 
+    if _is_cloud_only():
+        return {
+            "model": DF_ARENA_ID,
+            "stack": "blueprint_4_model_primary",
+            "execution_mode": "cloud_only_delegated",
+            "loaded": False,
+            "engine_mode": "cloud_only_no_local_inference",
+            "risk_score": None,
+            "sub_models": [],
+            "note": (
+                "VERITRACE_CLOUD_ONLY=1: local audio inference is disabled. "
+                "Route requests through Cloudflare Worker to the cloud GPU worker "
+                "backed by Cloudflare R2 model storage."
+            ),
+        }
+
     if not target.is_file():
         return {
             "model": DF_ARENA_ID,
@@ -305,7 +344,9 @@ def analyze_audio_blueprint(path: Path) -> Dict[str, Any]:
 
 
 def prewarm_blueprint_models() -> None:
-    """Warm lightweight cached EfficientNet-ViT without auto-downloading multi-GB weights."""
+    """Warm lightweight cached EfficientNet-ViT on cloud worker (skipped in cloud-only local mode)."""
+    if _is_cloud_only():
+        return
     try:
         status = get_blueprint_status()
         for m in status.get("models", []):
