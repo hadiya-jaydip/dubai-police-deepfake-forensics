@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY veritrace_df/requirements.txt ./veritrace_df/requirements.txt
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision torchaudio && \
-    pip install --no-cache-dir flask flask-cors gunicorn certifi numpy pillow opencv-python-headless reportlab transformers timm safetensors huggingface-hub soundfile scipy yt-dlp
+    pip install --no-cache-dir flask flask-cors gunicorn certifi numpy pillow opencv-python-headless reportlab transformers timm safetensors huggingface-hub soundfile scipy yt-dlp peft einops boto3
 
 COPY veritrace_df ./veritrace_df
 COPY third_party/aasist ./third_party/aasist
