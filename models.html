@@ -9,26 +9,26 @@
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
     header { background:var(--surface); border-bottom:1px solid var(--border); padding:0.9rem 1.5rem; position:sticky; top:0; z-index:20; }
-    .hi { max-width:1080px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .hi { max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
     .brand { display:flex; align-items:center; gap:0.65rem; text-decoration:none; color:var(--text); }
     .mark { width:34px; height:34px; border-radius:8px; background:var(--primary); color:#fff; font-weight:750; font-size:0.84rem; display:inline-flex; align-items:center; justify-content:center; }
     .brand h1 { margin:0; font-size:1.05rem; font-weight:650; }
     .brand p { margin:0; font-size:0.74rem; color:var(--muted); }
-    nav a { color:var(--sec); text-decoration:none; margin-left:1rem; font-size:0.86rem; font-weight:550; }
+    nav a { color:var(--sec); text-decoration:none; margin-left:1rem; font-size:0.86rem; font-weight:600; }
     nav a:hover, nav a.active { color:var(--primary); }
-    main { max-width:1080px; margin:0 auto; padding:2rem 1.5rem 4rem; }
-    h2 { margin:0 0 0.45rem; font-size:1.7rem; letter-spacing:-0.02em; }
-    .lead { margin:0 0 1.75rem; color:var(--muted); font-size:0.96rem; max-width:760px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin-bottom:1.5rem; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.35rem 1.45rem; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
-    .tag { display:inline-block; padding:0.18rem 0.6rem; border-radius:999px; font-size:0.72rem; font-weight:650; background:#eaf0f8; color:var(--primary); margin-bottom:0.55rem; }
-    .card h3 { margin:0 0 0.35rem; font-size:1.08rem; font-weight:650; }
-    .card p { margin:0; font-size:0.88rem; color:var(--muted); }
-    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
-    th, td { border-bottom:1px solid var(--border); padding:0.7rem 0.75rem; text-align:left; }
-    th { font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
-    tbody tr:last-child td { border-bottom:none; }
-    footer { max-width:1080px; margin:0 auto; padding:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); text-align:center; }
+    main { max-width:1040px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+    h2 { margin:0 0 0.45rem; font-size:1.75rem; letter-spacing:-0.02em; }
+    .lead { margin:0 0 1.5rem; color:var(--sec); font-size:0.95rem; max-width:780px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:1rem; margin-bottom:1.4rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.3rem 1.4rem; box-shadow:0 1px 2px rgba(15,23,42,0.04); margin-bottom:1.2rem; overflow-x:auto; }
+    .tag { display:inline-block; padding:0.18rem 0.6rem; border-radius:999px; font-size:0.72rem; font-weight:650; background:#eaf0f8; color:var(--primary); margin-bottom:0.5rem; }
+    .card h3 { margin:0 0 0.35rem; font-size:1.05rem; }
+    .card p { margin:0; font-size:0.87rem; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:0.87rem; }
+    th, td { border-bottom:1px solid var(--border); padding:0.68rem 0.7rem; text-align:left; }
+    th { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); background:#f8fafc; }
+    code { background:var(--subtle); padding:0.1rem 0.35rem; border-radius:5px; font-size:0.79rem; }
+    footer { max-width:1040px; margin:0 auto; padding:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); text-align:center; }
     footer a { color:var(--primary); text-decoration:none; }
   </style>
 </head>
@@ -37,7 +37,7 @@
     <div class="hi">
       <a class="brand" href="index.html">
         <span class="mark">VH</span>
-        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF · Digital Media Forensics</p></div>
+        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.0 · Cloud GPU + Cloudflare R2</p></div>
       </a>
       <nav>
         <a href="index.html">Scanner</a>
@@ -49,51 +49,51 @@
   </header>
 
   <main>
-    <h2>VeriTrace DF Multi-Modal Detection Engines</h2>
-    <p class="lead">Four specialized inference modules orchestrated inside our CPU-friendly forensic pipeline — combining vision transformers, spectral frequency checks, audio anti-spoofing, and explainable Grad-CAM heatmaps. Built on open-weight pretrained checkpoints integrated into Venguard Jh Security's custom forensic wrapper.</p>
+    <h2>VeriTrace DF v3.0 — 4-Model Blueprint Stack</h2>
+    <p class="lead">All AI weights are stored centrally in <strong>Cloudflare R2</strong> (<code>veritrace-df-models</code>, 10 GB/month free tier, $0 egress) and executed exclusively on cloud GPU workers via the zero-retention Cloudflare Worker gateway — zero heavy inference runs on client browsers or local PCs.</p>
 
     <div class="grid">
       <div class="card">
-        <span class="tag">Visual · ViT</span>
-        <h3>Venguard Vision-V</h3>
-        <p>Face-swap and synthetic portrait detection with dual-view analysis (full-frame + face crop) and 14×14 patch-level Grad-CAM attribution.</p>
+        <span class="tag">Images · Semantic</span>
+        <h3>Bombek1 SigLIP2 + DINOv2</h3>
+        <p>Visual semantics ensemble targeting modern generators (Flux, Midjourney v6, SDXL). Requires <code>peft</code> + CUDA GPU worker.</p>
       </div>
       <div class="card">
-        <span class="tag">Visual · Swin</span>
-        <h3>Venguard ArtGuard-S</h3>
-        <p>Complementary Swin-architecture branch targeting AI-generated imagery versus authentic photography with calibrated ensemble weighting.</p>
+        <span class="tag">Images · Frequency Physics</span>
+        <h3>Reju983 Frequency Detector</h3>
+        <p>Code-only HF repository (no weights published). Runs live 2D FFT spectral energy &amp; radial 1/f slope physics telemetry safely instead of random init.</p>
       </div>
       <div class="card">
-        <span class="tag">Audio · Graph Attention</span>
-        <h3>Venguard VoiceGraph-L</h3>
-        <p>Lightweight 85K-parameter graph-attention audio anti-spoofing engine (MIT-licensed upstream) for fast CPU voice-clone screening.</p>
+        <span class="tag">Video · Frames</span>
+        <h3>Faisal EfficientNet-ViT</h3>
+        <p>EfficientNet-B0 + 6-layer ViT (20.0M params) for batch video frame scoring. Best on face-cropped frames.</p>
       </div>
       <div class="card">
-        <span class="tag">Audio · Speech Wave</span>
-        <h3>Venguard SpeechWave-2</h3>
-        <p>Wav2Vec2 speech-domain detector running in parallel with VoiceGraph-L over 16 kHz resampled mono waveforms.</p>
+        <span class="tag">Audio · Speech</span>
+        <h3>DF_Arena_500M_V_1</h3>
+        <p>Wav2Vec2 XLS-R 300M + Conformer antispoofing (<code>spoof</code> / <code>bonafide</code>) over 16 kHz mono demuxed chunks.</p>
       </div>
     </div>
 
-    <div class="card" style="overflow-x:auto;">
-      <h3 style="margin:0 0 0.75rem;">Engine Architecture &amp; Ensemble Allocation</h3>
+    <div class="card">
+      <h3 style="margin:0 0 0.75rem;">Audited Model Specifications &amp; R2 Storage Footprint</h3>
       <table>
         <thead>
-          <tr><th>Engine Name</th><th>Modality</th><th>Ensemble Role</th><th>Runtime Profile</th></tr>
+          <tr><th>Hugging Face Model ID</th><th>Modality</th><th>Verified Weight Size</th><th>License</th><th>Execution Target</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Venguard Vision-V</strong></td><td>Image &amp; Video</td><td>Primary visual detector (weight <code>0.55</code>) + Grad-CAM XAI</td><td>CPU-optimized (~340 MB)</td></tr>
-          <tr><td><strong>Venguard ArtGuard-S</strong></td><td>Image &amp; Video</td><td>AI-art vs. real photography branch (weight <code>0.45</code>)</td><td>CPU-optimized (331.5 MB)</td></tr>
-          <tr><td><strong>Venguard VoiceGraph-L</strong></td><td>Audio</td><td>Primary anti-spoofing scorer (ASVspoof LA class)</td><td>Ultra-fast (85K params, 416 KB)</td></tr>
-          <tr><td><strong>Venguard SpeechWave-2</strong></td><td>Audio</td><td>Secondary speech-synthesis &amp; voice-clone branch</td><td>CPU-friendly (16 kHz clips)</td></tr>
+          <tr><td><code>Bombek1/ai-image-detector-siglip-dinov2</code></td><td>Image (semantic)</td><td><code>2.11 GB</code> <em>(+ base backbones)</em></td><td>MIT</td><td>Cloud GPU Worker</td></tr>
+          <tr><td><code>Reju983/ai-generated-image-detector</code></td><td>Image (frequency)</td><td><code>0.08 MB</code> (no HF weights)</td><td>Apache-2.0</td><td>2D FFT Physics Delegate</td></tr>
+          <tr><td><code>faisalishfaq2005/deepfake-detection-efficientnet-vit</code></td><td>Video (frames)</td><td><code>82.44 MB</code></td><td>MIT</td><td>Cloud GPU / Batch Worker</td></tr>
+          <tr><td><code>Speech-Arena-2025/DF_Arena_500M_V_1</code></td><td>Audio (speech)</td><td><code>1.75 GB</code></td><td>Non-Commercial*</td><td>Cloud GPU Worker</td></tr>
         </tbody>
       </table>
+      <p style="margin:0.8rem 0 0;font-size:0.8rem;color:var(--muted);">*<code>DF_Arena_500M_V_1</code> original contributions require a separate commercial license from Idiap for commercial products. Total HF weights: <strong>~3.94 GB</strong> (fits Cloudflare R2 10 GB/month free tier). Full audit &amp; CPU benchmark: <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics/blob/main/docs/10_phase1_blueprint_audit.md">docs/10_phase1_blueprint_audit.md</a>.</p>
     </div>
   </main>
 
   <footer>
-    <p><strong>Venguard Jh Security</strong> · VeriTrace DF · Created by <strong>Jaydip Hadiya</strong></p>
-    <p style="font-size:0.74rem;margin-top:0.35rem;">Upstream open-weight attribution: <code>clovaai/aasist</code> (MIT), <code>prithivMLmods/Deep-Fake-Detector-v2-Model</code>, <code>umm-maybe/AI-image-detector</code>, and <code>MelodyMachine/Deepfake-audio-detection-V2</code>. Full notices on <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a>.</p>
+    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.0 · Created by <strong>Jaydip Hadiya</strong> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a></p>
   </footer>
 </body>
 </html>
