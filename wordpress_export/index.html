@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Venguard Jh Security — VeriTrace DF v3.3</title>
+  <title>Venguard Jh Security — VeriTrace DF v3.4</title>
   <style>
     :root { --bg:#f6f7f9; --surface:#fff; --subtle:#f1f3f6; --border:#e2e6ec; --bd2:#cdd4df; --text:#0f172a; --sec:#475569; --muted:#64748b; --primary:#1e3a5f; --primary-h:#172e4c; --ok-bg:#ecfdf5; --ok:#047857; --warn-bg:#fffbeb; --warn:#b45309; --risk-bg:#fef2f2; --risk:#b91c1c; }
     * { box-sizing:border-box; }
@@ -98,6 +98,38 @@
     .mini-card p { margin:0; font-size:0.79rem; color:var(--muted); }
     footer { max-width:1080px; margin:0 auto; padding:1.5rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); text-align:center; }
     footer a { color:var(--primary); text-decoration:none; }
+
+    /* Uploading & Processing Loading Slide (Institutional Slate/Navy, No Neon) */
+    .vg-loader { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:1.25rem; background:rgba(15,23,42,0.42); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); opacity:0; pointer-events:none; transition:opacity 0.25s ease; }
+    .vg-loader.open { opacity:1; pointer-events:auto; }
+    .vg-loader-card { width:100%; max-width:520px; background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.6rem 1.7rem 1.45rem; box-shadow:0 24px 60px rgba(15,23,42,0.22); transform:translateY(28px) scale(0.98); transition:transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+    .vg-loader.open .vg-loader-card { transform:translateY(0) scale(1); }
+    .vg-loader-top { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:1.1rem; }
+    .vg-loader-brand { display:flex; align-items:center; gap:0.65rem; }
+    .vg-spinner { width:34px; height:34px; border-radius:50%; border:3px solid #e2e8f0; border-top-color:var(--primary); animation:vgSpin 0.85s linear infinite; flex-shrink:0; }
+    @keyframes vgSpin { to { transform:rotate(360deg); } }
+    .vg-loader-brand .l1 { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--primary); }
+    .vg-loader-brand .l2 { font-size:1.05rem; font-weight:700; color:var(--text); line-height:1.2; }
+    .vg-loader-time { font-size:0.8rem; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; background:var(--subtle); border:1px solid var(--border); padding:0.2rem 0.55rem; border-radius:999px; }
+    .vg-loader-stage { font-size:0.9rem; font-weight:600; color:var(--text); margin:0 0 0.2rem; }
+    .vg-loader-sub { font-size:0.8rem; color:var(--sec); margin:0 0 0.85rem; min-height:1.2em; word-break:break-word; }
+    .vg-lbar-wrap { display:flex; align-items:center; gap:0.65rem; margin-bottom:1rem; }
+    .vg-lbar { flex:1; height:10px; background:#e6ecf2; border-radius:999px; overflow:hidden; position:relative; }
+    .vg-lbar-fill { height:100%; width:6%; background:linear-gradient(90deg,#1e3a5f,#2c5282); border-radius:999px; transition:width 0.25s ease; }
+    .vg-lbar-fill.indet { width:40%; animation:vgSlide 1.35s ease-in-out infinite; }
+    @keyframes vgSlide { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }
+    .vg-lbar-pct { font-size:0.8rem; font-weight:700; color:var(--primary); min-width:38px; text-align:right; font-variant-numeric:tabular-nums; }
+    .vg-steps { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.95rem; }
+    .vg-step { display:flex; align-items:center; gap:0.48rem; font-size:0.78rem; color:var(--muted); background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.48rem 0.65rem; transition:all 0.2s ease; }
+    .vg-step .sdot { width:8px; height:8px; border-radius:50%; background:#cbd5e1; flex-shrink:0; }
+    .vg-step.active { color:var(--primary); font-weight:650; background:#eaf0f8; border-color:#c6d6e8; }
+    .vg-step.active .sdot { background:var(--primary); animation:vgPulse 1s ease-in-out infinite; }
+    .vg-step.done { color:var(--ok); background:var(--ok-bg); border-color:#a7f3d0; }
+    .vg-step.done .sdot { background:#10b981; }
+    @keyframes vgPulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.4); opacity:0.55; } }
+    .vg-loader-foot { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; font-size:0.75rem; color:var(--muted); border-top:1px solid var(--border); padding-top:0.75rem; }
+    .vg-loader-foot button { background:none; border:1px solid var(--bd2); border-radius:6px; padding:0.22rem 0.6rem; font-size:0.74rem; color:var(--sec); cursor:pointer; }
+    .vg-loader-foot button:hover { background:var(--subtle); color:var(--text); }
   </style>
 </head>
 <body>
@@ -105,7 +137,7 @@
     <div class="hi">
       <a class="brand" href="index.html">
         <span class="mark">VH</span>
-        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.3 · Dedicated Photo, Video &amp; Audio AI</p></div>
+        <div><h1>Venguard Jh Security</h1><p>VeriTrace DF v3.4 · Dedicated Photo, Video &amp; Audio AI</p></div>
       </a>
       <nav>
         <a class="active" href="index.html">Scanner</a>
@@ -118,7 +150,7 @@
 
   <main>
     <div class="hero">
-      <span class="pill">v3.3 · Separate AI Tasks for Photo, Video, Audio &amp; YouTube</span>
+      <span class="pill">v3.4 · Loading Slide + Separate AI Tasks for Photo, Video, Audio &amp; YouTube</span>
       <h2>Multi-Modal Deepfake Forensics</h2>
       <p>Pick a dedicated AI task below. Each modality runs its <strong>own specialized AI engine</strong> — <strong>Dual Vision AI</strong> for photos, <strong>8-frame rendered video + audio extraction</strong> for video, and <strong>multi-window Wav2Vec2 anti-spoofing</strong> for audio. Automatically upgrades to your <strong>4-model Cloudflare R2 GPU stack</strong> once <code>GPU_BACKEND_URL</code> is attached.</p>
     </div>
@@ -341,9 +373,41 @@
   </main>
 
   <footer>
-    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.3 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
+    <p><strong>Venguard Jh Security</strong> · VeriTrace DF v3.4 · Created by <strong>Jaydip Hadiya</strong> · Dubai Police Initiative Research Prototype</p>
     <p><a href="index.html">Scanner</a> · <a href="models.html">Detection Engines</a> · <a href="integration.html">API &amp; Deploy</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics">GitHub</a></p>
   </footer>
+
+  <!-- Uploading & Processing Loading Slide -->
+  <div class="vg-loader" id="vgLoader" role="dialog" aria-modal="true" aria-live="polite" aria-label="Uploading and processing status">
+    <div class="vg-loader-card">
+      <div class="vg-loader-top">
+        <div class="vg-loader-brand">
+          <div class="vg-spinner" id="vgSpinner"></div>
+          <div>
+            <div class="l1">Venguard Jh Security · VeriTrace DF</div>
+            <div class="l2" id="vgLoaderTitle">Processing Media</div>
+          </div>
+        </div>
+        <div class="vg-loader-time" id="vgLoaderTime">0.0s</div>
+      </div>
+      <p class="vg-loader-stage" id="vgLoaderStage">Preparing forensic pipeline…</p>
+      <p class="vg-loader-sub" id="vgLoaderSub">Zero raw media retained · Created by Jaydip Hadiya</p>
+      <div class="vg-lbar-wrap">
+        <div class="vg-lbar"><div class="vg-lbar-fill" id="vgLoaderFill"></div></div>
+        <div class="vg-lbar-pct" id="vgLoaderPct">0%</div>
+      </div>
+      <div class="vg-steps">
+        <div class="vg-step" id="vgStep1"><span class="sdot"></span><span>1. Upload / Intake</span></div>
+        <div class="vg-step" id="vgStep2"><span class="sdot"></span><span>2. Load AI Engine</span></div>
+        <div class="vg-step" id="vgStep3"><span class="sdot"></span><span>3. Analyze Media</span></div>
+        <div class="vg-step" id="vgStep4"><span class="sdot"></span><span>4. Forensic Report</span></div>
+      </div>
+      <div class="vg-loader-foot">
+        <span id="vgLoaderNote">Do not close this tab while analysis runs.</span>
+        <button type="button" id="vgLoaderHideBtn">Hide</button>
+      </div>
+    </div>
+  </div>
 
   <script>
   (function () {
@@ -386,15 +450,108 @@
     let lastReport = null, cloudReady = false;
     let vidObjUrl = null, audObjUrl = null;
     let tfP = null, v2P = null, cfP = null, audP = null;
+    let loaderTimer = null, loaderStart = 0;
+
+    function openLoader(title, stage, sub) {
+      loaderStart = performance.now();
+      $("vgLoaderTitle").textContent = title || "Processing Media";
+      $("vgLoaderStage").textContent = stage || "Starting…";
+      $("vgLoaderSub").textContent = sub || "Zero raw media retained · Created by Jaydip Hadiya";
+      $("vgLoaderFill").className = "vg-lbar-fill";
+      $("vgLoaderFill").style.width = "4%";
+      $("vgLoaderPct").textContent = "4%";
+      $("vgLoaderTime").textContent = "0.0s";
+      $("vgLoaderNote").textContent = "Do not close this tab while analysis runs.";
+      $("vgSpinner").style.borderTopColor = "#1e3a5f";
+      [1, 2, 3, 4].forEach((i) => { $("vgStep" + i).className = "vg-step"; });
+      $("vgStep1").className = "vg-step active";
+      $("vgLoader").classList.add("open");
+      clearInterval(loaderTimer);
+      loaderTimer = setInterval(() => {
+        $("vgLoaderTime").textContent = ((performance.now() - loaderStart) / 1000).toFixed(1) + "s";
+      }, 100);
+    }
+    function setLoader(stepIdx, pctVal, stage, sub, indet = false) {
+      [1, 2, 3, 4].forEach((i) => {
+        $("vgStep" + i).className = "vg-step" + (i < stepIdx ? " done" : i === stepIdx ? " active" : "");
+      });
+      if (stage != null) $("vgLoaderStage").textContent = stage;
+      if (sub != null) $("vgLoaderSub").textContent = sub;
+      const fill = $("vgLoaderFill");
+      if (indet) {
+        fill.className = "vg-lbar-fill indet";
+        $("vgLoaderPct").textContent = "…";
+      } else {
+        const p = Math.max(0, Math.min(100, Math.round(pctVal)));
+        fill.className = "vg-lbar-fill";
+        fill.style.width = p + "%";
+        $("vgLoaderPct").textContent = p + "%";
+      }
+    }
+    function finishLoader(ok, msg) {
+      clearInterval(loaderTimer);
+      if (ok) {
+        setLoader(5, 100, msg || "Analysis Complete", "Preparing forensic report…", false);
+        $("vgSpinner").style.borderTopColor = "#10b981";
+        setTimeout(() => { $("vgLoader").classList.remove("open"); }, 380);
+      } else {
+        $("vgLoaderFill").className = "vg-lbar-fill";
+        $("vgLoaderFill").style.background = "#b91c1c";
+        $("vgSpinner").style.borderTopColor = "#b91c1c";
+        $("vgLoaderStage").textContent = "Processing stopped";
+        $("vgLoaderSub").textContent = msg || "An error occurred.";
+        $("vgLoaderNote").textContent = "Click Hide to inspect or retry.";
+        setTimeout(() => { $("vgLoaderFill").style.background = ""; }, 2000);
+      }
+    }
+    $("vgLoaderHideBtn").onclick = () => { clearInterval(loaderTimer); $("vgLoader").classList.remove("open"); };
+
+    function readBlobWithProgress(blob, label) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onprogress = (ev) => {
+          if (ev.lengthComputable && ev.total > 0) {
+            const p = Math.round((ev.loaded / ev.total) * 18);
+            setLoader(1, Math.max(4, p), "Uploading & reading " + (label || "media") + "…", (ev.loaded / 1024).toFixed(0) + " / " + (ev.total / 1024).toFixed(0) + " KB");
+          }
+        };
+        fr.onload = () => res(fr.result);
+        fr.onerror = () => rej(new Error("Could not read selected file."));
+        fr.readAsArrayBuffer(blob);
+      });
+    }
+    function xhrUploadForm(url, fd) {
+      return new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open("POST", url);
+        x.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && ev.total > 0) {
+            const p = Math.round((ev.loaded / ev.total) * 45);
+            setLoader(1, Math.max(6, p), "Uploading video to Cloud GPU worker…", (ev.loaded / (1024 * 1024)).toFixed(2) + " / " + (ev.total / (1024 * 1024)).toFixed(2) + " MB");
+          }
+        };
+        x.upload.onload = () => setLoader(3, 60, "Server-side FFmpeg demux & GPU scoring…", "Extracting frames & synchronized audio chunks", true);
+        x.onload = () => {
+          try { res({ ok: x.status >= 200 && x.status < 300, status: x.status, json: JSON.parse(x.responseText || "{}") }); }
+          catch { res({ ok: false, status: x.status, json: {} }); }
+        };
+        x.onerror = () => rej(new Error("Network error during upload."));
+        x.send(fd);
+      });
+    }
 
     function setGw(txt, ok) { $("gwDot").className = "dot " + (ok ? "ok" : "warn"); $("gwText").textContent = txt; }
     function mkProg(label) {
       return (p) => {
         if (p && typeof p.progress === "number") {
+          const rp = Math.min(100, Math.round(p.progress));
           $("aiProg").style.display = "block";
-          $("aiProgFill").style.width = Math.min(100, Math.round(p.progress)) + "%";
+          $("aiProgFill").style.width = rp + "%";
           $("aiDot").className = "dot loading";
-          $("aiText").textContent = "Loading " + label + " (FP32): " + Math.round(p.progress) + "%";
+          $("aiText").textContent = "Loading " + label + " (FP32): " + rp + "%";
+          if ($("vgLoader").classList.contains("open")) {
+            setLoader(2, 18 + rp * 0.24, "Loading " + label + " AI model (FP32)…", "First load caches weights in browser (" + rp + "%)");
+          }
         }
       };
     }
@@ -756,21 +913,27 @@
     $("scanPhotoBtn").onclick = async () => {
       const btn = $("scanPhotoBtn"), urlVal = $("photoUrlInput").value.trim();
       btn.disabled = true; $("statusMsg").textContent = "Running Photo AI…";
+      openLoader("Photo AI Scan", "Preparing image intake…", photoFile ? photoFile.name : (urlVal || "Select a photo"));
       try {
         let blob = photoFile, name = photoFile ? photoFile.name : urlVal, viaNote = "";
         if (!blob && urlVal) {
+          setLoader(1, 10, "Fetching photo via Cloudflare Worker proxy…", urlVal, true);
           $("statusMsg").textContent = "Fetching photo via Cloudflare Worker CORS proxy…";
           const got = await fetchViaProxy(urlVal); blob = got.blob; name = got.sourceUrl; viaNote = "Retrieved via " + got.via;
           $("photoPreview").src = URL.createObjectURL(blob); $("photoPreview").style.display = "block";
         }
         if (!blob) throw new Error("Upload a photo or paste a photo URL first.");
-        const t0 = performance.now(), buf = await blob.arrayBuffer(), sha = await sha256(buf);
+        const t0 = performance.now(), buf = await readBlobWithProgress(blob, "photo"), sha = await sha256(buf);
         const markers = findMarkers(buf), exif = hasExif(buf);
+        setLoader(2, 20, "Loading Dual Photo AI engines…", "Venguard Vision-V (224) + Forensics-384 (FP32)");
         const vw = await imgViews(blob);
+        setLoader(3, 52, "Scoring with Vision-V (FP32 ViT-224)…", "Analyzing full frame + 65% center crop");
         $("statusMsg").textContent = "Photo AI: Running Venguard Vision-V (FP32 ViT-224)…";
         const r1 = await scoreV2(vw);
+        setLoader(3, 76, "Scoring with Forensics-384 (FP32 ViT-384)…", "Analyzing pixel & blending artifacts");
         $("statusMsg").textContent = "Photo AI: Running Venguard Forensics-384 (FP32 ViT-384)…";
         const r2 = await scoreCF(vw);
+        setLoader(4, 94, "Building forensic report…", "Checking C2PA, EXIF & SHA-256 chain-of-custody");
         let vis = (r1.s !== null && r2.s !== null) ? (0.4 * r1.s + 0.6 * r2.s) : (r1.s ?? r2.s);
         const hardSig = markers.some((m) => !m.includes("C2PA"));
         const dis = (r1.s !== null && r2.s !== null && Math.abs(r1.s - r2.s) >= 0.35 && Math.min(r1.s, r2.s) < 0.45);
@@ -790,8 +953,9 @@
             ["Provenance", "C2PA / AI Metadata Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"]
           ]
         });
+        finishLoader(true, "Photo AI Complete · " + verdict.replaceAll("_", " "));
         $("statusMsg").textContent = "Photo AI analysis complete.";
-      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
+      } catch (e) { finishLoader(false, e.message); $("statusMsg").textContent = "Error: " + e.message; }
       finally { btn.disabled = false; }
     };
 
@@ -799,33 +963,41 @@
     $("scanVideoBtn").onclick = async () => {
       const btn = $("scanVideoBtn"), urlVal = $("videoUrlInput").value.trim();
       btn.disabled = true; $("statusMsg").textContent = "Loading video decoder…";
+      openLoader("Video AI · 8-Frame Render", "Uploading & preparing video…", videoFile ? videoFile.name : (urlVal || "Select a video"));
       try {
         let blob = videoFile, name = videoFile ? videoFile.name : urlVal, viaNote = "";
         if (!blob && urlVal) {
           if (ytId(urlVal)) { switchTask("YouTube"); $("socialUrlInput").value = urlVal; $("socialUrlInput").oninput(); throw new Error("Switched to YouTube tab — browsers cannot download raw YouTube streams directly."); }
+          setLoader(1, 10, "Fetching video via Cloudflare Worker proxy…", "Streaming up to 25 MB (zero retention)", true);
           $("statusMsg").textContent = "Fetching video via Cloudflare Worker proxy (up to 25 MB)…";
           const got = await fetchViaProxy(urlVal); blob = got.blob; name = got.sourceUrl; viaNote = "Retrieved via " + got.via;
           if (vidObjUrl) URL.revokeObjectURL(vidObjUrl);
           vidObjUrl = URL.createObjectURL(blob); $("videoPreview").src = vidObjUrl; $("videoPreview").style.display = "block";
         }
         if (!blob) throw new Error("Upload an .mp4/.webm video or paste a direct video URL first.");
-        const t0 = performance.now(), buf = await blob.arrayBuffer(), sha = await sha256(buf);
+        const t0 = performance.now(), buf = await readBlobWithProgress(blob, "video"), sha = await sha256(buf);
         const markers = findMarkers(buf);
 
-        // If Cloud GPU backend connected, send to server-side FFmpeg /api/demux-batch
         const api = getApi();
         if (api && cloudReady) {
           $("statusMsg").textContent = "Sending video to Cloud GPU FFmpeg /api/demux-batch…";
           const fd = new FormData(); fd.append("file", blob, name || "video.mp4");
-          const r = await fetch(api + "/api/demux-batch", { method: "POST", body: fd });
-          if (r.ok) { showReport(mapCloud(await r.json(), name, "Video AI (Cloud FFmpeg)")); $("statusMsg").textContent = "Cloud FFmpeg video analysis complete."; return; }
+          const up = await xhrUploadForm(api + "/api/demux-batch", fd);
+          if (up.ok) {
+            showReport(mapCloud(up.json, name, "Video AI (Cloud FFmpeg)"));
+            finishLoader(true, "Cloud FFmpeg Video Scan Complete");
+            $("statusMsg").textContent = "Cloud FFmpeg video analysis complete."; return;
+          }
         }
 
+        setLoader(2, 22, "Decoding & rendering 8 video frames…", "HTML5 frame decoder seeking across 10%–90% timeline");
         $("statusMsg").textContent = "Rendering 8 frames from video stream…";
         const { frames, duration, dims } = await renderVideoFrames(blob, 8);
         const timeline = [], thumbs = [], scores = [];
         let v2Sum = 0, v2Cnt = 0, cfSum = 0, cfCnt = 0;
         for (const fr of frames) {
+          const p = 32 + Math.round((fr.idx / frames.length) * 46);
+          setLoader(3, p, "Scoring rendered frame " + fr.idx + " / " + frames.length + " (" + fr.ts + "s)…", dims + " · Vision-V + Forensics-384 (FP32)");
           $("statusMsg").textContent = "Video AI: Scoring rendered frame " + fr.idx + "/" + frames.length + " (" + fr.ts + "s)…";
           let a = null, b = null;
           try { a = (await scoreV2(fr.views)).s; if (a !== null) { v2Sum += a; v2Cnt++; } } catch {}
@@ -838,12 +1010,14 @@
         const vis = scores.length ? (0.7 * (scores.reduce((x, y) => x + y, 0) / scores.length) + 0.3 * Math.max(...scores)) : null;
 
         let audScore = null, audText = "No decodable audio track", audLabel = "Skipped";
+        setLoader(3, 84, "Scoring embedded audio track…", "Venguard VoiceWave-ASV (Wav2Vec2 FP32)");
         $("statusMsg").textContent = "Video AI: Decoding & scoring embedded audio track (Wav2Vec2 FP32)…";
         try {
           const ar = await scoreAudioWindows(buf, false);
           audScore = ar.score; audText = pct(audScore) + " (" + ar.windows.length + " window" + (ar.windows.length > 1 ? "s" : "") + ", " + ar.dur + "s)"; audLabel = lbl(audScore);
         } catch {}
 
+        setLoader(4, 95, "Building video forensic report…", "Aggregating 8 frames + embedded audio + SHA-256");
         const active = [vis, audScore].filter((x) => typeof x === "number");
         const overall = active.length ? Math.max(...active) : null;
         const verdict = overall === null ? "TRIAGE_ONLY" : overall >= 0.72 ? "LIKELY_FAKE" : overall >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
@@ -863,8 +1037,9 @@
             ["Provenance", "Container / C2PA Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"]
           ]
         });
+        finishLoader(true, "Video AI Complete · " + verdict.replaceAll("_", " "));
         $("statusMsg").textContent = "Video rendering & AI analysis complete.";
-      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
+      } catch (e) { finishLoader(false, e.message); $("statusMsg").textContent = "Error: " + e.message; }
       finally { btn.disabled = false; }
     };
 
@@ -872,18 +1047,23 @@
     $("scanAudioBtn").onclick = async () => {
       const btn = $("scanAudioBtn"), urlVal = $("audioUrlInput").value.trim();
       btn.disabled = true; $("statusMsg").textContent = "Decoding audio…";
+      openLoader("Audio AI Scan", "Preparing audio intake…", audioFile ? audioFile.name : (urlVal || "Select an audio clip"));
       try {
         let blob = audioFile, name = audioFile ? audioFile.name : urlVal, viaNote = "";
         if (!blob && urlVal) {
+          setLoader(1, 10, "Fetching audio via Cloudflare Worker proxy…", urlVal, true);
           $("statusMsg").textContent = "Fetching audio via Cloudflare Worker proxy…";
           const got = await fetchViaProxy(urlVal); blob = got.blob; name = got.sourceUrl; viaNote = "Retrieved via " + got.via;
           if (audObjUrl) URL.revokeObjectURL(audObjUrl);
           audObjUrl = URL.createObjectURL(blob); $("audioPreview").src = audObjUrl; $("audioPreview").style.display = "block";
         }
         if (!blob) throw new Error("Upload an audio file or paste a direct audio URL first.");
-        const t0 = performance.now(), buf = await blob.arrayBuffer(), sha = await sha256(buf);
+        const t0 = performance.now(), buf = await readBlobWithProgress(blob, "audio"), sha = await sha256(buf);
+        setLoader(2, 26, "Loading VoiceWave-ASV (Wav2Vec2 FP32)…", "Resampling to 16 kHz mono");
+        setLoader(3, 55, "Scanning audio windows for spoofing…", "Voice cloning & TTS artifact analysis", true);
         $("statusMsg").textContent = "Audio AI: Running multi-window Wav2Vec2 ASVspoof (FP32)…";
         const ar = await scoreAudioWindows(buf, true);
+        setLoader(4, 94, "Building audio forensic report…", ar.windows.length + " window(s) analyzed · " + ar.dur + "s");
         const verdict = ar.score === null ? "TRIAGE_ONLY" : ar.score >= 0.72 ? "LIKELY_FAKE" : ar.score >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
         resetAiBar();
         showReport({
@@ -899,8 +1079,9 @@
             ["Cloud Upgrade", "DF_Arena_500M_V_1 (XLS-R + Conformer)", "Available via Cloud GPU", cloudReady ? "Ready" : "Not connected"]
           ]
         });
+        finishLoader(true, "Audio AI Complete · " + verdict.replaceAll("_", " "));
         $("statusMsg").textContent = "Audio AI analysis complete.";
-      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
+      } catch (e) { finishLoader(false, e.message); $("statusMsg").textContent = "Error: " + e.message; }
       finally { btn.disabled = false; }
     };
 
@@ -909,16 +1090,24 @@
       const btn = $("scanSocialBtn"), raw = $("socialUrlInput").value.trim();
       if (!/^https?:\/\//i.test(raw)) { $("statusMsg").textContent = "Enter a valid https:// URL."; return; }
       btn.disabled = true; $("statusMsg").textContent = "Checking link…";
+      openLoader("YouTube / Social Scan", "Inspecting link & metadata…", raw);
       try {
         const y = ytId(raw), ch = y ? "YouTube" : $("channelSelect").value;
         const api = getApi();
         if (api && cloudReady) {
+          setLoader(3, 50, "Cloud GPU rendering full video & audio…", "yt-dlp + FFmpeg + 4-model R2 stack", true);
           $("statusMsg").textContent = "Sending URL to Cloud GPU (yt-dlp + FFmpeg full video & audio render)…";
           const r = await fetch(api + "/analyze/url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: raw, operator: "analyst-01" }) });
-          if (r.ok) { showReport(mapCloud(await r.json(), raw, ch)); $("statusMsg").textContent = "Cloud full video+audio analysis complete."; return; }
+          if (r.ok) {
+            showReport(mapCloud(await r.json(), raw, ch));
+            finishLoader(true, "Cloud Video + Audio Complete");
+            $("statusMsg").textContent = "Cloud full video+audio analysis complete."; return;
+          }
         }
         if (y) {
-          const t0 = performance.now(), meta = await fetchYtMeta(y);
+          const t0 = performance.now();
+          setLoader(1, 14, "Fetching YouTube metadata & frames…", "ID: " + y);
+          const meta = await fetchYtMeta(y);
           $("ytMetaImg").src = "https://i.ytimg.com/vi/" + y + "/mqdefault.jpg";
           $("ytMetaTitle").textContent = meta.title || ("YouTube Video (" + y + ")");
           $("ytMetaSub").textContent = "Channel: " + (meta.author_name || "Unknown") + " · ID: " + y;
@@ -942,6 +1131,7 @@
           let v2S = 0, v2C = 0, cfS = 0, cfC = 0;
           for (let i = 0; i < fetched.length; i++) {
             const f = fetched[i];
+            setLoader(3, 30 + Math.round(((i + 1) / fetched.length) * 58), "Scoring YouTube " + f.label + " frame (" + (i + 1) + "/" + fetched.length + ")…", meta.title || y);
             $("statusMsg").textContent = "YouTube AI: Scoring " + f.label + " frame (" + (i + 1) + "/" + fetched.length + ")…";
             const vw = await imgViews(f.blob);
             let a = null, b = null;
@@ -952,6 +1142,7 @@
             timeline.push({ label: f.label, ts: f.ts, c1: pct(a), c2: pct(b), comb: pct(comb) });
             thumbs.push({ url: f.url, label: f.label, s: comb });
           }
+          setLoader(4, 95, "Building YouTube report…", "4 real storyboard frames + oEmbed metadata");
           const vis = scores.length ? (0.7 * (scores.reduce((x, z) => x + z, 0) / scores.length) + 0.3 * Math.max(...scores)) : null;
           const verdict = vis === null ? "TRIAGE_ONLY" : vis >= 0.72 ? "LIKELY_FAKE" : vis >= 0.45 ? "SUSPICIOUS" : "LIKELY_REAL";
           resetAiBar();
@@ -970,12 +1161,15 @@
               ["Metadata", "YouTube oEmbed", meta.author_name || "OK", (meta.title || y).slice(0, 44)]
             ]
           });
+          finishLoader(true, "YouTube Scan Complete · " + verdict.replaceAll("_", " "));
           $("statusMsg").textContent = "YouTube 4-frame analysis complete.";
         } else {
-          // Non-YouTube social/media URL -> Worker proxy + route to right task engine
+          setLoader(1, 20, "Fetching media via Cloudflare Worker proxy…", raw, true);
           $("statusMsg").textContent = "Fetching social media preview via Cloudflare Worker proxy…";
           const got = await fetchViaProxy(raw);
           const ct = (got.blob.type || "").toLowerCase();
+          $("vgLoader").classList.remove("open");
+          clearInterval(loaderTimer);
           if (ct.startsWith("video/")) {
             videoFile = new File([got.blob], "social_video.mp4", { type: ct });
             switchTask("Video"); $("videoUrlInput").value = raw; $("scanVideoBtn").click();
@@ -989,18 +1183,18 @@
             $("scanPhotoBtn").click();
           }
         }
-      } catch (e) { $("statusMsg").textContent = "Error: " + e.message; }
+      } catch (e) { finishLoader(false, e.message); $("statusMsg").textContent = "Error: " + e.message; }
       finally { btn.disabled = false; }
     };
 
     $("dlHtmlBtn").onclick = () => {
       if (!lastReport) return;
-      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.3</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Mode:</strong> " + esc(lastReport.mode) + "<br><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code></p><h3>Breakdown</h3><ul>" + (lastReport.rows || []).map((x) => "<li><strong>" + esc(x[0]) + " — " + esc(x[1]) + ":</strong> " + esc(x[2]) + " (" + esc(x[3]) + ")</li>").join("") + "</ul></body></html>";
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "venguard_v33_report.html"; a.click();
+      const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Venguard Jh Security Report</title></head><body style='font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;'><div style='background:#1e3a5f;color:#fff;padding:1.2rem;border-radius:10px;'><h1 style='margin:0;'>Venguard Jh Security · VeriTrace DF v3.4</h1><p style='margin:0.25rem 0 0;'>Created by Jaydip Hadiya</p></div><h2>Verdict: " + esc(lastReport.verdict) + " (" + esc(lastReport.risk) + ")</h2><p><strong>Mode:</strong> " + esc(lastReport.mode) + "<br><strong>Intake ID:</strong> " + esc(lastReport.intakeId) + "<br><strong>Source:</strong> " + esc(lastReport.name) + "<br><strong>SHA-256:</strong> <code>" + esc(lastReport.sha) + "</code></p><h3>Breakdown</h3><ul>" + (lastReport.rows || []).map((x) => "<li><strong>" + esc(x[0]) + " — " + esc(x[1]) + ":</strong> " + esc(x[2]) + " (" + esc(x[3]) + ")</li>").join("") + "</ul></body></html>";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = "venguard_v34_report.html"; a.click();
     };
     $("dlJsonBtn").onclick = () => {
       if (!lastReport) return;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.3", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_v33_report.json"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ branding: { org: "Venguard Jh Security", platform: "VeriTrace DF v3.4", created_by: "Jaydip Hadiya" }, ...lastReport }, null, 2)], { type: "application/json" })); a.download = "venguard_v34_report.json"; a.click();
     };
   })();
   </script>
