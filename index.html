@@ -199,7 +199,7 @@
 
       <!-- TASK 1: PHOTO AI -->
       <div id="panelPhoto">
-        <span class="engine-pill">Photo AI Engine: Venguard Vision-V (224) + Forensics-384 · Cloud R2: Bombek1 SigLIP2+DINOv2 &amp; Reju983 FFT</span>
+        <span class="engine-pill">Photo AI Engine: Venguard Jh Vision-V224 + Forensics-384 · Cloud R2: Vision-S2 &amp; Spectra-FFT</span>
         <label class="drop" id="photoDrop" for="photoInput">
           <input type="file" id="photoInput" accept="image/*,.jfif,.webp,.avif,.heic,.bmp,.png,.jpg,.jpeg" />
           <strong id="photoLabel">Drop a photo here — or click to browse</strong>
@@ -215,7 +215,7 @@
 
       <!-- TASK 2: VIDEO AI (ACTUAL RENDERED VIDEO + 8 FRAMES + AUDIO) -->
       <div id="panelVideo" style="display:none;">
-        <span class="engine-pill">Video AI Engine: 8-Frame Rendered Video Decoder + Embedded Audio Track · Cloud R2: EfficientNet-ViT + FFmpeg</span>
+        <span class="engine-pill">Video AI Engine: 8-Frame Rendered Video Decoder + Embedded Audio Track · Cloud R2: FrameGuard-EV + FFmpeg</span>
         <label class="drop" id="videoDrop" for="videoInput">
           <input type="file" id="videoInput" accept="video/*,.mp4,.mov,.webm,.m4v,.avi,.mkv,.ogv" />
           <strong id="videoLabel">Drop a video file (.mp4, .webm, .mov) — or click to browse</strong>
@@ -228,13 +228,13 @@
           <button type="button" class="btn" id="scanVideoBtn">Render &amp; Analyze Video</button>
         </div>
         <div class="note">
-          <strong>Why this renders the actual video:</strong> Unlike thumbnail-only scanners, Video AI loads your file/stream into a real HTML5 video decoder, seeks to <strong>8 timestamps (10%–90%)</strong>, renders each frame to canvas, displays the rendered frame gallery with per-frame risk scores, and runs <strong>Wav2Vec2 Audio AI</strong> on the video's audio track. When a Cloud GPU backend is connected, it switches to server-side <strong>FFmpeg demux + EfficientNet-ViT + DF_Arena_500M_V_1</strong>.
+          <strong>Why this renders the actual video:</strong> Unlike thumbnail-only scanners, Video AI loads your file/stream into a real HTML5 video decoder, seeks to <strong>8 timestamps (10%–90%)</strong>, renders each frame to canvas, displays the rendered frame gallery with per-frame risk scores, and runs <strong>Venguard Jh VoiceWave-ASV</strong> on the video's audio track. When a Cloud GPU backend is connected, it switches to server-side <strong>FFmpeg demux + Venguard Jh FrameGuard-EV + VoiceShield-500M</strong>.
         </div>
       </div>
 
       <!-- TASK 3: AUDIO AI (DEDICATED MULTI-WINDOW WAV2VEC2) -->
       <div id="panelAudio" style="display:none;">
-        <span class="engine-pill">Audio AI Engine: Venguard VoiceWave-ASV (Wav2Vec2 FP32, 3×12s windows) · Cloud R2: DF_Arena_500M_V_1</span>
+        <span class="engine-pill">Audio AI Engine: Venguard Jh VoiceWave-ASV (FP32, 3×12s windows) · Cloud R2: VoiceShield-500M</span>
         <label class="drop" id="audioDrop" for="audioInput">
           <input type="file" id="audioInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.flac,.aac,.wma" />
           <strong id="audioLabel">Drop a voice/audio clip (.wav, .mp3, .m4a, .ogg, .flac) — or click to browse</strong>
@@ -355,10 +355,10 @@
     <section class="card">
       <h3>Cloud R2 4-Model Blueprint Stack (Auto-Connects When GPU Backend URL Is Set)</h3>
       <div class="grid-4">
-        <div class="mini-card"><span class="tag">Photo Task</span><h4>Bombek1 SigLIP2 + DINOv2</h4><p>MIT · <code>2.11 GB</code> · Flux / Midjourney v6 detection on cloud GPU worker.</p></div>
-        <div class="mini-card"><span class="tag">Photo Physics</span><h4>Reju983 Frequency Detector</h4><p>Apache-2.0 · Live 2D FFT spectral physics &amp; 1/f slope telemetry.</p></div>
-        <div class="mini-card"><span class="tag">Video Task</span><h4>Faisal EfficientNet-ViT</h4><p>MIT · <code>82.44 MB</code> · Batch video frame scoring via FFmpeg demux.</p></div>
-        <div class="mini-card"><span class="tag">Audio Task</span><h4>DF_Arena_500M_V_1</h4><p>Non-Commercial · <code>1.75 GB</code> · Voice clone &amp; spoof detection.</p></div>
+        <div class="mini-card"><span class="tag">Photo Task</span><h4>Venguard Jh Vision-S2</h4><p>MIT · <code>2.11 GB</code> · Flux / Midjourney v6 detection on cloud GPU worker.</p></div>
+        <div class="mini-card"><span class="tag">Photo Physics</span><h4>Venguard Jh Spectra-FFT</h4><p>Apache-2.0 · Live 2D FFT spectral physics &amp; 1/f slope telemetry.</p></div>
+        <div class="mini-card"><span class="tag">Video Task</span><h4>Venguard Jh FrameGuard-EV</h4><p>MIT · <code>82.44 MB</code> · Batch video frame scoring via FFmpeg demux.</p></div>
+        <div class="mini-card"><span class="tag">Audio Task</span><h4>Venguard Jh VoiceShield-500M</h4><p>Non-Commercial · <code>1.75 GB</code> · Voice clone &amp; spoof detection.</p></div>
       </div>
     </section>
 
@@ -925,13 +925,13 @@
         if (!blob) throw new Error("Upload a photo or paste a photo URL first.");
         const t0 = performance.now(), buf = await readBlobWithProgress(blob, "photo"), sha = await sha256(buf);
         const markers = findMarkers(buf), exif = hasExif(buf);
-        setLoader(2, 20, "Loading Dual Photo AI engines…", "Venguard Vision-V (224) + Forensics-384 (FP32)");
+        setLoader(2, 20, "Loading Dual Photo AI engines…", "Venguard Jh Vision-V224 (224) + Forensics-384 (FP32)");
         const vw = await imgViews(blob);
         setLoader(3, 52, "Scoring with Vision-V (FP32 ViT-224)…", "Analyzing full frame + 65% center crop");
-        $("statusMsg").textContent = "Photo AI: Running Venguard Vision-V (FP32 ViT-224)…";
+        $("statusMsg").textContent = "Photo AI: Running Venguard Jh Vision-V224 (FP32 ViT-224)…";
         const r1 = await scoreV2(vw);
         setLoader(3, 76, "Scoring with Forensics-384 (FP32 ViT-384)…", "Analyzing pixel & blending artifacts");
-        $("statusMsg").textContent = "Photo AI: Running Venguard Forensics-384 (FP32 ViT-384)…";
+        $("statusMsg").textContent = "Photo AI: Running Venguard Jh Forensics-384 (FP32 ViT-384)…";
         const r2 = await scoreCF(vw);
         setLoader(4, 94, "Building forensic report…", "Checking C2PA, EXIF & SHA-256 chain-of-custody");
         let vis = (r1.s !== null && r2.s !== null) ? (0.4 * r1.s + 0.6 * r2.s) : (r1.s ?? r2.s);
@@ -948,8 +948,8 @@
           vis: pct(vis), aud: "N/A (Photo)", purged: Math.round(performance.now() - t0) + " ms · Zero Stored",
           channel: "Photo AI", name, sha, verdict, risk: pct(vis), markers, note: notes.join(" "), timeline: [], thumbs: [],
           rows: [
-            ["Photo AI 1", "Venguard Vision-V (FP32 ViT-224)", pct(r1.f) + " / " + pct(r1.c) + " → " + pct(r1.s), lbl(r1.s)],
-            ["Photo AI 2", "Venguard Forensics-384 (FP32)", pct(r2.f) + " / " + pct(r2.c) + " → " + pct(r2.s), lbl(r2.s)],
+            ["Photo AI 1", "Venguard Jh Vision-V224 (FP32 ViT-224)", pct(r1.f) + " / " + pct(r1.c) + " → " + pct(r1.s), lbl(r1.s)],
+            ["Photo AI 2", "Venguard Jh Forensics-384 (FP32)", pct(r2.f) + " / " + pct(r2.c) + " → " + pct(r2.s), lbl(r2.s)],
             ["Provenance", "C2PA / AI Metadata Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"]
           ]
         });
@@ -1010,7 +1010,7 @@
         const vis = scores.length ? (0.7 * (scores.reduce((x, y) => x + y, 0) / scores.length) + 0.3 * Math.max(...scores)) : null;
 
         let audScore = null, audText = "No decodable audio track", audLabel = "Skipped";
-        setLoader(3, 84, "Scoring embedded audio track…", "Venguard VoiceWave-ASV (Wav2Vec2 FP32)");
+        setLoader(3, 84, "Scoring embedded audio track…", "Venguard Jh VoiceWave-ASV (Wav2Vec2 FP32)");
         $("statusMsg").textContent = "Video AI: Decoding & scoring embedded audio track (Wav2Vec2 FP32)…";
         try {
           const ar = await scoreAudioWindows(buf, false);
@@ -1031,9 +1031,9 @@
           note: (viaNote ? viaNote + " · " : "") + "Rendered " + frames.length + " actual decoded frames (" + dims + ", " + duration + "s) + embedded audio check.",
           timeline, thumbs,
           rows: [
-            ["Video Visual 1", "Venguard Vision-V (8 frames avg)", pct(v2Cnt ? v2Sum / v2Cnt : null), lbl(v2Cnt ? v2Sum / v2Cnt : null)],
-            ["Video Visual 2", "Venguard Forensics-384 (8 frames avg)", pct(cfCnt ? cfSum / cfCnt : null), lbl(cfCnt ? cfSum / cfCnt : null)],
-            ["Video Audio", "Venguard VoiceWave-ASV (Wav2Vec2)", audText, audLabel],
+            ["Video Visual 1", "Venguard Jh Vision-V224 (8 frames avg)", pct(v2Cnt ? v2Sum / v2Cnt : null), lbl(v2Cnt ? v2Sum / v2Cnt : null)],
+            ["Video Visual 2", "Venguard Jh Forensics-384 (8 frames avg)", pct(cfCnt ? cfSum / cfCnt : null), lbl(cfCnt ? cfSum / cfCnt : null)],
+            ["Video Audio", "Venguard Jh VoiceWave-ASV (Wav2Vec2)", audText, audLabel],
             ["Provenance", "Container / C2PA Check", markers.length ? "90.0%" : "0.0%", markers.length ? "Flagged" : "Clean"]
           ]
         });
@@ -1075,8 +1075,8 @@
           note: (viaNote ? viaNote + " · " : "") + "Waveform rendered above. Scanned " + ar.windows.length + " synchronized 16 kHz mono window(s).",
           timeline: ar.windows, thumbs: [],
           rows: [
-            ["Audio AI", "Venguard VoiceWave-ASV (Wav2Vec2 FP32)", pct(ar.score) + " (" + ar.dur + "s)", lbl(ar.score)],
-            ["Cloud Upgrade", "DF_Arena_500M_V_1 (XLS-R + Conformer)", "Available via Cloud GPU", cloudReady ? "Ready" : "Not connected"]
+            ["Audio AI", "Venguard Jh VoiceWave-ASV (Wav2Vec2 FP32)", pct(ar.score) + " (" + ar.dur + "s)", lbl(ar.score)],
+            ["Cloud Upgrade", "Venguard Jh VoiceShield-500M (XLS-R + Conformer)", "Available via Cloud GPU", cloudReady ? "Ready" : "Not connected"]
           ]
         });
         finishLoader(true, "Audio AI Complete · " + verdict.replaceAll("_", " "));
@@ -1155,9 +1155,9 @@
             note: "Title: " + (meta.title || y) + " · Channel: " + (meta.author_name || "Unknown"),
             timeline, thumbs,
             rows: [
-              ["Visual AI 1", "Venguard Vision-V (4 frames avg)", pct(v2C ? v2S / v2C : null), lbl(v2C ? v2S / v2C : null)],
-              ["Visual AI 2", "Venguard Forensics-384 (4 frames avg)", pct(cfC ? cfS / cfC : null), lbl(cfC ? cfS / cfC : null)],
-              ["Audio / Full Stream", "yt-dlp + FFmpeg + DF_Arena_500M_V_1", "Cloud GPU Req.", "Connect GPU_BACKEND_URL"],
+              ["Visual AI 1", "Venguard Jh Vision-V224 (4 frames avg)", pct(v2C ? v2S / v2C : null), lbl(v2C ? v2S / v2C : null)],
+              ["Visual AI 2", "Venguard Jh Forensics-384 (4 frames avg)", pct(cfC ? cfS / cfC : null), lbl(cfC ? cfS / cfC : null)],
+              ["Audio / Full Stream", "yt-dlp + FFmpeg + Venguard Jh VoiceShield-500M", "Cloud GPU Req.", "Connect GPU_BACKEND_URL"],
               ["Metadata", "YouTube oEmbed", meta.author_name || "OK", (meta.title || y).slice(0, 44)]
             ]
           });
