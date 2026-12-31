@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -71,6 +74,18 @@ def _load_audio_mono(target: Path, target_sr: int = AASIST_TARGET_SR) -> Tuple[A
     import numpy as np
 
     ext = target.suffix.lower()
+    if ext in _VIDEO_EXTENSIONS and shutil.which("ffmpeg"):
+        with tempfile.TemporaryDirectory(prefix="vt_aud_") as tmp_dir:
+            wav_path = Path(tmp_dir) / "extracted.wav"
+            cmd = [
+                "ffmpeg", "-y", "-i", str(target),
+                "-vn", "-ac", "1", "-ar", str(target_sr), "-t", "30",
+                "-loglevel", "error", str(wav_path),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            if proc.returncode == 0 and wav_path.is_file() and wav_path.stat().st_size > 100:
+                return _load_audio_mono(wav_path, target_sr=target_sr)
+
     if ext == ".wav":
         with wave.open(str(target), "rb") as wf:
             channels = wf.getnchannels()
