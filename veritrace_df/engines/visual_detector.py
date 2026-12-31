@@ -33,13 +33,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _THIRD_PARTY = PROJECT_ROOT / "third_party"
 
 VISUAL_MODEL_IDS: List[str] = [
+    "Organika/sdxl-detector",
     "prithivMLmods/Deep-Fake-Detector-v2-Model",
     "umm-maybe/AI-image-detector",
 ]
 
 _MODEL_WEIGHTS: Dict[str, float] = {
-    "prithivMLmods/Deep-Fake-Detector-v2-Model": 0.55,
-    "umm-maybe/AI-image-detector": 0.45,
+    "Organika/sdxl-detector": 0.45,
+    "prithivMLmods/Deep-Fake-Detector-v2-Model": 0.30,
+    "umm-maybe/AI-image-detector": 0.25,
 }
 
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tiff", ".tif"}
@@ -365,7 +367,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
 
     if not target.is_file():
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+            "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
             "loaded": False,
             "engine_mode": "error_file_not_found",
             "risk_score": None,
@@ -377,7 +379,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
     if ext in _VIDEO_EXTENSIONS:
         if not (availability["cv2_available"] and availability["neural_ready"]):
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+                "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_requires_opencv_torch",
                 "risk_score": None,
@@ -388,7 +390,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             frames = _extract_video_keyframes(target, max_frames=_MAX_VIDEO_FRAMES)
         except Exception as exc:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+                "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_decode_error",
                 "risk_score": None,
@@ -398,7 +400,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             }
         if not frames:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+                "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "video_no_frames",
                 "risk_score": None,
@@ -431,7 +433,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             )
         video_risk = round(_confident_strategy(frame_scores), 4) if frame_scores else None
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+            "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
             "loaded": video_risk is not None,
             "engine_mode": "neural_video_ensemble_live" if video_risk is not None else "neural_unavailable",
             "aggregation": "dfdc_confident_strategy_plus_max_escalation",
@@ -447,7 +449,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
 
     if ext not in _IMAGE_EXTENSIONS:
         return {
-            "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+            "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
             "loaded": availability["neural_ready"],
             "engine_mode": "skipped_non_image",
             "risk_score": None,
@@ -466,7 +468,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
             score = res["risk_score"]
             if score is not None:
                 return {
-                    "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+                    "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
                     "loaded": True,
                     "engine_mode": "neural_dual_view_ensemble_live",
                     "fusion_strategy": res["fusion_strategy"],
@@ -495,7 +497,7 @@ def analyze_visual(path: Path) -> Dict[str, Any]:
                 }
         except Exception as exc:
             return {
-                "model": "Visual Ensemble (Deep-Fake-v2 + AI-image-detector)",
+                "model": "Visual Ensemble (Organika-SDXL + Deep-Fake-v2 + AI-image-detector)",
                 "loaded": False,
                 "engine_mode": "neural_error",
                 "risk_score": None,
