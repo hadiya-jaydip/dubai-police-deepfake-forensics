@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3-Layer Forensics Lab — Venguard Jh Security</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --subtle: #f1f3f6;
+      --border: #e2e6ec;
+      --bd2: #cdd4df;
+      --text: #0f172a;
+      --sec: #475569;
+      --muted: #64748b;
+      --primary: #1e3a5f;
+      --primary-h: #172e4c;
+      --primary-soft: #eaf0f8;
+      --ok-bg: #ecfdf5;
+      --ok: #047857;
+      --ok-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn: #b45309;
+      --warn-bd: #fde68a;
+      --risk-bg: #fef2f2;
+      --risk: #b91c1c;
+      --risk-bd: #fecaca;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .hi {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 750;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+    .brand p { margin: 0; font-size: 0.74rem; color: var(--muted); }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 1rem; }
+    nav a {
+      color: var(--sec);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    nav a:hover, nav a.active { color: var(--primary); }
+    main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+
+    .hero { text-align: center; padding: 0.4rem 0.5rem 1.15rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 650;
+      margin-bottom: 0.55rem;
+    }
+    .hero h2 { margin: 0 0 0.35rem; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .hero p { max-width: 820px; margin: 0 auto; color: var(--sec); font-size: 0.93rem; }
+
+    /* Mandatory First Rule Banner */
+    .hash-banner {
+      background: var(--surface);
+      border: 1px solid #c6d6e8;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .hash-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+    .rule-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.58rem;
+      border-radius: 6px;
+    }
+    .hash-order {
+      font-size: 0.76rem;
+      color: var(--sec);
+      font-weight: 500;
+    }
+    .hash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.55rem 0.9rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.62rem 0.85rem;
+      font-size: 0.8rem;
+    }
+    .hash-grid .hk {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: block;
+    }
+    .hash-grid .hv {
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--text);
+      word-break: break-all;
+      font-weight: 600;
+    }
+    .hash-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.15rem;
+    }
+    .tab-btn {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.72rem 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--primary); background: #f2f6fa; }
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 1px 4px rgba(30, 58, 95, 0.11);
+    }
+    .tab-btn .tt { display: block; font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+    .tab-btn .td { display: block; font-size: 0.74rem; color: var(--sec); margin-top: 0.14rem; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.05rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .card h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+    .card-sub { margin: 0.18rem 0 0; font-size: 0.8rem; color: var(--muted); }
+    .layer-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .drop {
+      border: 1.5px dashed var(--bd2);
+      border-radius: 10px;
+      padding: 1.55rem 1.2rem;
+      text-align: center;
+      background: #fafbfc;
+      cursor: pointer;
+      display: block;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop:hover, .drop.drag { border-color: var(--primary); background: #f2f6fa; }
+    .drop input { display: none; }
+    .drop strong { display: block; font-size: 0.94rem; }
+    .drop span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-h); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sec { background: #fff; color: #334155; border: 1px solid var(--bd2); }
+    .btn-sec:hover:not(:disabled) { background: var(--subtle); color: var(--text); }
+    .btn-sm { padding: 0.32rem 0.68rem; font-size: 0.77rem; border-radius: 7px; }
+    .btn-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .status-line {
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--sec);
+      font-weight: 500;
+      min-height: 1.2em;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem 0.82rem;
+    }
+    .kpi .k {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kpi .v {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 0.14rem;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .kpi .s { font-size: 0.72rem; color: var(--muted); margin-top: 0.08rem; }
+
+    .controls-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.82rem;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .ctrl-group label { font-weight: 600; color: var(--sec); font-size: 0.78rem; }
+    input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+    input[type="text"], input[type="search"] {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--bd2);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .canvas-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+    }
+    .canvas-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem;
+    }
+    .canvas-box .clabel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 650;
+      color: var(--sec);
+      margin-bottom: 0.45rem;
+    }
+    .canvas-box canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .canvas-full {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .canvas-dark { background: #0f172a; }
+
+    .note {
+      background: var(--subtle);
+      border-left: 3px solid var(--primary);
+      padding: 0.62rem 0.88rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #334155;
+      margin-top: 0.75rem;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn);
+      border-top: 1px solid var(--warn-bd);
+      border-right: 1px solid var(--warn-bd);
+      border-bottom: 1px solid var(--warn-bd);
+      color: #78350f;
+    }
+    .note-risk {
+      background: var(--risk-bg);
+      border-left-color: var(--risk);
+      border-top: 1px solid var(--risk-bd);
+      border-right: 1px solid var(--risk-bd);
+      border-bottom: 1px solid var(--risk-bd);
+      color: #7f1d1d;
+    }
+    .note-ok {
+      background: var(--ok-bg);
+      border-left-color: var(--ok);
+      border-top: 1px solid var(--ok-bd);
+      border-right: 1px solid var(--ok-bd);
+      border-bottom: 1px solid var(--ok-bd);
+      color: #065f46;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 0.52rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+      white-space: nowrap;
+    }
+    code {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.32rem;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      word-break: break-all;
+    }
+    pre.dqt-grid {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      margin: 0.45rem 0 0;
+      color: #1e293b;
+    }
+    .pill-ok { display:inline-block; padding:0.12rem 0.48rem; border-radius:999px; background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-bd); font-size:0.71rem; font-weight:700; }
+    .pill-warn { display:inline-block; padding:0.12rem 0.48rem; border-radius:999px; background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-bd); font-size:0.71rem; font-weight:700; }
+    .pill-risk { display:inline-block; padding:0.12rem 0.48rem; border-radius:999px; background:var(--risk-bg); color:var(--risk); border:1px solid var(--risk-bd); font-size:0.71rem; font-weight:700; }
+    .pill-info { display:inline-block; padding:0.12rem 0.48rem; border-radius:999px; background:var(--primary-soft); color:var(--primary); border:1px solid #c6d6e8; font-size:0.71rem; font-weight:700; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.22rem 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: #1e293b;
+    }
+    .chip.flag {
+      background: var(--warn-bg);
+      border-color: var(--warn-bd);
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .frame-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .frame-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .frame-card.flagged { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn-bd); }
+    .frame-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0f172a; }
+    .frame-meta { padding: 0.42rem 0.55rem; font-size: 0.72rem; color: var(--sec); line-height: 1.4; }
+    .frame-meta strong { color: var(--text); }
+
+    .legend {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--sec);
+      margin-top: 0.45rem;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.32rem; }
+    .sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; border: 1px solid rgba(15, 23, 42, 0.15); }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 1.25rem 0.75rem;
+      background: #fafbfc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.9rem;
+    }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.7rem;
+    }
+    .flow-step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.75rem 0.85rem;
+    }
+    .flow-step .fn { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); font-weight: 700; }
+    .flow-step h4 { margin: 0.18rem 0 0.25rem; font-size: 0.89rem; }
+    .flow-step p { margin: 0; font-size: 0.77rem; color: var(--sec); }
+
+    .audio-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+    }
+    .audio-bar-row { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .playhead-track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: #dbe4ee;
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .playhead-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.05s linear; }
+    .time-readout { font-family: var(--mono); font-size: 0.78rem; color: var(--text); font-weight: 600; min-width: 96px; }
+    .toggle-btn {
+      background: #fff;
+      color: var(--sec);
+      border: 1px solid var(--bd2);
+      border-radius: 7px;
+      padding: 0.34rem 0.68rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { background: var(--subtle); color: var(--text); }
+    .toggle-btn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .hidden { display: none !important; }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+    video.lab-video {
+      width: 100%;
+      max-width: 540px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      margin-top: 0.75rem;
+    }
+    .scroll-box { max-height: 310px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hi">
+      <a class="brand" href="index.html">
+        <span class="mark">VH</span>
+        <div>
+          <h1>Venguard Jh Security</h1>
+          <p>3-Layer Forensics Lab · Created by Jaydip Hadiya</p>
+        </div>
+      </a>
+      <nav>
+        <a href="index.html">Scanner</a>
+        <a class="active" href="forensics_lab.html">Forensics Lab</a>
+        <a href="models.html">Detection Engines</a>
+        <a href="integration.html">API &amp; Deploy</a>
+        <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="pill">100% Browser-Side · Zero Server Upload · Zero Data Retention</span>
+      <h2>3-Layer Digital Media Forensics Extraction Lab</h2>
+      <p>Inspect raw bytes, metadata headers, ELA residuals, sensor noise consistency, copy-move clones, MP4/MOV atom trees, trailing payloads, temporal frame continuity, FFT spectrograms, and ENF 50/60 Hz power hum — entirely inside your browser memory.</p>
+    </div>
+
+    <!-- MANDATORY FIRST RULE BANNER -->
+    <section class="hash-banner" aria-label="First Rule Read-Only SHA-256 Chain of Custody">
+      <div class="hash-banner-top">
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <span class="rule-badge">First Rule · Read-Only Examination</span>
+          <span class="hash-order" id="chainStatus">SHA-256 is computed on raw untouched bytes FIRST — strictly before any header parser or media decoder runs.</span>
+        </div>
+        <div class="hash-actions">
+          <button type="button" class="btn btn-sm" id="exportJsonBtn" disabled>Export JSON Report</button>
+          <button type="button" class="btn btn-sec btn-sm" id="clearSessionBtn">Clear Session</button>
+        </div>
+      </div>
+      <div class="hash-grid">
+        <div>
+          <span class="hk">Active Evidence File</span>
+          <span class="hv" id="custFileName">No file loaded yet</span>
+        </div>
+        <div>
+          <span class="hk">Raw Size / Detected Magic</span>
+          <span class="hv" id="custFileMeta">—</span>
+        </div>
+        <div style="grid-column: span 2; min-width: 240px;">
+          <span class="hk">SHA-256 Digest (Computed First Before Decode)</span>
+          <span class="hv" id="custSha256">—</span>
+        </div>
+        <div>
+          <span class="hk">Execution Order &amp; UTC Time</span>
+          <span class="hv" id="custTimestamp">Read-only RAM copy only</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB TABS -->
+    <div class="tab-bar" role="tablist" aria-label="Forensics Lab Layers">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="image">
+        <span class="tt">1. Image Forensics Lab</span>
+        <span class="td">Metadata/DQT · ELA · PRNU Noise · Clone · Histogram</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="video">
+        <span class="tt">2. Video Forensics Lab</span>
+        <span class="td">MP4/MOV Atoms · Tail Carver · 10-Frame Continuity</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audio">
+        <span class="tt">3. Audio Forensics Lab</span>
+        <span class="td">Waveform · FFT Spectrogram · ENF 50/60 Hz · Filters</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tools">
+        <span class="tt">4. Open-Source Tools Matrix</span>
+        <span class="td">ExifTool · Forensically · JPEGsnoop · FFmpeg · Binwalk</span>
+      </button>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: IMAGE FORENSICS LAB                                       -->
+    <!-- ================================================================ -->
+    <section id="panel-image" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Layer 1 Input — Image Evidence File</h3>
+            <p class="card-sub">Supports JPEG, PNG, WebP, GIF, BMP, AVIF. Original bytes are hashed first, then scanned read-only in memory.</p>
+          </div>
+          <span class="layer-tag">Layer 1 · Image</span>
+        </div>
+        <label class="drop" id="imgDrop" for="imgInput">
+          <input type="file" id="imgInput" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.bmp,.gif,.avif" />
+          <strong id="imgDropLabel">Drop an image file here — or click to browse</strong>
+          <span>Zero uploads · Computes SHA-256 → Parses JPEG/PNG/WebP structure → Runs ELA, PRNU noise, clone matcher &amp; luminance/RGB histograms</span>
+        </label>
+        <div class="status-line" id="imgStatus"></div>
+      </div>
+
+      <!-- 1.1 Metadata & File Structure -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1.1 Metadata, File Structure &amp; Binary Strings Carver</h3>
+            <p class="card-sub">JPEG APP/EXIF/XMP/IPTC/C2PA/DQT markers, PNG/WebP chunks, TIFF EXIF tags, thumbnail detection, and ASCII signature carving.</p>
+          </div>
+          <span class="layer-tag">ExifTool / JPEGsnoop / strings</span>
+        </div>
+        <div id="imgMetaPlaceholder" class="placeholder">Load an image above to inspect headers, EXIF/XMP/C2PA markers, DQT quantization tables, and carved software/AI strings.</div>
+        <div id="imgMetaResults" class="hidden">
+          <div class="kpis" id="imgMetaKpis"></div>
+          <div class="two-col">
+            <div>
+              <h4 style="margin:0 0 0.45rem;font-size:0.86rem;">Detected Container Markers / Chunks</h4>
+              <div class="table-wrap scroll-box">
+                <table>
+                  <thead><tr><th>Marker / Chunk</th><th>Offset</th><th>Size</th><th>Detail</th></tr></thead>
+                  <tbody id="imgMarkersBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4 style="margin:0 0 0.45rem;font-size:0.86rem;">Extracted EXIF Tags &amp; C2PA / AI Signatures</h4>
+              <div class="table-wrap" style="margin-bottom:0.65rem;">
+                <table>
+                  <thead><tr><th>Tag</th><th>Value</th></tr></thead>
+                  <tbody id="imgExifBody"></tbody>
+                </table>
+              </div>
+              <div id="imgSigChips" class="chips"></div>
+            </div>
+          </div>
+          <div id="imgDqtSection" class="hidden" style="margin-top:0.85rem;">
+            <h4 style="margin:0 0 0.25rem;font-size:0.86rem;">JPEG Quantization Tables (DQT)</h4>
+            <p style="margin:0;font-size:0.76rem;color:var(--muted);">Lower values correspond to higher JPEG quality / less compression. Re-saved or double-compressed images often show non-standard scaling across tables.</p>
+            <div id="imgDqtContainer" class="two-col" style="margin-top:0.35rem;"></div>
+          </div>
+          <div style="margin-top:0.85rem;">
+            <h4 style="margin:0 0 0.35rem;font-size:0.86rem;">Carved Printable ASCII Strings (Sample)</h4>
+            <pre class="dqt-grid" id="imgStringsPre" style="max-height:150px;overflow-y:auto;"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Error Level Analysis -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1.2 Interactive Error Level Analysis (ELA)</h3>
+            <p class="card-sub">Re-compresses an in-memory copy to JPEG and computes amplified pixel-wise absolute difference against the decoded source.</p>
+          </div>
+          <span class="layer-tag">FotoForensics / Forensically</span>
+        </div>
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <label for="elaQuality">JPEG Quality:</label>
+            <button type="button" class="btn btn-sec btn-sm ela-preset" data-q="85">85%</button>
+            <button type="button" class="btn btn-sm ela-preset" data-q="90">90%</button>
+            <button type="button" class="btn btn-sec btn-sm ela-preset" data-q="95">95%</button>
+            <input type="range" id="elaQuality" min="60" max="98" step="1" value="90" style="width:110px;" />
+            <code id="elaQualityVal">90%</code>
+          </div>
+          <div class="ctrl-group">
+            <label for="elaGain">Gain:</label>
+            <input type="range" id="elaGain" min="4" max="40" step="1" value="16" style="width:110px;" />
+            <code id="elaGainVal">16×</code>
+          </div>
+          <button type="button" class="btn btn-sm" id="elaRecomputeBtn" disabled>Recompute ELA</button>
+        </div>
+        <div class="kpis" id="elaKpis">
+          <div class="kpi"><div class="k">Mean Error</div><div class="v" id="elaMean">—</div></div>
+          <div class="kpi"><div class="k">Max Error</div><div class="v" id="elaMax">—</div></div>
+          <div class="kpi"><div class="k">Std Dev</div><div class="v" id="elaStd">—</div></div>
+          <div class="kpi"><div class="k">8×8 Tile Variance</div><div class="v" id="elaTileVar">—</div></div>
+          <div class="kpi"><div class="k">Outlier Tiles</div><div class="v" id="elaOutliers">—</div></div>
+        </div>
+        <div class="canvas-pair">
+          <div class="canvas-box">
+            <div class="clabel"><span>Original Decoded Copy</span><span id="imgOrigDims">—</span></div>
+            <canvas id="imgOrigCanvas" width="480" height="300"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="clabel"><span>ELA Residual (Amplified)</span><span id="elaSubtitle">Q=90% · 16×</span></div>
+            <canvas id="imgElaCanvas" width="480" height="300"></canvas>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Interpretation note:</strong> ELA highlights regions with different JPEG compression error levels. Uniform high-contrast edges naturally brighten; look for <em>flat or pasted objects</em> whose brightness disagrees sharply with surrounding regions at the same texture level. PNG/WebP sources undergo first-generation JPEG encoding inside ELA, so treat absolute levels cautiously.
+        </div>
+      </div>
+
+      <!-- 1.3 Noise / PRNU Residual Variance Map -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1.3 Noise / PRNU Residual Variance Map (8×8 Tile Grid)</h3>
+            <p class="card-sub">Applies a high-pass spatial filter (luminance minus 3×3 box blur) and computes 64-tile residual variance to spot inconsistent or overly smooth regions.</p>
+          </div>
+          <span class="layer-tag">Noise Residual</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Mean Tile Variance</div><div class="v" id="noiseMean">—</div></div>
+          <div class="kpi"><div class="k">Variance Std Dev</div><div class="v" id="noiseStd">—</div></div>
+          <div class="kpi"><div class="k">Anomaly Coeff. (CV)</div><div class="v" id="noiseCv">—</div></div>
+          <div class="kpi"><div class="k">Min / Max Tile Var</div><div class="v" id="noiseMinMax">—</div></div>
+          <div class="kpi"><div class="k">Flagged Outlier Tiles</div><div class="v" id="noiseOutliers">—</div></div>
+        </div>
+        <div class="canvas-pair">
+          <div class="canvas-box">
+            <div class="clabel"><span>High-Pass Spatial Residual (Amplified)</span><span>Y − Blur₃×₃(Y)</span></div>
+            <canvas id="imgNoiseResCanvas" width="480" height="300"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="clabel"><span>8×8 Tile Variance Heatmap</span><span>Outlined = z-score ≥ 1.8</span></div>
+            <canvas id="imgNoiseMapCanvas" width="480" height="300"></canvas>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#1e3a5f"></i>Very low noise / smooth (possible inpaint or flat surface)</span>
+          <span><i class="sw" style="background:#2c7a7b"></i>Moderate baseline noise</span>
+          <span><i class="sw" style="background:#d97706"></i>Elevated variance</span>
+          <span><i class="sw" style="background:#991b1b"></i>High-variance outlier</span>
+        </div>
+        <div class="note">
+          <strong>Scientific caveat:</strong> This approximates local sensor/compression noise uniformity. True <strong>PRNU camera-source fingerprinting</strong> requires computing correlation against verified flat-field reference photos from the suspect camera sensor.
+        </div>
+      </div>
+
+      <!-- 1.4 Clone / Copy-Move Block Matcher -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1.4 Clone / Copy-Move 8×8 Block Matcher</h3>
+            <p class="card-sub">Quantized 8×8 luminance descriptor hashing (step 4 px) with minimum displacement filter and shift-vector clustering to surface candidate duplicate regions.</p>
+          </div>
+          <span class="layer-tag">Copy-Move Detector</span>
+        </div>
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <label for="cloneMinDist">Min Offset (px):</label>
+            <input type="range" id="cloneMinDist" min="12" max="48" step="4" value="16" style="width:100px;" />
+            <code id="cloneMinDistVal">16</code>
+          </div>
+          <div class="ctrl-group">
+            <label for="cloneMinVar">Texture Filter (Min Std):</label>
+            <input type="range" id="cloneMinVar" min="4" max="24" step="2" value="10" style="width:100px;" />
+            <code id="cloneMinVarVal">10</code>
+          </div>
+          <button type="button" class="btn btn-sm" id="cloneRunBtn" disabled>Re-run Matcher</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Blocks Indexed</div><div class="v" id="cloneBlocks">—</div></div>
+          <div class="kpi"><div class="k">Candidate Pairs</div><div class="v" id="clonePairs">—</div></div>
+          <div class="kpi"><div class="k">Shift Clusters (≥3)</div><div class="v" id="cloneClusters">—</div></div>
+          <div class="kpi"><div class="k">Top Shift Vector</div><div class="v" id="cloneTopShift">—</div></div>
+        </div>
+        <div class="canvas-box">
+          <div class="clabel"><span>Candidate Copy-Move Overlay</span><span>Linked pairs share similar quantized 8×8 descriptors &amp; shift vector</span></div>
+          <canvas id="imgCloneCanvas" width="640" height="360"></canvas>
+        </div>
+        <div class="note">
+          <strong>False-positive check:</strong> Repetitive natural textures (tiles, fences, brick walls, foliage) can legitimately generate duplicate clusters. Look for <em>isolated foreground/background patches</em> linked by identical translation vectors.
+        </div>
+      </div>
+
+      <!-- 1.5 Luminance Gradient & RGB Histogram -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1.5 Luminance Gradient &amp; RGB Histogram</h3>
+            <p class="card-sub">Per-channel 0–255 intensity distribution, shadow/highlight clipping percentages, and Sobel edge gradient energy.</p>
+          </div>
+          <span class="layer-tag">Level Sweep</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Mean Luma</div><div class="v" id="histMean">—</div></div>
+          <div class="kpi"><div class="k">Luma Std Dev</div><div class="v" id="histStd">—</div></div>
+          <div class="kpi"><div class="k">Shadow Clip (0)</div><div class="v" id="histLowClip">—</div></div>
+          <div class="kpi"><div class="k">Highlight Clip (255)</div><div class="v" id="histHighClip">—</div></div>
+          <div class="kpi"><div class="k">Mean Sobel Grad</div><div class="v" id="histGradMean">—</div></div>
+          <div class="kpi"><div class="k">Abrupt Edge Ratio</div><div class="v" id="histEdgeRatio">—</div></div>
+        </div>
+        <div class="canvas-pair">
+          <div class="canvas-box">
+            <div class="clabel"><span>RGB + Luminance Histogram (0–255)</span><span>Normalized log/peak view</span></div>
+            <canvas id="imgHistCanvas" width="520" height="240"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="clabel"><span>Sobel Luminance Gradient Distribution</span><span>Edge energy profile</span></div>
+            <canvas id="imgGradCanvas" width="520" height="240"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: VIDEO FORENSICS LAB                                       -->
+    <!-- ================================================================ -->
+    <section id="panel-video" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Layer 2 Input — Video Evidence File</h3>
+            <p class="card-sub">Supports MP4, MOV, M4V (full atom/box tree parsing), plus WebM/MKV/AVI (signature carving &amp; frame continuity).</p>
+          </div>
+          <span class="layer-tag">Layer 2 · Video</span>
+        </div>
+        <label class="drop" id="vidDrop" for="vidInput">
+          <input type="file" id="vidInput" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi,.ogv" />
+          <strong id="vidDropLabel">Drop a video file here — or click to browse</strong>
+          <span>Zero uploads · Computes SHA-256 first → Parses MP4/MOV atoms + tail bytes → Carves embedded files → Renders up to 10 frames</span>
+        </label>
+        <div class="status-line" id="vidStatus"></div>
+        <video id="vidPlayer" class="lab-video hidden" controls playsinline muted></video>
+      </div>
+
+      <!-- 2.1 MP4/MOV Atom/Box Tree Parser -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>2.1 Pure-JS MP4/MOV Atom/Box Tree Parser &amp; Trailing Byte Detector</h3>
+            <p class="card-sub">Recursively inspects ISOBMFF containers (<code>ftyp</code>, <code>moov</code>, <code>trak</code>, <code>mdia</code>, <code>udta</code>, <code>meta</code>, <code>mdat</code>, <code>uuid</code>) and checks for bytes appended past the last box.</p>
+          </div>
+          <span class="layer-tag">Container Forensics</span>
+        </div>
+        <div id="vidBoxPlaceholder" class="placeholder">Load an MP4/MOV/M4V video to inspect its full box hierarchy, major brand, and trailing appended-byte check.</div>
+        <div id="vidBoxResults" class="hidden">
+          <div class="kpis" id="vidBoxKpis"></div>
+          <div id="vidTailAlert"></div>
+          <div class="table-wrap scroll-box" style="margin-top:0.75rem;">
+            <table>
+              <thead><tr><th>Atom / Box Tree</th><th>Offset</th><th>Size (Bytes)</th><th>% File</th><th>Forensic Details</th></tr></thead>
+              <tbody id="vidBoxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 Binary File Carver / Strings Scanner -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>2.2 Binary File Carver &amp; Encoder / AI Strings Scanner</h3>
+            <p class="card-sub">Scans trailing bytes and file body (first 32 MB + tail 2 MB) for embedded magic headers (<code>PK</code>, <code>%PDF</code>, PNG, JPEG, ELF, RAR, GZIP) and software/AI strings.</p>
+          </div>
+          <span class="layer-tag">Binwalk / GNU strings</span>
+        </div>
+        <div id="vidCarvePlaceholder" class="placeholder">Load a video file to run embedded-payload signature carving and encoder string extraction.</div>
+        <div id="vidCarveResults" class="hidden">
+          <h4 style="margin:0 0 0.45rem;font-size:0.86rem;">Carved Magic Signatures</h4>
+          <div class="table-wrap scroll-box" style="margin-bottom:0.8rem;">
+            <table>
+              <thead><tr><th>Signature</th><th>Offset</th><th>Region</th><th>Risk Context</th></tr></thead>
+              <tbody id="vidCarveBody"></tbody>
+            </table>
+          </div>
+          <h4 style="margin:0 0 0.35rem;font-size:0.86rem;">Matched Software / Encoder / AI Strings</h4>
+          <div id="vidSigChips" class="chips"></div>
+          <h4 style="margin:0.8rem 0 0.35rem;font-size:0.86rem;">Readable Metadata Strings (Sample)</h4>
+          <pre class="dqt-grid" id="vidStringsPre" style="max-height:145px;overflow-y:auto;"></pre>
+        </div>
+      </div>
+
+      <!-- 2.3 Frame-by-Frame Temporal Continuity Analyzer -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>2.3 Rendered Frame-by-Frame Temporal Continuity Analyzer</h3>
+            <p class="card-sub">Extracts up to 10 evenly spaced frames via HTML5 <code>&lt;video&gt;</code>, computes frame-to-frame MAD difference, and measures cross-frame high-pass noise consistency (CV).</p>
+          </div>
+          <span class="layer-tag">Temporal &amp; PRNU CV</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Frames Extracted</div><div class="v" id="vidFrameCount">—</div></div>
+          <div class="kpi"><div class="k">Mean Frame MAD</div><div class="v" id="vidMadMean">—</div></div>
+          <div class="kpi"><div class="k">Abrupt Cut Flags</div><div class="v" id="vidCutFlags">—</div></div>
+          <div class="kpi"><div class="k">Frozen / Dup Pairs</div><div class="v" id="vidDupFlags">—</div></div>
+          <div class="kpi"><div class="k">Noise Variance CV</div><div class="v" id="vidNoiseCv">—</div></div>
+        </div>
+        <div class="canvas-pair">
+          <div class="canvas-box">
+            <div class="clabel"><span>Frame-to-Frame Luminance MAD</span><span>Dashed = jump threshold</span></div>
+            <canvas id="vidMadCanvas" width="520" height="220"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="clabel"><span>Per-Frame High-Pass Noise Variance</span><span>Consistency check across timeline</span></div>
+            <canvas id="vidNoiseCanvas" width="520" height="220"></canvas>
+          </div>
+        </div>
+        <div id="vidFramesGrid" class="frame-strip"></div>
+        <div class="note">
+          <strong>Tip:</strong> High cross-frame noise CV (&gt; 0.35) suggests abrupt sharpening, smoothing, or synthetic overlay/face-swap patches inserted onto select frames. Uncompressed browsers may also support opening the same file in <strong>Tab 3 (Audio Forensics Lab)</strong> if it contains a decodable audio track.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: AUDIO FORENSICS LAB                                       -->
+    <!-- ================================================================ -->
+    <section id="panel-audio" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Layer 3 Input — Audio Evidence File</h3>
+            <p class="card-sub">Supports WAV, MP3, M4A, OGG, OPUS, FLAC, AAC (and video containers with decodable audio tracks). Original bytes hashed first before Web Audio decoding.</p>
+          </div>
+          <span class="layer-tag">Layer 3 · Audio</span>
+        </div>
+        <label class="drop" id="audDrop" for="audInput">
+          <input type="file" id="audInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.flac,.aac,.mp4,.mov,.webm" />
+          <strong id="audDropLabel">Drop an audio clip here — or click to browse</strong>
+          <span>Zero uploads · Computes SHA-256 first → Decodes read-only copy → Waveform, Real FFT Spectrogram, ENF 50/60 Hz &amp; Live Web Audio Filters</span>
+        </label>
+        <div class="status-line" id="audStatus"></div>
+      </div>
+
+      <!-- 3.4 Non-Destructive Audio Controls -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3.4 Non-Destructive Forensic Audio Monitoring Controls</h3>
+            <p class="card-sub">Real-time Web Audio API playback chain. Speed, reverse buffer, bandpass, and 50/60 Hz notch filters never alter the original evidence bytes or SHA-256 hash.</p>
+          </div>
+          <span class="layer-tag">Read-Only Web Audio</span>
+        </div>
+        <div class="audio-controls">
+          <div class="audio-bar-row">
+            <button type="button" class="btn btn-sm" id="audPlayBtn" disabled>Play</button>
+            <button type="button" class="btn btn-sec btn-sm" id="audStopBtn" disabled>Stop</button>
+            <div class="playhead-track" id="audTrack" title="Click to seek"><div class="playhead-fill" id="audProgress"></div></div>
+            <span class="time-readout" id="audTimeReadout">0.00 / 0.00s</span>
+          </div>
+          <div class="audio-bar-row">
+            <div class="ctrl-group">
+              <label>Speed:</label>
+              <button type="button" class="toggle-btn speed-btn" data-speed="0.5">0.5×</button>
+              <button type="button" class="toggle-btn speed-btn" data-speed="0.75">0.75×</button>
+              <button type="button" class="toggle-btn speed-btn on" data-speed="1">1.0×</button>
+            </div>
+            <div class="ctrl-group" style="margin-left:auto;">
+              <button type="button" class="toggle-btn" id="audReverseBtn">Reverse Buffer: OFF</button>
+              <button type="button" class="toggle-btn" id="audBandpassBtn">Speech Bandpass (300–3400 Hz): OFF</button>
+              <button type="button" class="toggle-btn" id="audNotch50Btn">Notch 50 Hz: OFF</button>
+              <button type="button" class="toggle-btn" id="audNotch60Btn">Notch 60 Hz: OFF</button>
+            </div>
+          </div>
+          <div style="font-size:0.76rem;color:var(--muted);" id="audFilterChain">Active graph: Source → Gain → Output (Original SHA-256 untouched)</div>
+        </div>
+      </div>
+
+      <!-- 3.1 Waveform + Silence / Clipping / Phase -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3.1 Waveform, Digital Silence, Clipping &amp; Phase Discontinuity Detector</h3>
+            <p class="card-sub">Inspects sample-level anomalies: digital zero-drop runs (≥ 20 ms), clipping peaks (|x| ≥ 0.999), sharp phase/splice jumps, plus raw AI/TTS metadata tags.</p>
+          </div>
+          <span class="layer-tag">Waveform Forensics</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Duration / Rate</div><div class="v" id="audDurRate">—</div></div>
+          <div class="kpi"><div class="k">Peak / RMS dBFS</div><div class="v" id="audPeakRms">—</div></div>
+          <div class="kpi"><div class="k">Clipping Samples</div><div class="v" id="audClipPct">—</div></div>
+          <div class="kpi"><div class="k">Silence Drops (≥20ms)</div><div class="v" id="audSilenceCnt">—</div></div>
+          <div class="kpi"><div class="k">Phase Discontinuities</div><div class="v" id="audPhaseCnt">—</div></div>
+        </div>
+        <div class="canvas-box">
+          <div class="clabel"><span>Mono Waveform Envelope + Forensic Event Overlay</span><span id="audAnalyzedNote">—</span></div>
+          <canvas id="audWaveCanvas" class="canvas-full" width="960" height="190"></canvas>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#1e3a5f"></i>Waveform envelope</span>
+          <span><i class="sw" style="background:rgba(100,116,139,0.35)"></i>Absolute digital silence (≥ 20 ms)</span>
+          <span><i class="sw" style="background:#b91c1c"></i>Clipping peak (|x| ≥ 0.999)</span>
+          <span><i class="sw" style="background:#b45309"></i>Sharp phase / amplitude splice jump</span>
+        </div>
+        <div id="audSigChips" class="chips" style="margin-top:0.65rem;"></div>
+      </div>
+
+      <!-- 3.2 Real FFT Spectrogram -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3.2 Real FFT Spectrogram (dB Heatmap, Cutoff &amp; Edit-Cut Flux)</h3>
+            <p class="card-sub">Pure-JS radix-2 Cooley-Tukey STFT with Hann windowing, high-frequency brick-wall cutoff estimation, and spectral-flux vertical cut markers.</p>
+          </div>
+          <span class="layer-tag">Sonic Visualiser / STFT</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">FFT Size / Nyquist</div><div class="v" id="specFftInfo">—</div></div>
+          <div class="kpi"><div class="k">Detected Cutoff Hz</div><div class="v" id="specCutoff">—</div></div>
+          <div class="kpi"><div class="k">Flux Edit-Cut Markers</div><div class="v" id="specCutCount">—</div></div>
+          <div class="kpi"><div class="k">Dynamic Range Floor</div><div class="v" id="specFloor">-90 dB → 0 dB</div></div>
+        </div>
+        <div class="canvas-box">
+          <div class="clabel"><span>STFT Magnitude Spectrogram (dB)</span><span id="specSubtitle">Slate → Steel Blue → Teal → Amber heatmap</span></div>
+          <canvas id="audSpecCanvas" class="canvas-full canvas-dark" width="960" height="290"></canvas>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#0f172a"></i>−90 dB (quiet)</span>
+          <span><i class="sw" style="background:#1e3a5f"></i>−65 dB</span>
+          <span><i class="sw" style="background:#2c7a7b"></i>−40 dB</span>
+          <span><i class="sw" style="background:#d97706"></i>−15 dB</span>
+          <span><i class="sw" style="background:#fef3c7"></i>0 dB (strong)</span>
+          <span><i class="sw" style="background:#dc2626"></i>Vertical dashed line = spectral flux edit-cut spike</span>
+        </div>
+        <div id="specCutList" class="chips" style="margin-top:0.55rem;"></div>
+      </div>
+
+      <!-- 3.3 ENF 50/60 Hz Tracker -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3.3 ENF (Electric Network Frequency) 50 Hz / 60 Hz Power-Hum Tracker</h3>
+            <p class="card-sub">Narrowband Goertzel DFT tracking across overlapping 2.0 s windows around 50 Hz (UAE / Europe / India) and 60 Hz (North America) with flanking-bin SNR estimation.</p>
+          </div>
+          <span class="layer-tag">ENF Narrowband DFT</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Dominant Hum Region</div><div class="v" id="enfDom">—</div></div>
+          <div class="kpi"><div class="k">50 Hz Mean / SNR</div><div class="v" id="enf50">—</div></div>
+          <div class="kpi"><div class="k">60 Hz Mean / SNR</div><div class="v" id="enf60">—</div></div>
+          <div class="kpi"><div class="k">Freq Stability (σ)</div><div class="v" id="enfStd">—</div></div>
+          <div class="kpi"><div class="k">Step-Jump Candidates</div><div class="v" id="enfJumps">—</div></div>
+        </div>
+        <div class="canvas-box">
+          <div class="clabel"><span>50 Hz vs 60 Hz Narrowband SNR (dB) Over Time</span><span>Higher SNR indicates detectable mains hum</span></div>
+          <canvas id="audEnfCanvas" class="canvas-full" width="960" height="210"></canvas>
+        </div>
+        <div class="note note-warn">
+          <strong>Mandatory Forensic Disclaimer:</strong> ENF hum detection alone <strong>cannot</strong> verify a recording's date, time, or geographic origin. Authenticating timestamps or splicing claims via ENF strictly requires comparing the extracted frequency-variation trace against <strong>verified external utility grid reference logs</strong> covering the exact regional power grid and candidate timeframe. Recordings made strictly on battery power outdoors often contain no detectable ENF.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: OPEN-SOURCE TOOLS MATRIX                                  -->
+    <!-- ================================================================ -->
+    <section id="panel-tools" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3-Layer Forensic Examination Workflow</h3>
+            <p class="card-sub">Standardized read-only pipeline combining browser-side triage with full workstation open-source verification.</p>
+          </div>
+          <span class="layer-tag">SOP Reference</span>
+        </div>
+        <div class="flow-grid">
+          <div class="flow-step">
+            <div class="fn">Rule 0 · Intake</div>
+            <h4>SHA-256 First</h4>
+            <p>Hash raw untouched bytes before parsing or decoding. Work exclusively on read-only copies.</p>
+          </div>
+          <div class="flow-step">
+            <div class="fn">Layer 1 · Image</div>
+            <h4>Structure &amp; Residuals</h4>
+            <p>EXIF/DQT inspection, ELA comparison, high-pass noise variance, clone matching &amp; RGB/Sobel sweep.</p>
+          </div>
+          <div class="flow-step">
+            <div class="fn">Layer 2 · Video</div>
+            <h4>Atoms &amp; Continuity</h4>
+            <p>MP4/MOV box tree, trailing byte carving, magic-header scan, frame MAD &amp; cross-frame noise CV.</p>
+          </div>
+          <div class="flow-step">
+            <div class="fn">Layer 3 · Audio</div>
+            <h4>Spectrogram &amp; ENF</h4>
+            <p>Silence/clipping/phase jumps, STFT cutoff &amp; edit flux, ENF 50/60 Hz tracking &amp; non-destructive filters.</p>
+          </div>
+          <div class="flow-step">
+            <div class="fn">Output · Report</div>
+            <h4>Corroborate &amp; Export</h4>
+            <p>Never rely on a single artifact. Export <code>venguard_3layer_forensics.json</code> and confirm with CLI tools.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Open-Source Digital Media Forensics Tools Matrix</h3>
+            <p class="card-sub">Cross-reference between this browser lab and battle-tested desktop/CLI forensic utilities.</p>
+          </div>
+          <input type="search" id="toolsFilter" placeholder="Filter tools or capability…" style="min-width:220px;" />
+        </div>
+        <div class="table-wrap">
+          <table id="toolsTable">
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Layer / Modality</th>
+                <th>Primary Forensic Capabilities</th>
+                <th>Key Example Command / Usage</th>
+                <th>Browser Lab Parity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ExifTool</strong><br /><span style="color:var(--muted);font-size:0.74rem;">Perl CLI · Free / GPL</span></td>
+                <td><span class="pill-info">Image / Video / Audio</span></td>
+                <td>Reads EXIF, XMP, IPTC, MakerNotes, GPS, ICC, C2PA/JUMBF manifests, QuickTime/MP4 tags, encoder software history, and embedded thumbnails.</td>
+                <td><code>exiftool -G -a -u -s evidence.jpg</code></td>
+                <td><span class="pill-ok">Partial + Core</span><br /><span style="font-size:0.73rem;color:var(--muted);">JPEG/PNG/WebP markers, EXIF IFD0/GPS flag, C2PA/strings carver</span></td>
+              </tr>
+              <tr>
+                <td><strong>Forensically / FotoForensics</strong><br /><span style="color:var(--muted);font-size:0.74rem;">Web · Open / Free</span></td>
+                <td><span class="pill-info">Image</span></td>
+                <td>Interactive Error Level Analysis (ELA), clone/copy-move detection, noise variance visualization, luminance level sweep, JPEG metadata &amp; magnifier.</td>
+                <td>Browser UI: compare ELA at 90%/95% quality; inspect flat pasted regions.</td>
+                <td><span class="pill-ok">Built In</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 1: ELA, PRNU residual map, clone matcher, histograms</span></td>
+              </tr>
+              <tr>
+                <td><strong>JPEGsnoop</strong><br /><span style="color:var(--muted);font-size:0.74rem;">Windows · GPLv2</span></td>
+                <td><span class="pill-info">Image (JPEG)</span></td>
+                <td>Deep JPEG marker inspection, DQT quantization table extraction, Huffman DHT decoding, chroma subsampling, and camera/editor signature database matching.</td>
+                <td>GUI: Open JPEG → inspect <code>DQT</code>, <code>APPn</code>, <code>SOF</code>, and compression class.</td>
+                <td><span class="pill-ok">Structure + DQT</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 1.1: full marker walk &amp; 8×8 DQT table matrices</span></td>
+              </tr>
+              <tr>
+                <td><strong>FFprobe / FFmpeg</strong><br /><span style="color:var(--muted);font-size:0.74rem;">CLI · LGPL / GPL</span></td>
+                <td><span class="pill-info">Video / Audio</span></td>
+                <td>Container/stream metadata, hidden audio/data/subtitle streams, GOP I/P/B frame types, lossless frame extraction, and 16 kHz mono PCM demuxing.</td>
+                <td><code>ffprobe -v quiet -print_format json -show_format -show_streams clip.mp4</code></td>
+                <td><span class="pill-warn">Partial</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 2 parses atoms &amp; extracts 10 frames; use CLI for GOP I/P/B</span></td>
+              </tr>
+              <tr>
+                <td><strong>MediaInfo</strong><br /><span style="color:var(--muted);font-size:0.74rem;">GUI/CLI · BSD-2</span></td>
+                <td><span class="pill-info">Video / Audio</span></td>
+                <td>Fast inspection of codec profiles, bitrate modes (CBR/VBR), frame rate type (CFR/VFR), color matrix, writing library, and encoded date tags.</td>
+                <td><code>mediainfo --Full --Output=JSON clip.mp4</code></td>
+                <td><span class="pill-warn">Partial</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 2.1 surfaces brands, box durations &amp; encoder strings</span></td>
+              </tr>
+              <tr>
+                <td><strong>Audacity / Sonic Visualiser</strong><br /><span style="color:var(--muted);font-size:0.74rem;">Desktop · GPL</span></td>
+                <td><span class="pill-info">Audio</span></td>
+                <td>Waveform zoom, sample-level splice inspection, high-resolution STFT spectrograms, ENF zoom FFT, speed/reverse playback, notch &amp; bandpass filters.</td>
+                <td>Sonic Visualiser: Layer → Add Spectrogram; Audacity: Notch 50/60 Hz &amp; Spectral View.</td>
+                <td><span class="pill-ok">Built In</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 3: Waveform, FFT spectrogram, ENF DFT &amp; live filters</span></td>
+              </tr>
+              <tr>
+                <td><strong>Binwalk / GNU strings</strong><br /><span style="color:var(--muted);font-size:0.74rem;">CLI · MIT / GPL</span></td>
+                <td><span class="pill-info">All Binary Files</span></td>
+                <td>Carves embedded files/archives (ZIP, PDF, PNG, JPEG, ELF, RAR) appended after EOF or hidden in slack/tail bytes, and extracts readable ASCII tool strings.</td>
+                <td><code>binwalk -B evidence.mp4 &amp;&amp; strings -n 6 evidence.mp4 | head -n 50</code></td>
+                <td><span class="pill-ok">Built In</span><br /><span style="font-size:0.73rem;color:var(--muted);">Tab 1.1 &amp; Tab 2.2: magic carver, tail byte check &amp; ASCII scan</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <strong>Python CLI Companion:</strong> This repository also provides deep server/workstation Python modules under <code>veritrace_df/forensics/</code> (<code>image_deep.py</code>, <code>video_deep.py</code>, and <code>audio_deep.py</code>) for automated batch extraction with Pillow, FFmpeg, FFprobe, and NumPy/SciPy.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Venguard Jh Security</strong> · 3-Layer Digital Media Forensics Extraction Lab · Created by <strong>Jaydip Hadiya</strong> · <a href="index.html">Scanner</a> · <a href="models.html">Detection Engines</a> · <a href="integration.html">API &amp; Deploy</a> · <a href="https://github.com/hadiya-jaydip/dubai-police-deepfake-forensics" target="_blank" rel="noopener">GitHub ↗</a></p>
+    <p style="margin-top:0.25rem;">Zero-server, zero-retention client-side examination. All SHA-256 digests and forensic metrics execute locally in RAM.</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * Global Read-Only Forensic Session State
+       * ===================================================================== */
+      const state = {
+        activeTab: "image",
+        custody: null,
+        image: {
+          rawBytes: null,
+          fileName: null,
+          workCanvas: null,
+          workWidth: 0,
+          workHeight: 0,
+          origWidth: 0,
+          origHeight: 0,
+          report: null
+        },
+        video: {
+          rawBytes: null,
+          blobUrl: null,
+          fileName: null,
+          report: null
+        },
+        audio: {
+          rawBytes: null,
+          fileName: null,
+          ctx: null,
+          decodedBuffer: null,
+          reversedBuffer: null,
+          monoSamples: null,
+          sampleRate: 0,
+          duration: 0,
+          playing: false,
+          speed: 1.0,
+          reverse: false,
+          bandpass: false,
+          notch50: false,
+          notch60: false,
+          sourceNode: null,
+          startOffset: 0,
+          startedAtCtx: 0,
+          rafId: null,
+          report: null
+        }
+      };
+
+      const SIGNATURE_TERMS = [
+        "adobe", "photoshop", "lightroom", "illustrator", "premiere", "after effects", "audition",
+        "gimp", "canva", "figma", "affinity", "corel", "capture one", "snapseed", "capcut",
+        "davinci", "handbrake", "obs studio", "lavf", "lavc", "ffmpeg", "x264", "x265", "libx264",
+        "midjourney", "dall-e", "dalle", "stable diffusion", "stablediffusion", "comfyui",
+        "automatic1111", "flux", "firefly", "synthid", "imagen", "sdxl", "leonardo",
+        "c2pa", "jumb", "jumbf", "trainedalgorithmicmedia", "compositewithalgorithmicmedia",
+        "iptc", "xmp", "exif", "quicktime", "apple", "isom", "mp42",
+        "sora", "runway", "kling", "pika", "heygen", "synthesia", "luma",
+        "elevenlabs", "suno", "udio", "murf", "resemble", "bark", "coqui", "xtts",
+        "audacity", "fl studio", "logic pro", "ableton", "reaper", "lame", "id3"
+      ];
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function fmtBytes(n) {
+        if (!Number.isFinite(n)) return "—";
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(2) + " KB";
+        if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + " MB";
+        return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+      }
+
+      function fmtHex(n, pad) {
+        return "0x" + (n >>> 0).toString(16).toUpperCase().padStart(pad || 4, "0");
+      }
+
+      function readAscii(bytes, offset, len) {
+        let out = "";
+        const end = Math.min(bytes.length, offset + len);
+        for (let i = offset; i < end; i++) {
+          const c = bytes[i];
+          out += (c >= 32 && c <= 126) ? String.fromCharCode(c) : ".";
+        }
+        return out;
+      }
+
+      function detectMagic(bytes) {
+        if (!bytes || bytes.length < 4) return "Unknown (too short)";
+        if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return "JPEG (FF D8 FF)";
+        if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return "PNG (89 50 4E 47)";
+        if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return "GIF8 (47 49 46 38)";
+        if (bytes[0] === 0x42 && bytes[1] === 0x4D) return "BMP (42 4D)";
+        if (bytes.length >= 12 && readAscii(bytes, 0, 4) === "RIFF" && readAscii(bytes, 8, 4) === "WEBP") return "WebP (RIFF/WEBP)";
+        if (bytes.length >= 12 && readAscii(bytes, 0, 4) === "RIFF" && readAscii(bytes, 8, 4) === "WAVE") return "WAV (RIFF/WAVE)";
+        if (bytes.length >= 12 && readAscii(bytes, 0, 4) === "RIFF" && readAscii(bytes, 8, 4) === "AVI ") return "AVI (RIFF/AVI)";
+        if (bytes.length >= 8 && readAscii(bytes, 4, 4) === "ftyp") {
+          return "ISOBMFF / MP4-MOV (ftyp=" + readAscii(bytes, 8, 4).trim() + ")";
+        }
+        if (bytes[0] === 0x1A && bytes[1] === 0x45 && bytes[2] === 0xDF && bytes[3] === 0xA3) return "Matroska / WebM (EBML)";
+        if (readAscii(bytes, 0, 4) === "fLaC") return "FLAC";
+        if (readAscii(bytes, 0, 4) === "OggS") return "Ogg / Opus";
+        if (readAscii(bytes, 0, 3) === "ID3" || (bytes[0] === 0xFF && (bytes[1] & 0xE0) === 0xE0)) return "MP3 / MPEG Audio";
+        if (readAscii(bytes, 0, 4) === "%PDF") return "PDF Document";
+        if (bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) return "ZIP Archive";
+        return "Binary (" + Array.from(bytes.slice(0, 4)).map(b => b.toString(16).padStart(2, "0")).join(" ").toUpperCase() + ")";
+      }
+
+      /* Pure-JS SHA-256 fallback (FIPS 180-4) for non-secure contexts */
+      function sha256FallbackHex(bytes) {
+        const K = new Uint32Array([
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ]);
+        const H = new Uint32Array([
+          0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+        ]);
+        const len = bytes.length;
+        const bitLenHi = Math.floor((len * 8) / 0x100000000);
+        const bitLenLo = (len * 8) >>> 0;
+        const paddedLen = Math.ceil((len + 9) / 64) * 64;
+        const buf = new Uint8Array(paddedLen);
+        buf.set(bytes, 0);
+        buf[len] = 0x80;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(paddedLen - 8, bitLenHi, false);
+        dv.setUint32(paddedLen - 4, bitLenLo, false);
+        const w = new Uint32Array(64);
+        for (let off = 0; off < paddedLen; off += 64) {
+          for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = ((w[i-15]>>>7)|(w[i-15]<<25)) ^ ((w[i-15]>>>18)|(w[i-15]<<14)) ^ (w[i-15]>>>3);
+            const s1 = ((w[i-2]>>>17)|(w[i-2]<<15)) ^ ((w[i-2]>>>19)|(w[i-2]<<13)) ^ (w[i-2]>>>10);
+            w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+          }
+          let a=H[0], b=H[1], c=H[2], d=H[3], e=H[4], f=H[5], g=H[6], h=H[7];
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+            const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        return Array.from(H).map(x => x.toString(16).padStart(8, "0")).join("");
+      }
+
+      async function computeSha256First(file, modality) {
+        // FIRST RULE: read raw untouched bytes & hash BEFORE any parsing or decoding.
+        const rawBuf = await file.arrayBuffer();
+        const rawBytes = new Uint8Array(rawBuf);
+        let hex = "";
+        let engine = "WebCrypto SHA-256";
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+          const digest = await window.crypto.subtle.digest("SHA-256", rawBuf);
+          hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+        } else {
+          hex = sha256FallbackHex(rawBytes);
+          engine = "Pure-JS FIPS 180-4 SHA-256";
+        }
+        const magic = detectMagic(rawBytes);
+        const ts = new Date().toISOString();
+        const safeName = String(file.name || "evidence").replace(/.*[/\\]/, "");
+        state.custody = {
+          rule: "SHA-256 computed on raw untouched bytes strictly BEFORE decoding",
+          modality,
+          file_name: safeName,
+          file_size_bytes: rawBytes.length,
+          mime_type: file.type || "application/octet-stream",
+          detected_magic: magic,
+          sha256: hex,
+          hash_engine: engine,
+          hashed_at_utc: ts
+        };
+        $("custFileName").textContent = safeName;
+        $("custFileMeta").textContent = fmtBytes(rawBytes.length) + " · " + magic;
+        $("custSha256").textContent = hex;
+        $("custTimestamp").textContent = "Step 1 ✓ · " + ts.replace("T", " ").slice(0, 19) + " UTC";
+        $("chainStatus").textContent = "Read-only hash locked (" + engine + ") before " + modality.toUpperCase() + " decoder initialized.";
+        $("exportJsonBtn").disabled = false;
+        return rawBytes;
+      }
+
+      /* =====================================================================
+       * ASCII Strings Carver (Shared by Layers 1, 2, 3)
+       * ===================================================================== */
+      function scanStringsAndSignatures(bytes, maxScanBytes, tailScanBytes) {
+        const ranges = [];
+        const lim = Math.min(bytes.length, maxScanBytes || 4 * 1024 * 1024);
+        ranges.push([0, lim]);
+        if (tailScanBytes && bytes.length > lim) {
+          const tStart = Math.max(lim, bytes.length - tailScanBytes);
+          ranges.push([tStart, bytes.length]);
+        }
+        const matched = new Map();
+        const samples = [];
+        const MAX_SAMPLES = 90;
+
+        for (const [start, end] of ranges) {
+          let cur = "";
+          let curOff = start;
+          for (let i = start; i < end; i++) {
+            const c = bytes[i];
+            if (c >= 32 && c <= 126) {
+              if (cur.length === 0) curOff = i;
+              if (cur.length < 180) cur += String.fromCharCode(c);
+            } else {
+              if (cur.length >= 5) {
+                const lower = cur.toLowerCase();
+                for (const term of SIGNATURE_TERMS) {
+                  if (lower.includes(term) && !matched.has(term)) {
+                    matched.set(term, { term, offset: curOff, snippet: cur.slice(0, 96) });
+                  }
+                }
+                if (samples.length < MAX_SAMPLES && /[A-Za-z]{3}/.test(cur)) {
+                  samples.push(fmtHex(curOff, 6) + "  " + cur.slice(0, 100));
+                }
+              }
+              cur = "";
+            }
+          }
+          if (cur.length >= 5) {
+            const lower = cur.toLowerCase();
+            for (const term of SIGNATURE_TERMS) {
+              if (lower.includes(term) && !matched.has(term)) {
+                matched.set(term, { term, offset: curOff, snippet: cur.slice(0, 96) });
+              }
+            }
+            if (samples.length < MAX_SAMPLES && /[A-Za-z]{3}/.test(cur)) {
+              samples.push(fmtHex(curOff, 6) + "  " + cur.slice(0, 100));
+            }
+          }
+        }
+        return {
+          signatures: Array.from(matched.values()),
+          sample_strings: samples,
+          scanned_bytes: ranges.reduce((s, r) => s + (r[1] - r[0]), 0)
+        };
+      }
+
+      /* Institutional perceptually calm heatmap color ramp (NO neon) */
+      function heatmapColor(t) {
+        t = Math.max(0, Math.min(1, t));
+        const stops = [
+          [0.00, [15, 23, 42]],
+          [0.28, [30, 58, 95]],
+          [0.55, [44, 122, 123]],
+          [0.80, [217, 119, 6]],
+          [1.00, [254, 243, 199]]
+        ];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, c0] = stops[i];
+          const [t1, c1] = stops[i + 1];
+          if (t >= t0 && t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            return [
+              Math.round(c0[0] + (c1[0] - c0[0]) * u),
+              Math.round(c0[1] + (c1[1] - c0[1]) * u),
+              Math.round(c0[2] + (c1[2] - c0[2]) * u)
+            ];
+          }
+        }
+        return [254, 243, 199];
+      }
+
+      function noiseMapColor(t) {
+        t = Math.max(0, Math.min(1, t));
+        const stops = [
+          [0.00, [30, 58, 95]],
+          [0.35, [44, 122, 123]],
+          [0.70, [217, 119, 6]],
+          [1.00, [153, 27, 27]]
+        ];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, c0] = stops[i];
+          const [t1, c1] = stops[i + 1];
+          if (t >= t0 && t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            return [
+              Math.round(c0[0] + (c1[0] - c0[0]) * u),
+              Math.round(c0[1] + (c1[1] - c0[1]) * u),
+              Math.round(c0[2] + (c1[2] - c0[2]) * u)
+            ];
+          }
+        }
+        return [153, 27, 27];
+      }
+
+      /* =====================================================================
+       * TAB NAVIGATION & DROPZONE WIRING
+       * ===================================================================== */
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            const on = b.dataset.tab === target;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.toggle("active", p.id === "panel-" + target);
+          });
+        });
+      });
+
+      function bindDropZone(dropId, inputId, onFile) {
+        const drop = $(dropId);
+        const inp = $(inputId);
+        inp.addEventListener("change", () => {
+          if (inp.files && inp.files[0]) onFile(inp.files[0]);
+        });
+        ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => {
+          e.preventDefault();
+          drop.classList.add("drag");
+        }));
+        ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => {
+          e.preventDefault();
+          drop.classList.remove("drag");
+        }));
+        drop.addEventListener("drop", e => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) onFile(f);
+        });
+      }
+
+      bindDropZone("imgDrop", "imgInput", handleImageFile);
+      bindDropZone("vidDrop", "vidInput", handleVideoFile);
+      bindDropZone("audDrop", "audInput", handleAudioFile);
+
+      $("toolsFilter").addEventListener("input", () => {
+        const q = $("toolsFilter").value.trim().toLowerCase();
+        $("toolsTable").querySelectorAll("tbody tr").forEach(tr => {
+          tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+      });
+
+      /* Clear Session */
+      $("clearSessionBtn").addEventListener("click", () => {
+        stopAudioPlayback();
+        if (state.video.blobUrl) {
+          URL.revokeObjectURL(state.video.blobUrl);
+          state.video.blobUrl = null;
+        }
+        state.custody = null;
+        state.image = { rawBytes:null, fileName:null, workCanvas:null, workWidth:0, workHeight:0, origWidth:0, origHeight:0, report:null };
+        state.video = { rawBytes:null, blobUrl:null, fileName:null, report:null };
+        state.audio = { rawBytes:null, fileName:null, ctx:state.audio.ctx, decodedBuffer:null, reversedBuffer:null, monoSamples:null, sampleRate:0, duration:0, playing:false, speed:1, reverse:false, bandpass:false, notch50:false, notch60:false, sourceNode:null, startOffset:0, startedAtCtx:0, rafId:null, report:null };
+        $("custFileName").textContent = "No file loaded yet";
+        $("custFileMeta").textContent = "—";
+        $("custSha256").textContent = "—";
+        $("custTimestamp").textContent = "Read-only RAM copy only";
+        $("chainStatus").textContent = "Session cleared. Zero bytes retained.";
+        $("exportJsonBtn").disabled = true;
+        $("elaRecomputeBtn").disabled = true;
+        $("cloneRunBtn").disabled = true;
+        $("audPlayBtn").disabled = true;
+        $("audStopBtn").disabled = true;
+        $("imgStatus").textContent = "";
+        $("vidStatus").textContent = "";
+        $("audStatus").textContent = "";
+        $("imgMetaPlaceholder").classList.remove("hidden");
+        $("imgMetaResults").classList.add("hidden");
+        $("vidBoxPlaceholder").classList.remove("hidden");
+        $("vidBoxResults").classList.add("hidden");
+        $("vidCarvePlaceholder").classList.remove("hidden");
+        $("vidCarveResults").classList.add("hidden");
+        $("vidPlayer").classList.add("hidden");
+        $("vidPlayer").removeAttribute("src");
+        $("vidFramesGrid").innerHTML = "";
+        ["imgOrigCanvas","imgElaCanvas","imgNoiseResCanvas","imgNoiseMapCanvas","imgCloneCanvas","imgHistCanvas","imgGradCanvas","vidMadCanvas","vidNoiseCanvas","audWaveCanvas","audSpecCanvas","audEnfCanvas"].forEach(id => {
+          const c = $(id);
+          if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        });
+      });
+
+      /* Export JSON Report */
+      $("exportJsonBtn").addEventListener("click", () => {
+        if (!state.custody) return;
+        const payload = {
+          tool: "Venguard Jh Security — 3-Layer Digital Media Forensics Lab (Browser)",
+          version: "1.0.0",
+          creator: "Jaydip Hadiya",
+          zero_retention_mode: true,
+          exported_at_utc: new Date().toISOString(),
+          chain_of_custody: state.custody,
+          layer_1_image: state.image.report || null,
+          layer_2_video: state.video.report || null,
+          layer_3_audio: state.audio.report || null
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "venguard_3layer_forensics.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      /* =====================================================================
+       * LAYER 1: IMAGE FORENSICS LAB
+       * ===================================================================== */
+      function parseExifTiff(bytes, tiffOffset, maxLen) {
+        const result = { byteOrder: null, tags: [], hasThumbnail: false, hasGps: false };
+        if (tiffOffset + 8 > bytes.length) return result;
+        const end = Math.min(bytes.length, tiffOffset + maxLen);
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const order = readAscii(bytes, tiffOffset, 2);
+        const le = order === "II";
+        if (!le && order !== "MM") return result;
+        result.byteOrder = le ? "Little-Endian (II)" : "Big-Endian (MM)";
+        const magic = dv.getUint16(tiffOffset + 2, le);
+        if (magic !== 42) return result;
+
+        const TAG_NAMES = {
+          0x010F: "Make", 0x0110: "Model", 0x0112: "Orientation",
+          0x0131: "Software", 0x0132: "DateTime", 0x013B: "Artist",
+          0x8298: "Copyright", 0x8769: "ExifIFDPointer", 0x8825: "GPSInfoIFDPointer",
+          0x9003: "DateTimeOriginal", 0x9004: "DateTimeDigitized",
+          0xA002: "PixelXDimension", 0xA003: "PixelYDimension",
+          0xA420: "ImageUniqueID", 0xA431: "BodySerialNumber", 0xA434: "LensModel"
+        };
+        const TYPE_SIZE = { 1:1, 2:1, 3:2, 4:4, 5:8, 7:1, 9:4, 10:8 };
+
+        function readIfd(ifdRel, label) {
+          const pos = tiffOffset + ifdRel;
+          if (pos + 2 > end) return 0;
+          const count = dv.getUint16(pos, le);
+          if (count > 200) return 0;
+          for (let i = 0; i < count; i++) {
+            const ent = pos + 2 + i * 12;
+            if (ent + 12 > end) break;
+            const tag = dv.getUint16(ent, le);
+            const type = dv.getUint16(ent + 2, le);
+            const num = dv.getUint32(ent + 4, le);
+            const valField = ent + 8;
+            if (tag === 0x8825) result.hasGps = true;
+            if (tag === 0x8769) {
+              const subOff = dv.getUint32(valField, le);
+              readIfd(subOff, "ExifIFD");
+              continue;
+            }
+            const name = TAG_NAMES[tag];
+            if (!name) continue;
+            const unit = TYPE_SIZE[type] || 1;
+            const total = num * unit;
+            let val = "";
+            if (type === 2) {
+              const sOff = total <= 4 ? valField : tiffOffset + dv.getUint32(valField, le);
+              if (sOff >= tiffOffset && sOff + total <= end) {
+                val = readAscii(bytes, sOff, Math.min(total, 128)).replace(/\0+$/, "").trim();
+              }
+            } else if (type === 3 && num >= 1) {
+              val = String(dv.getUint16(valField, le));
+            } else if (type === 4 && num >= 1) {
+              val = String(dv.getUint32(valField, le));
+            } else if (type === 5 && num === 1) {
+              const rOff = tiffOffset + dv.getUint32(valField, le);
+              if (rOff + 8 <= end) {
+                const n = dv.getUint32(rOff, le);
+                const d = dv.getUint32(rOff + 4, le);
+                val = d ? (n / d).toFixed(2) : String(n);
+              }
+            }
+            if (val) result.tags.push({ tag: label + ":" + name, value: val });
+          }
+          const nextPtr = pos + 2 + count * 12;
+          if (nextPtr + 4 <= end) return dv.getUint32(nextPtr, le);
+          return 0;
+        }
+
+        const ifd0Off = dv.getUint32(tiffOffset + 4, le);
+        const ifd1Off = readIfd(ifd0Off, "IFD0");
+        if (ifd1Off > 0 && tiffOffset + ifd1Off + 2 <= end) result.hasThumbnail = true;
+        return result;
+      }
+
+      function parseJpegStructure(bytes) {
+        const markers = [];
+        const dqtTables = [];
+        let exif = { byteOrder: null, tags: [], hasThumbnail: false, hasGps: false };
+        let hasXmp = false, hasIptc = false, hasC2pa = false, hasIcc = false;
+        let sofInfo = null;
+        let trailingBytes = 0;
+
+        let i = 2;
+        markers.push({ name: "SOI", offset: 0, size: 2, detail: "Start of Image (FF D8)" });
+
+        while (i + 1 < bytes.length) {
+          if (bytes[i] !== 0xFF) { i++; continue; }
+          while (i < bytes.length && bytes[i] === 0xFF) i++;
+          if (i >= bytes.length) break;
+          const m = bytes[i];
+          const mStart = i - 1;
+          i++;
+
+          if (m === 0xD9) {
+            markers.push({ name: "EOI", offset: mStart, size: 2, detail: "End of Image (FF D9)" });
+            trailingBytes = Math.max(0, bytes.length - (mStart + 2));
+            break;
+          }
+          if (m === 0x00 || (m >= 0xD0 && m <= 0xD7)) continue;
+          if (i + 2 > bytes.length) break;
+          const segLen = (bytes[i] << 8) | bytes[i + 1];
+          const payloadStart = i + 2;
+          const payloadLen = Math.max(0, segLen - 2);
+          let name = "FF" + m.toString(16).toUpperCase().padStart(2, "0");
+          let detail = "";
+
+          if (m === 0xE0) {
+            name = "APP0 (JFIF)";
+            detail = readAscii(bytes, payloadStart, Math.min(5, payloadLen)).replace(/\0/g, "");
+          } else if (m === 0xE1) {
+            const head = readAscii(bytes, payloadStart, Math.min(29, payloadLen));
+            if (head.startsWith("Exif")) {
+              name = "APP1 (EXIF)";
+              exif = parseExifTiff(bytes, payloadStart + 6, Math.max(0, payloadLen - 6));
+              detail = exif.tags.length + " tags · " + (exif.byteOrder || "TIFF");
+            } else if (head.includes("ns.adobe.com/xap")) {
+              name = "APP1 (XMP)";
+              hasXmp = true;
+              const xmpTxt = readAscii(bytes, payloadStart, Math.min(payloadLen, 4000));
+              if (/c2pa|trainedAlgorithmicMedia/i.test(xmpTxt)) hasC2pa = true;
+              detail = "Adobe XMP XML packet";
+            } else {
+              name = "APP1";
+              detail = head.slice(0, 20);
+            }
+          } else if (m === 0xE2) {
+            const head = readAscii(bytes, payloadStart, Math.min(14, payloadLen));
+            name = head.startsWith("ICC_PROFILE") ? "APP2 (ICC)" : "APP2";
+            if (head.startsWith("ICC_PROFILE")) hasIcc = true;
+            detail = head.slice(0, 16);
+          } else if (m === 0xEB) {
+            name = "APP11 (JUMBF/C2PA)";
+            hasC2pa = true;
+            detail = "C2PA Content Credentials container";
+          } else if (m === 0xED) {
+            name = "APP13 (IPTC)";
+            hasIptc = true;
+            detail = "Photoshop / IPTC resource block";
+          } else if (m === 0xEE) {
+            name = "APP14 (Adobe)";
+            detail = "Adobe color transform header";
+          } else if (m >= 0xE0 && m <= 0xEF) {
+            name = "APP" + (m - 0xE0);
+            detail = "Application metadata segment";
+          } else if (m === 0xDB) {
+            name = "DQT";
+            let p = payloadStart;
+            const pEnd = Math.min(bytes.length, payloadStart + payloadLen);
+            const tableIds = [];
+            while (p < pEnd) {
+              const info = bytes[p++];
+              const prec = (info >> 4) & 0x0F;
+              const id = info & 0x0F;
+              const elemSize = prec === 0 ? 1 : 2;
+              const vals = [];
+              for (let k = 0; k < 64 && p + elemSize <= pEnd; k++) {
+                vals.push(prec === 0 ? bytes[p] : ((bytes[p] << 8) | bytes[p + 1]));
+                p += elemSize;
+              }
+              if (vals.length === 64) {
+                const avg = vals.reduce((a, b) => a + b, 0) / 64;
+                dqtTables.push({ id, precision: prec === 0 ? "8-bit" : "16-bit", mean: Number(avg.toFixed(2)), values: vals });
+                tableIds.push("T" + id + "(avg=" + avg.toFixed(1) + ")");
+              }
+            }
+            detail = "Quantization tables: " + (tableIds.join(", ") || "parsed");
+          } else if (m === 0xC4) {
+            name = "DHT";
+            detail = "Huffman coding table";
+          } else if (m === 0xC0 || m === 0xC2) {
+            name = m === 0xC0 ? "SOF0 (Baseline)" : "SOF2 (Progressive)";
+            if (payloadLen >= 6) {
+              const h = (bytes[payloadStart + 1] << 8) | bytes[payloadStart + 2];
+              const w = (bytes[payloadStart + 3] << 8) | bytes[payloadStart + 4];
+              const comps = bytes[payloadStart + 5];
+              sofInfo = { width: w, height: h, components: comps };
+              detail = w + "×" + h + ", " + comps + " ch";
+            }
+          } else if (m === 0xFE) {
+            name = "COM";
+            detail = readAscii(bytes, payloadStart, Math.min(payloadLen, 48));
+          } else if (m === 0xDA) {
+            name = "SOS";
+            detail = "Start of Scan (compressed image bitstream)";
+            markers.push({ name, offset: mStart, size: segLen + 2, detail });
+            // Scan backwards/forwards for last EOI
+            for (let k = bytes.length - 2; k > payloadStart; k--) {
+              if (bytes[k] === 0xFF && bytes[k + 1] === 0xD9) {
+                markers.push({ name: "EOI", offset: k, size: 2, detail: "End of Image (FF D9)" });
+                trailingBytes = Math.max(0, bytes.length - (k + 2));
+                break;
+              }
+            }
+            break;
+          }
+
+          markers.push({ name, offset: mStart, size: segLen + 2, detail });
+          i = payloadStart + payloadLen;
+        }
+        return { format: "JPEG", markers, dqtTables, exif, hasXmp, hasIptc, hasC2pa, hasIcc, sofInfo, trailingBytes };
+      }
+
+      function parsePngStructure(bytes) {
+        const markers = [];
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let hasXmp = false, hasC2pa = false, hasIcc = false;
+        let exif = { byteOrder: null, tags: [], hasThumbnail: false, hasGps: false };
+        let trailingBytes = 0;
+        let off = 8;
+        while (off + 12 <= bytes.length) {
+          const len = dv.getUint32(off, false);
+          const type = readAscii(bytes, off + 4, 4);
+          let detail = "";
+          if (type === "IHDR" && len >= 13) {
+            const w = dv.getUint32(off + 8, false);
+            const h = dv.getUint32(off + 12, false);
+            detail = w + "×" + h + ", depth=" + bytes[off + 16];
+          } else if (type === "iCCP") {
+            hasIcc = true; detail = "Embedded ICC profile";
+          } else if (type === "caBX") {
+            hasC2pa = true; detail = "C2PA Content Credentials chunk";
+          } else if (type === "eXIf") {
+            exif = parseExifTiff(bytes, off + 8, len);
+            detail = exif.tags.length + " EXIF tags";
+          } else if (type === "tEXt" || type === "iTXt" || type === "zTXt") {
+            const preview = readAscii(bytes, off + 8, Math.min(len, 60));
+            if (/xmp/i.test(preview)) hasXmp = true;
+            if (/c2pa|trainedAlgorithmicMedia/i.test(preview)) hasC2pa = true;
+            detail = preview;
+          }
+          markers.push({ name: type, offset: off, size: len + 12, detail });
+          off += 12 + len;
+          if (type === "IEND") {
+            trailingBytes = Math.max(0, bytes.length - off);
+            break;
+          }
+        }
+        return { format: "PNG", markers, dqtTables: [], exif, hasXmp, hasIptc: false, hasC2pa, hasIcc, sofInfo: null, trailingBytes };
+      }
+
+      function parseWebpStructure(bytes) {
+        const markers = [];
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let hasXmp = false, hasIcc = false, hasC2pa = false;
+        let exif = { byteOrder: null, tags: [], hasThumbnail: false, hasGps: false };
+        let off = 12;
+        while (off + 8 <= bytes.length) {
+          const id = readAscii(bytes, off, 4);
+          const sz = dv.getUint32(off + 4, true);
+          let detail = "";
+          if (id === "EXIF") {
+            const skip = readAscii(bytes, off + 8, 4) === "Exif" ? 6 : 0;
+            exif = parseExifTiff(bytes, off + 8 + skip, Math.max(0, sz - skip));
+            detail = exif.tags.length + " EXIF tags";
+          } else if (id === "XMP ") {
+            hasXmp = true; detail = "XMP XML metadata";
+            if (/c2pa/i.test(readAscii(bytes, off + 8, Math.min(sz, 3000)))) hasC2pa = true;
+          } else if (id === "ICCP") {
+            hasIcc = true; detail = "ICC color profile";
+          } else if (id === "VP8X") {
+            detail = "Extended WebP feature header";
+          }
+          markers.push({ name: id.trim(), offset: off, size: sz + 8, detail });
+          off += 8 + sz + (sz % 2);
+        }
+        return { format: "WebP", markers, dqtTables: [], exif, hasXmp, hasIptc: false, hasC2pa, hasIcc, sofInfo: null, trailingBytes: 0 };
+      }
+
+      function inspectImageBinary(bytes) {
+        let parsed;
+        if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) parsed = parseJpegStructure(bytes);
+        else if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) parsed = parsePngStructure(bytes);
+        else if (bytes.length >= 12 && readAscii(bytes, 0, 4) === "RIFF" && readAscii(bytes, 8, 4) === "WEBP") parsed = parseWebpStructure(bytes);
+        else parsed = { format: "Other", markers: [], dqtTables: [], exif: { byteOrder:null, tags:[], hasThumbnail:false, hasGps:false }, hasXmp:false, hasIptc:false, hasC2pa:false, hasIcc:false, sofInfo:null, trailingBytes:0 };
+
+        const carved = scanStringsAndSignatures(bytes, 4 * 1024 * 1024, 512 * 1024);
+        if (carved.signatures.some(s => s.term === "c2pa" || s.term === "jumb" || s.term === "trainedalgorithmicmedia")) {
+          parsed.hasC2pa = true;
+        }
+        return { ...parsed, carved };
+      }
+
+      function renderImageMeta(meta) {
+        $("imgMetaPlaceholder").classList.add("hidden");
+        $("imgMetaResults").classList.remove("hidden");
+
+        $("imgMetaKpis").innerHTML = [
+          ["Container Format", meta.format, meta.markers.length + " markers/chunks"],
+          ["EXIF Tags", String(meta.exif.tags.length), meta.exif.hasThumbnail ? "Embedded thumb YES" : "No thumb flag"],
+          ["XMP / IPTC / ICC", (meta.hasXmp ? "XMP " : "") + (meta.hasIptc ? "IPTC " : "") + (meta.hasIcc ? "ICC" : "") || "None", meta.exif.hasGps ? "GPS IFD present" : "No GPS IFD"],
+          ["C2PA / AI Flag", meta.hasC2pa ? "Detected" : "Not found", meta.carved.signatures.length + " sig term(s)"],
+          ["Trailing Bytes", meta.trailingBytes > 0 ? fmtBytes(meta.trailingBytes) : "0 B", meta.trailingBytes > 0 ? "Appended past EOF!" : "Clean container end"]
+        ].map(([k, v, s]) => `<div class="kpi"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div><div class="s">${escapeHtml(s)}</div></div>`).join("");
+
+        $("imgMarkersBody").innerHTML = meta.markers.length
+          ? meta.markers.slice(0, 120).map(m => `<tr><td><code>${escapeHtml(m.name)}</code></td><td>${escapeHtml(fmtHex(m.offset, 6))}</td><td>${escapeHtml(m.size)}</td><td>${escapeHtml(m.detail)}</td></tr>`).join("")
+          : `<tr><td colspan="4" style="color:var(--muted);">No structured JPEG/PNG/WebP markers parsed.</td></tr>`;
+
+        $("imgExifBody").innerHTML = meta.exif.tags.length
+          ? meta.exif.tags.map(t => `<tr><td><code>${escapeHtml(t.tag)}</code></td><td>${escapeHtml(t.value)}</td></tr>`).join("")
+          : `<tr><td colspan="2" style="color:var(--muted);">No standard IFD0/ExifIFD tags found (metadata may be stripped or absent).</td></tr>`;
+
+        $("imgSigChips").innerHTML = meta.carved.signatures.length
+          ? meta.carved.signatures.map(s => `<span class="chip flag">${escapeHtml(s.term)} @ ${escapeHtml(fmtHex(s.offset, 5))}</span>`).join("")
+          : `<span class="chip">No known editing/AI tool signatures matched</span>`;
+
+        if (meta.dqtTables.length) {
+          $("imgDqtSection").classList.remove("hidden");
+          $("imgDqtContainer").innerHTML = meta.dqtTables.map(t => {
+            const rows = [];
+            for (let r = 0; r < 8; r++) {
+              rows.push(t.values.slice(r * 8, r * 8 + 8).map(v => String(v).padStart(3, " ")).join(" "));
+            }
+            return `<div><div style="font-size:0.78rem;font-weight:650;color:var(--primary);">Table #${t.id} (${t.precision} · avg=${t.mean})</div><pre class="dqt-grid">${escapeHtml(rows.join("\n"))}</pre></div>`;
+          }).join("");
+        } else {
+          $("imgDqtSection").classList.add("hidden");
+        }
+
+        $("imgStringsPre").textContent = meta.carved.sample_strings.length
+          ? meta.carved.sample_strings.join("\n")
+          : "(No printable ASCII metadata strings extracted)";
+      }
+
+      async function decodeImageToCanvas(rawBytes, mimeType) {
+        const blob = new Blob([rawBytes], { type: mimeType || "image/jpeg" });
+        const url = URL.createObjectURL(blob);
+        try {
+          const img = new Image();
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error("Browser could not decode this image format."));
+            img.src = url;
+          });
+          const maxSide = 720;
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(16, Math.round(img.naturalWidth * scale));
+          const h = Math.max(16, Math.round(img.naturalHeight * scale));
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, w, h);
+          return { canvas: c, width: w, height: h, origWidth: img.naturalWidth, origHeight: img.naturalHeight };
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function runElaAnalysis() {
+        const wc = state.image.workCanvas;
+        if (!wc) return null;
+        const quality = parseInt($("elaQuality").value, 10) || 90;
+        const gain = parseInt($("elaGain").value, 10) || 16;
+        $("elaQualityVal").textContent = quality + "%";
+        $("elaGainVal").textContent = gain + "×";
+        $("elaSubtitle").textContent = "Q=" + quality + "% · " + gain + "×";
+
+        const w = wc.width, h = wc.height;
+        const origCtx = wc.getContext("2d", { willReadFrequently: true });
+        const origData = origCtx.getImageData(0, 0, w, h).data;
+
+        const dataUrl = wc.toDataURL("image/jpeg", quality / 100);
+        const reImg = new Image();
+        await new Promise((res, rej) => { reImg.onload = res; reImg.onerror = rej; reImg.src = dataUrl; });
+        const tmp = document.createElement("canvas");
+        tmp.width = w; tmp.height = h;
+        const tCtx = tmp.getContext("2d", { willReadFrequently: true });
+        tCtx.drawImage(reImg, 0, 0, w, h);
+        const reData = tCtx.getImageData(0, 0, w, h).data;
+
+        const elaCanvas = $("imgElaCanvas");
+        elaCanvas.width = w; elaCanvas.height = h;
+        const eCtx = elaCanvas.getContext("2d");
+        const outImg = eCtx.createImageData(w, h);
+        const out = outImg.data;
+
+        let sum = 0, sumSq = 0, maxErr = 0;
+        const nPx = w * h;
+        const tileSums = new Float64Array(64);
+        const tileCnts = new Uint32Array(64);
+
+        for (let y = 0; y < h; y++) {
+          const ty = Math.min(7, Math.floor((y * 8) / h));
+          for (let x = 0; x < w; x++) {
+            const p = (y * w + x) * 4;
+            const dr = Math.abs(origData[p] - reData[p]);
+            const dg = Math.abs(origData[p + 1] - reData[p + 1]);
+            const db = Math.abs(origData[p + 2] - reData[p + 2]);
+            const err = (dr + dg + db) / 3;
+            sum += err;
+            sumSq += err * err;
+            if (err > maxErr) maxErr = err;
+            const tx = Math.min(7, Math.floor((x * 8) / w));
+            const ti = ty * 8 + tx;
+            tileSums[ti] += err;
+            tileCnts[ti]++;
+
+            out[p] = Math.min(255, Math.round(dr * gain));
+            out[p + 1] = Math.min(255, Math.round(dg * gain));
+            out[p + 2] = Math.min(255, Math.round(db * gain));
+            out[p + 3] = 255;
+          }
+        }
+        eCtx.putImageData(outImg, 0, 0);
+
+        const mean = sum / nPx;
+        const std = Math.sqrt(Math.max(0, sumSq / nPx - mean * mean));
+        const tileMeans = [];
+        for (let i = 0; i < 64; i++) {
+          if (tileCnts[i] > 0) tileMeans.push(tileSums[i] / tileCnts[i]);
+        }
+        const tMean = tileMeans.reduce((a, b) => a + b, 0) / tileMeans.length;
+        const tVar = tileMeans.reduce((a, b) => a + (b - tMean) * (b - tMean), 0) / tileMeans.length;
+        const tStd = Math.sqrt(tVar);
+        const outliers = tileMeans.filter(v => tStd > 0.1 && Math.abs(v - tMean) > 1.8 * tStd).length;
+
+        $("elaMean").textContent = mean.toFixed(2);
+        $("elaMax").textContent = maxErr.toFixed(1);
+        $("elaStd").textContent = std.toFixed(2);
+        $("elaTileVar").textContent = tVar.toFixed(2);
+        $("elaOutliers").textContent = outliers + " / 64";
+
+        return { quality, gain, mean: Number(mean.toFixed(3)), max: Number(maxErr.toFixed(2)), std: Number(std.toFixed(3)), tile_variance: Number(tVar.toFixed(3)), outlier_tiles: outliers };
+      }
+
+      function computeLuminance(rgba, w, h) {
+        const y = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          const p = i * 4;
+          y[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
+        }
+        return y;
+      }
+
+      function computeHighPassResidual(luma, w, h) {
+        const res = new Float32Array(w * h);
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            const blur = (
+              luma[idx - w - 1] + luma[idx - w] + luma[idx - w + 1] +
+              luma[idx - 1] + luma[idx] + luma[idx + 1] +
+              luma[idx + w - 1] + luma[idx + w] + luma[idx + w + 1]
+            ) / 9;
+            res[idx] = luma[idx] - blur;
+          }
+        }
+        return res;
+      }
+
+      function runNoiseResidualAnalysis() {
+        const wc = state.image.workCanvas;
+        if (!wc) return null;
+        const w = wc.width, h = wc.height;
+        const rgba = wc.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const luma = computeLuminance(rgba, w, h);
+        const res = computeHighPassResidual(luma, w, h);
+
+        // Residual visual canvas
+        const rCanvas = $("imgNoiseResCanvas");
+        rCanvas.width = w; rCanvas.height = h;
+        const rCtx = rCanvas.getContext("2d");
+        const rImg = rCtx.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) {
+          const v = Math.max(0, Math.min(255, Math.round(128 + res[i] * 8)));
+          const p = i * 4;
+          rImg.data[p] = v; rImg.data[p + 1] = v; rImg.data[p + 2] = v; rImg.data[p + 3] = 255;
+        }
+        rCtx.putImageData(rImg, 0, 0);
+
+        // 8x8 tile variance map
+        const tileVars = new Float64Array(64);
+        for (let ty = 0; ty < 8; ty++) {
+          const y0 = Math.floor((ty * h) / 8), y1 = Math.floor(((ty + 1) * h) / 8);
+          for (let tx = 0; tx < 8; tx++) {
+            const x0 = Math.floor((tx * w) / 8), x1 = Math.floor(((tx + 1) * w) / 8);
+            let s = 0, sq = 0, n = 0;
+            for (let y = y0; y < y1; y++) {
+              for (let x = x0; x < x1; x++) {
+                const val = res[y * w + x];
+                s += val; sq += val * val; n++;
+              }
+            }
+            const m = n ? s / n : 0;
+            tileVars[ty * 8 + tx] = n ? Math.max(0, sq / n - m * m) : 0;
+          }
+        }
+        const arr = Array.from(tileVars);
+        const mean = arr.reduce((a, b) => a + b, 0) / 64;
+        const std = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / 64);
+        const cv = mean > 1e-6 ? std / mean : 0;
+        const minV = Math.min(...arr);
+        const maxV = Math.max(...arr);
+        let outliers = 0;
+
+        const mCanvas = $("imgNoiseMapCanvas");
+        mCanvas.width = w; mCanvas.height = h;
+        const mCtx = mCanvas.getContext("2d");
+        const span = Math.max(1e-6, maxV - minV);
+        for (let ty = 0; ty < 8; ty++) {
+          const y0 = Math.floor((ty * h) / 8), y1 = Math.floor(((ty + 1) * h) / 8);
+          for (let tx = 0; tx < 8; tx++) {
+            const x0 = Math.floor((tx * w) / 8), x1 = Math.floor(((tx + 1) * w) / 8);
+            const v = tileVars[ty * 8 + tx];
+            const norm = (v - minV) / span;
+            const [r, g, b] = noiseMapColor(norm);
+            mCtx.fillStyle = `rgb(${r},${g},${b})`;
+            mCtx.fillRect(x0, y0, x1 - x0, y1 - y0);
+            mCtx.strokeStyle = "rgba(255,255,255,0.28)";
+            mCtx.lineWidth = 1;
+            mCtx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+            const z = std > 1e-6 ? Math.abs(v - mean) / std : 0;
+            if (z >= 1.8) {
+              outliers++;
+              mCtx.strokeStyle = "#ffffff";
+              mCtx.lineWidth = 2;
+              mCtx.strokeRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4);
+            }
+          }
+        }
+
+        $("noiseMean").textContent = mean.toFixed(2);
+        $("noiseStd").textContent = std.toFixed(2);
+        $("noiseCv").textContent = cv.toFixed(3);
+        $("noiseMinMax").textContent = minV.toFixed(1) + " / " + maxV.toFixed(1);
+        $("noiseOutliers").textContent = outliers + " / 64";
+
+        return {
+          mean_tile_variance: Number(mean.toFixed(3)),
+          std_tile_variance: Number(std.toFixed(3)),
+          anomaly_cv: Number(cv.toFixed(4)),
+          min_tile_variance: Number(minV.toFixed(3)),
+          max_tile_variance: Number(maxV.toFixed(3)),
+          outlier_tiles: outliers
+        };
+      }
+
+      function runCloneMatcher() {
+        const wc = state.image.workCanvas;
+        if (!wc) return null;
+        const minDist = parseInt($("cloneMinDist").value, 10) || 16;
+        const minStd = parseInt($("cloneMinVar").value, 10) || 10;
+        $("cloneMinDistVal").textContent = minDist;
+        $("cloneMinVarVal").textContent = minStd;
+
+        const maxSide = 224;
+        const scale = Math.min(1, maxSide / Math.max(wc.width, wc.height));
+        const sw = Math.max(24, Math.round(wc.width * scale));
+        const sh = Math.max(24, Math.round(wc.height * scale));
+        const tmp = document.createElement("canvas");
+        tmp.width = sw; tmp.height = sh;
+        const tCtx = tmp.getContext("2d", { willReadFrequently: true });
+        tCtx.drawImage(wc, 0, 0, sw, sh);
+        const rgba = tCtx.getImageData(0, 0, sw, sh).data;
+        const luma = computeLuminance(rgba, sw, sh);
+
+        const buckets = new Map();
+        let indexed = 0;
+
+        for (let y = 0; y <= sh - 8; y += 4) {
+          for (let x = 0; x <= sw - 8; x += 4) {
+            let s = 0, sq = 0;
+            const cells = new Float32Array(16);
+            for (let by = 0; by < 4; by++) {
+              for (let bx = 0; bx < 4; bx++) {
+                const px0 = (y + by * 2) * sw + (x + bx * 2);
+                const px1 = px0 + sw;
+                const avg = (luma[px0] + luma[px0 + 1] + luma[px1] + luma[px1 + 1]) * 0.25;
+                cells[by * 4 + bx] = avg;
+                s += avg; sq += avg * avg;
+              }
+            }
+            const mean = s / 16;
+            const std = Math.sqrt(Math.max(0, sq / 16 - mean * mean));
+            if (std < minStd) continue;
+            // Zero-mean quantized descriptor for illumination-tolerant copy-move bucketing
+            let key = "";
+            for (let k = 0; k < 16; k++) {
+              const q = Math.round(((cells[k] - mean) / std) * 1.5);
+              key += Math.max(-4, Math.min(4, q)) + ",";
+            }
+            const b = { x, y, mean, cells };
+            let arr = buckets.get(key);
+            if (!arr) { arr = []; buckets.set(key, arr); }
+            if (arr.length < 18) arr.push(b);
+            indexed++;
+          }
+        }
+
+        const shiftMap = new Map();
+        const pairs = [];
+        for (const arr of buckets.values()) {
+          if (arr.length < 2) continue;
+          for (let i = 0; i < arr.length; i++) {
+            for (let j = i + 1; j < arr.length; j++) {
+              const a = arr[i], b = arr[j];
+              let dx = b.x - a.x, dy = b.y - a.y;
+              if (Math.hypot(dx, dy) < minDist) continue;
+              // Exact mean & cell MAD guard
+              let mad = 0;
+              for (let k = 0; k < 16; k++) mad += Math.abs(a.cells[k] - b.cells[k]);
+              mad /= 16;
+              if (mad > 10) continue;
+              if (dx < 0 || (dx === 0 && dy < 0)) { dx = -dx; dy = -dy; }
+              const sKey = Math.round(dx / 4) * 4 + ":" + Math.round(dy / 4) * 4;
+              const pair = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, dx, dy, mad };
+              pairs.push(pair);
+              let cl = shiftMap.get(sKey);
+              if (!cl) { cl = []; shiftMap.set(sKey, cl); }
+              cl.push(pair);
+            }
+          }
+        }
+
+        const clusters = Array.from(shiftMap.entries())
+          .filter(([, list]) => list.length >= 3)
+          .sort((a, b) => b[1].length - a[1].length);
+
+        const cCanvas = $("imgCloneCanvas");
+        cCanvas.width = wc.width; cCanvas.height = wc.height;
+        const ctx = cCanvas.getContext("2d");
+        ctx.drawImage(wc, 0, 0);
+        ctx.fillStyle = "rgba(15,23,42,0.28)";
+        ctx.fillRect(0, 0, wc.width, wc.height);
+
+        const inv = 1 / scale;
+        const colors = ["#d97706", "#1e3a5f", "#047857", "#b91c1c"];
+        clusters.slice(0, 4).forEach(([, list], cIdx) => {
+          const col = colors[cIdx % colors.length];
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          list.slice(0, 25).forEach(p => {
+            const x1 = (p.x1 + 4) * inv, y1 = (p.y1 + 4) * inv;
+            const x2 = (p.x2 + 4) * inv, y2 = (p.y2 + 4) * inv;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.globalAlpha = 0.9;
+            ctx.strokeRect(p.x1 * inv, p.y1 * inv, 8 * inv, 8 * inv);
+            ctx.strokeRect(p.x2 * inv, p.y2 * inv, 8 * inv, 8 * inv);
+          });
+          ctx.globalAlpha = 1;
+        });
+
+        $("cloneBlocks").textContent = String(indexed);
+        $("clonePairs").textContent = String(pairs.length);
+        $("cloneClusters").textContent = String(clusters.length);
+        $("cloneTopShift").textContent = clusters.length ? clusters[0][0].replace(":", ", ") + " px (" + clusters[0][1].length + ")" : "None";
+
+        return {
+          blocks_indexed: indexed,
+          candidate_pairs: pairs.length,
+          shift_clusters: clusters.length,
+          top_clusters: clusters.slice(0, 5).map(([k, list]) => ({ shift_px: k, pair_count: list.length }))
+        };
+      }
+
+      function runHistogramAndGradient() {
+        const wc = state.image.workCanvas;
+        if (!wc) return null;
+        const w = wc.width, h = wc.height;
+        const rgba = wc.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const n = w * h;
+        const rH = new Uint32Array(256), gH = new Uint32Array(256), bH = new Uint32Array(256), yH = new Uint32Array(256);
+        const luma = new Float32Array(n);
+        let sumY = 0, sqY = 0, lowClip = 0, highClip = 0;
+
+        for (let i = 0; i < n; i++) {
+          const p = i * 4;
+          const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+          const y = 0.299 * r + 0.587 * g + 0.114 * b;
+          const yi = Math.max(0, Math.min(255, Math.round(y)));
+          rH[r]++; gH[g]++; bH[b]++; yH[yi]++;
+          luma[i] = y;
+          sumY += y; sqY += y * y;
+          if (yi === 0) lowClip++;
+          if (yi === 255) highClip++;
+        }
+        const meanY = sumY / n;
+        const stdY = Math.sqrt(Math.max(0, sqY / n - meanY * meanY));
+
+        // Sobel gradient histogram (0..63 bins covering 0..512)
+        const gBins = new Uint32Array(64);
+        let gradSum = 0, abruptCnt = 0, gTotal = 0;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            const gx = -luma[idx - w - 1] + luma[idx - w + 1] - 2 * luma[idx - 1] + 2 * luma[idx + 1] - luma[idx + w - 1] + luma[idx + w + 1];
+            const gy = -luma[idx - w - 1] - 2 * luma[idx - w] - luma[idx - w + 1] + luma[idx + w - 1] + 2 * luma[idx + w] + luma[idx + w + 1];
+            const mag = Math.hypot(gx, gy);
+            gradSum += mag;
+            if (mag > 120) abruptCnt++;
+            gBins[Math.min(63, Math.floor(mag / 8))]++;
+            gTotal++;
+          }
+        }
+        const gradMean = gTotal ? gradSum / gTotal : 0;
+        const edgeRatio = gTotal ? (abruptCnt / gTotal) * 100 : 0;
+
+        $("histMean").textContent = meanY.toFixed(1);
+        $("histStd").textContent = stdY.toFixed(1);
+        $("histLowClip").textContent = ((lowClip / n) * 100).toFixed(2) + "%";
+        $("histHighClip").textContent = ((highClip / n) * 100).toFixed(2) + "%";
+        $("histGradMean").textContent = gradMean.toFixed(1);
+        $("histEdgeRatio").textContent = edgeRatio.toFixed(2) + "%";
+
+        // Draw RGB + Luma histogram
+        const hc = $("imgHistCanvas");
+        const hctx = hc.getContext("2d");
+        const W = hc.width, H = hc.height;
+        hctx.clearRect(0, 0, W, H);
+        hctx.fillStyle = "#ffffff";
+        hctx.fillRect(0, 0, W, H);
+        const padL = 36, padR = 14, padT = 14, padB = 26;
+        const pW = W - padL - padR, pH = H - padT - padB;
+        let maxC = 1;
+        for (let i = 0; i < 256; i++) maxC = Math.max(maxC, rH[i], gH[i], bH[i], yH[i]);
+        hctx.strokeStyle = "#e2e6ec";
+        hctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const yy = padT + (pH * i) / 4;
+          hctx.beginPath(); hctx.moveTo(padL, yy); hctx.lineTo(W - padR, yy); hctx.stroke();
+        }
+        const drawCurve = (arr, color, fillAlpha) => {
+          hctx.beginPath();
+          hctx.moveTo(padL, padT + pH);
+          for (let i = 0; i < 256; i++) {
+            const x = padL + (i / 255) * pW;
+            const y = padT + pH - (arr[i] / maxC) * pH;
+            hctx.lineTo(x, y);
+          }
+          hctx.lineTo(padL + pW, padT + pH);
+          hctx.closePath();
+          if (fillAlpha) {
+            hctx.fillStyle = fillAlpha;
+            hctx.fill();
+          }
+          hctx.strokeStyle = color;
+          hctx.lineWidth = 1.4;
+          hctx.stroke();
+        };
+        drawCurve(yH, "#1e3a5f", "rgba(30,58,95,0.12)");
+        drawCurve(rH, "#b91c1c", "rgba(185,28,28,0.06)");
+        drawCurve(gH, "#047857", "rgba(4,120,87,0.06)");
+        drawCurve(bH, "#2563eb", "rgba(37,99,235,0.06)");
+        hctx.fillStyle = "#64748b";
+        hctx.font = "11px sans-serif";
+        [0, 64, 128, 192, 255].forEach(v => {
+          const x = padL + (v / 255) * pW;
+          hctx.fillText(String(v), x - 8, H - 8);
+        });
+
+        // Draw Sobel gradient distribution
+        const gc = $("imgGradCanvas");
+        const gctx = gc.getContext("2d");
+        gctx.clearRect(0, 0, gc.width, gc.height);
+        gctx.fillStyle = "#ffffff";
+        gctx.fillRect(0, 0, gc.width, gc.height);
+        const gw = gc.width - padL - padR, gh = gc.height - padT - padB;
+        const maxG = Math.max(1, ...Array.from(gBins));
+        gctx.strokeStyle = "#e2e6ec";
+        for (let i = 0; i <= 4; i++) {
+          const yy = padT + (gh * i) / 4;
+          gctx.beginPath(); gctx.moveTo(padL, yy); gctx.lineTo(gc.width - padR, yy); gctx.stroke();
+        }
+        const bw = gw / 64;
+        for (let i = 0; i < 64; i++) {
+          const bh = (Math.log1p(gBins[i]) / Math.log1p(maxG)) * gh;
+          gctx.fillStyle = i >= 15 ? "#b45309" : "#1e3a5f";
+          gctx.fillRect(padL + i * bw, padT + gh - bh, Math.max(1, bw - 1), bh);
+        }
+        gctx.fillStyle = "#64748b";
+        gctx.font = "11px sans-serif";
+        [0, 128, 256, 384, 512].forEach((v, idx) => {
+          const x = padL + (idx / 4) * gw;
+          gctx.fillText(String(v), x - 10, gc.height - 8);
+        });
+        gctx.fillText("log scale", padL + 4, padT + 11);
+
+        return {
+          mean_luma: Number(meanY.toFixed(2)),
+          std_luma: Number(stdY.toFixed(2)),
+          shadow_clip_pct: Number(((lowClip / n) * 100).toFixed(3)),
+          highlight_clip_pct: Number(((highClip / n) * 100).toFixed(3)),
+          mean_sobel_gradient: Number(gradMean.toFixed(2)),
+          abrupt_edge_ratio_pct: Number(edgeRatio.toFixed(3))
+        };
+      }
+
+      async function handleImageFile(file) {
+        $("imgDropLabel").textContent = file.name + " (" + fmtBytes(file.size) + ")";
+        $("imgStatus").textContent = "Step 1/5: Computing SHA-256 on raw bytes before decoding…";
+        try {
+          const rawBytes = await computeSha256First(file, "image");
+          state.image.rawBytes = rawBytes;
+          state.image.fileName = file.name;
+
+          $("imgStatus").textContent = "Step 2/5: Inspecting binary headers, EXIF/XMP/C2PA/DQT & carving strings…";
+          const meta = inspectImageBinary(rawBytes);
+          renderImageMeta(meta);
+
+          $("imgStatus").textContent = "Step 3/5: Decoding image copy to canvas…";
+          const decoded = await decodeImageToCanvas(rawBytes, file.type);
+          state.image.workCanvas = decoded.canvas;
+          state.image.workWidth = decoded.width;
+          state.image.workHeight = decoded.height;
+          state.image.origWidth = decoded.origWidth;
+          state.image.origHeight = decoded.origHeight;
+          $("imgOrigDims").textContent = decoded.origWidth + "×" + decoded.origHeight + " (work " + decoded.width + "×" + decoded.height + ")";
+          const oc = $("imgOrigCanvas");
+          oc.width = decoded.width; oc.height = decoded.height;
+          oc.getContext("2d").drawImage(decoded.canvas, 0, 0);
+
+          $("elaRecomputeBtn").disabled = false;
+          $("cloneRunBtn").disabled = false;
+
+          $("imgStatus").textContent = "Step 4/5: Running ELA, Noise/PRNU variance map & Clone matcher…";
+          const ela = await runElaAnalysis();
+          const noise = runNoiseResidualAnalysis();
+          const clones = runCloneMatcher();
+          const hist = runHistogramAndGradient();
+
+          state.image.report = {
+            format: meta.format,
+            original_dimensions: [decoded.origWidth, decoded.origHeight],
+            marker_count: meta.markers.length,
+            exif_tag_count: meta.exif.tags.length,
+            exif_tags: meta.exif.tags,
+            has_thumbnail: meta.exif.hasThumbnail,
+            has_gps_ifd: meta.exif.hasGps,
+            has_xmp: meta.hasXmp,
+            has_iptc: meta.hasIptc,
+            has_icc: meta.hasIcc,
+            has_c2pa_signal: meta.hasC2pa,
+            dqt_table_count: meta.dqtTables.length,
+            dqt_means: meta.dqtTables.map(t => ({ id: t.id, precision: t.precision, mean: t.mean })),
+            trailing_bytes: meta.trailingBytes,
+            carved_signatures: meta.carved.signatures,
+            ela,
+            noise_residual: noise,
+            copy_move_clone: clones,
+            histogram_gradient: hist
+          };
+          $("imgStatus").textContent = "Layer 1 image forensics complete. SHA-256 verified first before decoding.";
+        } catch (err) {
+          $("imgStatus").textContent = "Error: " + err.message;
+        }
+      }
+
+      document.querySelectorAll(".ela-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          $("elaQuality").value = btn.dataset.q;
+          document.querySelectorAll(".ela-preset").forEach(b => b.classList.toggle("btn-sec", b !== btn));
+          if (state.image.workCanvas) runElaAnalysis().then(ela => { if (state.image.report) state.image.report.ela = ela; });
+        });
+      });
+      $("elaQuality").addEventListener("input", () => {
+        $("elaQualityVal").textContent = $("elaQuality").value + "%";
+        document.querySelectorAll(".ela-preset").forEach(b => b.classList.toggle("btn-sec", b.dataset.q !== $("elaQuality").value));
+      });
+      $("elaGain").addEventListener("input", () => {
+        $("elaGainVal").textContent = $("elaGain").value + "×";
+      });
+      $("elaRecomputeBtn").addEventListener("click", () => {
+        runElaAnalysis().then(ela => { if (state.image.report) state.image.report.ela = ela; });
+      });
+      $("cloneMinDist").addEventListener("input", () => { $("cloneMinDistVal").textContent = $("cloneMinDist").value; });
+      $("cloneMinVar").addEventListener("input", () => { $("cloneMinVarVal").textContent = $("cloneMinVar").value; });
+      $("cloneRunBtn").addEventListener("click", () => {
+        const cl = runCloneMatcher();
+        if (state.image.report) state.image.report.copy_move_clone = cl;
+      });
+
+      /* =====================================================================
+       * LAYER 2: VIDEO FORENSICS LAB
+       * ===================================================================== */
+      const MP4_CONTAINERS = new Set(["moov", "trak", "mdia", "minf", "stbl", "udta", "meta", "edts", "dinf", "ilst"]);
+
+      function parseMp4Boxes(bytes) {
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const flat = [];
+        let isMp4 = false;
+        let majorBrand = "";
+        let lastBoxEnd = 0;
+
+        function walk(start, end, depth) {
+          let off = start;
+          let guard = 0;
+          while (off + 8 <= end && guard++ < 800) {
+            let size = dv.getUint32(off, false);
+            const type = readAscii(bytes, off + 4, 4);
+            let headerSize = 8;
+            if (size === 1) {
+              if (off + 16 > end) break;
+              const hi = dv.getUint32(off + 8, false);
+              const lo = dv.getUint32(off + 12, false);
+              size = hi * 0x100000000 + lo;
+              headerSize = 16;
+            } else if (size === 0) {
+              size = end - off;
+            }
+            if (!/^[ -~]{4}$/.test(type) || size < headerSize || off + size > end) {
+              break;
+            }
+            if (depth === 0 && off === 0 && type === "ftyp") isMp4 = true;
+
+            let detail = "";
+            if (type === "ftyp" && size >= headerSize + 8) {
+              majorBrand = readAscii(bytes, off + headerSize, 4).trim();
+              const minor = dv.getUint32(off + headerSize + 4, false);
+              const compat = [];
+              for (let c = off + headerSize + 8; c + 4 <= off + Math.min(size, 64); c += 4) {
+                compat.push(readAscii(bytes, c, 4).trim());
+              }
+              detail = "brand=" + majorBrand + " v" + minor + (compat.length ? " [" + compat.join(", ") + "]" : "");
+            } else if (type === "uuid" && size >= headerSize + 16) {
+              const uuidHex = Array.from(bytes.slice(off + headerSize, off + headerSize + 16)).map(b => b.toString(16).padStart(2, "0")).join("");
+              detail = "UUID " + uuidHex.slice(0, 16) + "…";
+            } else if (type === "mvhd" && size >= headerSize + 20) {
+              const ver = bytes[off + headerSize];
+              if (ver === 0) {
+                const ts = dv.getUint32(off + headerSize + 12, false);
+                const dur = dv.getUint32(off + headerSize + 16, false);
+                if (ts > 0) detail = "duration=" + (dur / ts).toFixed(2) + "s (ts=" + ts + ")";
+              }
+            } else if (type === "hdlr" && size >= headerSize + 12) {
+              detail = "handler=" + readAscii(bytes, off + headerSize + 8, 4).trim();
+            } else if (type === "mdat") {
+              detail = "media payload data";
+            } else if (type === "meta") {
+              detail = "metadata box (FullBox +4B header)";
+            }
+
+            flat.push({ type, depth, offset: off, size, detail });
+            if (depth === 0) lastBoxEnd = Math.max(lastBoxEnd, off + size);
+
+            if (MP4_CONTAINERS.has(type) && depth < 6) {
+              const childStart = off + headerSize + (type === "meta" ? 4 : 0);
+              if (childStart < off + size) walk(childStart, off + size, depth + 1);
+            }
+            off += size;
+          }
+        }
+
+        walk(0, bytes.length, 0);
+        const trailingBytes = isMp4 ? Math.max(0, bytes.length - lastBoxEnd) : 0;
+        return { isMp4, majorBrand, boxes: flat, lastBoxEnd, trailingBytes };
+      }
+
+      function carveEmbeddedSignatures(bytes, tailStartOffset) {
+        const SIGS = [
+          { name: "ZIP / Office (PK\\x03\\x04)", pat: [0x50, 0x4B, 0x03, 0x04] },
+          { name: "PDF Document (%PDF-)", pat: [0x25, 0x50, 0x44, 0x46, 0x2D] },
+          { name: "PNG Image (\\x89PNG)", pat: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A] },
+          { name: "JPEG Header (FF D8 FF)", pat: [0xFF, 0xD8, 0xFF, 0xE0] },
+          { name: "JPEG EXIF (FF D8 FF E1)", pat: [0xFF, 0xD8, 0xFF, 0xE1] },
+          { name: "ELF Binary (\\x7fELF)", pat: [0x7F, 0x45, 0x4C, 0x46] },
+          { name: "RAR Archive (Rar!)", pat: [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07] },
+          { name: "GZIP Stream (1F 8B 08)", pat: [0x1F, 0x8B, 0x08] }
+        ];
+        const hits = [];
+        const ranges = [[0, Math.min(bytes.length, 32 * 1024 * 1024)]];
+        if (tailStartOffset > 0 && tailStartOffset < bytes.length) {
+          const t0 = Math.max(ranges[0][1], tailStartOffset);
+          if (t0 < bytes.length) ranges.push([t0, Math.min(bytes.length, t0 + 2 * 1024 * 1024)]);
+        } else if (bytes.length > 32 * 1024 * 1024) {
+          ranges.push([bytes.length - 2 * 1024 * 1024, bytes.length]);
+        }
+
+        for (const [start, end] of ranges) {
+          for (const sig of SIGS) {
+            const p = sig.pat;
+            const pLen = p.length;
+            let count = 0;
+            for (let i = start; i <= end - pLen && count < 8; i++) {
+              if (bytes[i] !== p[0]) continue;
+              let ok = true;
+              for (let k = 1; k < pLen; k++) {
+                if (bytes[i + k] !== p[k]) { ok = false; break; }
+              }
+              if (ok) {
+                const inTail = tailStartOffset > 0 && i >= tailStartOffset;
+                hits.push({
+                  signature: sig.name,
+                  offset: i,
+                  region: inTail ? "Trailing Tail Bytes" : "Container / Body",
+                  severity: inTail ? "HIGH" : (pLen >= 4 ? "REVIEW" : "LOW")
+                });
+                count++;
+                i += pLen;
+              }
+            }
+          }
+        }
+        hits.sort((a, b) => (a.severity === "HIGH" ? -1 : 1) - (b.severity === "HIGH" ? -1 : 1) || a.offset - b.offset);
+        return hits.slice(0, 40);
+      }
+
+      async function extractVideoFramesAndContinuity(blobUrl) {
+        const video = $("vidPlayer");
+        video.classList.remove("hidden");
+        video.src = blobUrl;
+
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Timed out loading video metadata.")), 12000);
+          video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+          video.onerror = () => { clearTimeout(timer); reject(new Error("Browser cannot decode this video codec.")); };
+        });
+
+        const dur = video.duration;
+        const count = dur >= 1.5 ? 10 : Math.max(2, Math.min(6, Math.ceil(dur * 2)));
+        const times = [];
+        for (let i = 0; i < count; i++) {
+          const frac = count === 1 ? 0.5 : 0.05 + (0.90 * i) / (count - 1);
+          times.push(Math.min(Math.max(0.01, dur * frac), Math.max(0.01, dur - 0.05)));
+        }
+
+        const workW = 192;
+        const aspect = (video.videoHeight && video.videoWidth) ? (video.videoHeight / video.videoWidth) : 9 / 16;
+        const workH = Math.max(96, Math.round(workW * aspect));
+        const offC = document.createElement("canvas");
+        offC.width = workW; offC.height = workH;
+        const oCtx = offC.getContext("2d", { willReadFrequently: true });
+
+        const frames = [];
+        for (let i = 0; i < times.length; i++) {
+          const t = times[i];
+          await new Promise(resolve => {
+            const onSeek = () => { video.removeEventListener("seeked", onSeek); resolve(); };
+            video.addEventListener("seeked", onSeek);
+            video.currentTime = t;
+            setTimeout(() => { video.removeEventListener("seeked", onSeek); resolve(); }, 3000);
+          });
+          oCtx.drawImage(video, 0, 0, workW, workH);
+          const rgba = oCtx.getImageData(0, 0, workW, workH).data;
+          const luma = computeLuminance(rgba, workW, workH);
+          const res = computeHighPassResidual(luma, workW, workH);
+          let sL = 0, sR = 0, sqR = 0;
+          for (let k = 0; k < luma.length; k++) { sL += luma[k]; sR += res[k]; sqR += res[k] * res[k]; }
+          const mL = sL / luma.length;
+          const mR = sR / luma.length;
+          const noiseVar = Math.max(0, sqR / luma.length - mR * mR);
+
+          let mad = null;
+          if (i > 0) {
+            const prev = frames[i - 1].luma;
+            let d = 0;
+            for (let k = 0; k < luma.length; k++) d += Math.abs(luma[k] - prev[k]);
+            mad = d / luma.length;
+          }
+          frames.push({
+            index: i + 1,
+            time_sec: Number(t.toFixed(2)),
+            luma_mean: Number(mL.toFixed(1)),
+            noise_var: Number(noiseVar.toFixed(2)),
+            mad_prev: mad === null ? null : Number(mad.toFixed(2)),
+            thumb: offC.toDataURL("image/jpeg", 0.72),
+            luma
+          });
+        }
+
+        const mads = frames.slice(1).map(f => f.mad_prev);
+        const madMean = mads.length ? mads.reduce((a, b) => a + b, 0) / mads.length : 0;
+        const madStd = mads.length ? Math.sqrt(mads.reduce((a, b) => a + (b - madMean) * (b - madMean), 0) / mads.length) : 0;
+        const cutThresh = Math.max(30, madMean + 1.8 * madStd);
+        const cuts = frames.slice(1).filter(f => f.mad_prev > cutThresh).length;
+        const dups = frames.slice(1).filter(f => f.mad_prev < 1.2).length;
+
+        const nVars = frames.map(f => f.noise_var);
+        const nMean = nVars.reduce((a, b) => a + b, 0) / nVars.length;
+        const nStd = Math.sqrt(nVars.reduce((a, b) => a + (b - nMean) * (b - nMean), 0) / nVars.length);
+        const noiseCv = nMean > 1e-6 ? nStd / nMean : 0;
+
+        $("vidFrameCount").textContent = frames.length + " (" + dur.toFixed(1) + "s)";
+        $("vidMadMean").textContent = madMean.toFixed(2);
+        $("vidCutFlags").textContent = String(cuts);
+        $("vidDupFlags").textContent = String(dups);
+        $("vidNoiseCv").textContent = noiseCv.toFixed(3);
+
+        // Draw MAD graph
+        drawBarLineChart($("vidMadCanvas"), mads, cutThresh, "MAD", "#1e3a5f", "#b45309");
+        drawBarLineChart($("vidNoiseCanvas"), nVars, null, "Var", "#2c7a7b", "#b91c1c");
+
+        $("vidFramesGrid").innerHTML = frames.map(f => {
+          const isCut = f.mad_prev !== null && f.mad_prev > cutThresh;
+          const isDup = f.mad_prev !== null && f.mad_prev < 1.2;
+          return `<div class="frame-card${isCut || isDup ? " flagged" : ""}">
+            <img src="${f.thumb}" alt="Frame ${f.index}" />
+            <div class="frame-meta">
+              <strong>F${f.index} · ${f.time_sec.toFixed(2)}s</strong>${isCut ? ' <span class="pill-warn">JUMP</span>' : isDup ? ' <span class="pill-info">DUP</span>' : ""}<br />
+              Luma: ${f.luma_mean} · Noise: ${f.noise_var}<br />
+              MAD Δ: ${f.mad_prev === null ? "baseline" : f.mad_prev}
+            </div>
+          </div>`;
+        }).join("");
+
+        return {
+          duration_sec: Number(dur.toFixed(2)),
+          resolution: [video.videoWidth, video.videoHeight],
+          frames_extracted: frames.length,
+          mad_mean: Number(madMean.toFixed(3)),
+          mad_cut_threshold: Number(cutThresh.toFixed(2)),
+          abrupt_cuts: cuts,
+          duplicate_frozen_pairs: dups,
+          noise_variance_cv: Number(noiseCv.toFixed(4)),
+          frames: frames.map(({ luma, thumb, ...rest }) => rest)
+        };
+      }
+
+      function drawBarLineChart(canvas, values, threshold, labelPrefix, color, flagColor) {
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+        if (!values || !values.length) return;
+        const padL = 42, padR = 14, padT = 16, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxV = Math.max(1, ...values, threshold || 0) * 1.12;
+
+        ctx.strokeStyle = "#e2e6ec";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px sans-serif";
+          ctx.fillText((maxV * (1 - i / 4)).toFixed(1), 4, y + 3);
+        }
+
+        const step = pw / values.length;
+        const bw = Math.max(8, step * 0.62);
+        values.forEach((v, i) => {
+          const x = padL + i * step + (step - bw) / 2;
+          const bh = (v / maxV) * ph;
+          ctx.fillStyle = (threshold !== null && v > threshold) ? flagColor : color;
+          ctx.fillRect(x, padT + ph - bh, bw, bh);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px sans-serif";
+          ctx.fillText(labelPrefix === "MAD" ? (i + 1) + "→" + (i + 2) : "F" + (i + 1), x, H - 8);
+        });
+
+        if (threshold !== null && threshold <= maxV) {
+          const ty = padT + ph - (threshold / maxV) * ph;
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = flagColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(W - padR, ty); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      async function handleVideoFile(file) {
+        if (state.video.blobUrl) { URL.revokeObjectURL(state.video.blobUrl); state.video.blobUrl = null; }
+        $("vidDropLabel").textContent = file.name + " (" + fmtBytes(file.size) + ")";
+        $("vidStatus").textContent = "Step 1/4: Computing SHA-256 on raw bytes first…";
+        try {
+          const rawBytes = await computeSha256First(file, "video");
+          state.video.rawBytes = rawBytes;
+          state.video.fileName = file.name;
+
+          $("vidStatus").textContent = "Step 2/4: Parsing MP4/MOV atom/box tree & checking trailing bytes…";
+          const boxInfo = parseMp4Boxes(rawBytes);
+          $("vidBoxPlaceholder").classList.add("hidden");
+          $("vidBoxResults").classList.remove("hidden");
+
+          $("vidBoxKpis").innerHTML = [
+            ["Container Type", boxInfo.isMp4 ? "ISOBMFF / MP4-MOV" : "Non-ISOBMFF", boxInfo.majorBrand || detectMagic(rawBytes)],
+            ["Total Boxes Parsed", String(boxInfo.boxes.length), "Recursive depth ≤ 6"],
+            ["Last Box End", fmtHex(boxInfo.lastBoxEnd, 6), fmtBytes(boxInfo.lastBoxEnd)],
+            ["Trailing Appended Bytes", boxInfo.trailingBytes > 0 ? fmtBytes(boxInfo.trailingBytes) : "0 B", boxInfo.trailingBytes > 0 ? "SUSPICIOUS TAIL" : "Clean container"]
+          ].map(([k, v, s]) => `<div class="kpi"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div><div class="s">${escapeHtml(s)}</div></div>`).join("");
+
+          if (boxInfo.trailingBytes > 0) {
+            const tailPreview = readAscii(rawBytes, boxInfo.lastBoxEnd, Math.min(96, boxInfo.trailingBytes));
+            $("vidTailAlert").innerHTML = `<div class="note note-risk"><strong>Trailing Appended Data Detected:</strong> ${escapeHtml(fmtBytes(boxInfo.trailingBytes))} exist past the final valid top-level box (offset <code>${escapeHtml(fmtHex(boxInfo.lastBoxEnd, 6))}</code>). ASCII preview: <code>${escapeHtml(tailPreview)}</code></div>`;
+          } else if (boxInfo.isMp4) {
+            $("vidTailAlert").innerHTML = `<div class="note note-ok">No trailing appended bytes detected past the last top-level MP4/MOV box.</div>`;
+          } else {
+            $("vidTailAlert").innerHTML = `<div class="note">Container is not MP4/MOV ISOBMFF (e.g., WebM/MKV/AVI). Binary carving and frame continuity still run below.</div>`;
+          }
+
+          $("vidBoxBody").innerHTML = boxInfo.boxes.length
+            ? boxInfo.boxes.slice(0, 220).map(b => {
+                const indent = "&nbsp;&nbsp;".repeat(b.depth * 2) + (b.depth ? "└ " : "");
+                const pct = rawBytes.length ? ((b.size / rawBytes.length) * 100).toFixed(1) + "%" : "0%";
+                return `<tr><td>${indent}<code>${escapeHtml(b.type)}</code></td><td>${escapeHtml(fmtHex(b.offset, 6))}</td><td>${escapeHtml(b.size.toLocaleString())}</td><td>${pct}</td><td>${escapeHtml(b.detail)}</td></tr>`;
+              }).join("")
+            : `<tr><td colspan="5" style="color:var(--muted);">No MP4/MOV boxes present in this container format.</td></tr>`;
+
+          $("vidStatus").textContent = "Step 3/4: Carving magic signatures & extracting ASCII strings…";
+          const carveHits = carveEmbeddedSignatures(rawBytes, boxInfo.isMp4 ? boxInfo.lastBoxEnd : 0);
+          const stringsInfo = scanStringsAndSignatures(rawBytes, 4 * 1024 * 1024, 1024 * 1024);
+
+          $("vidCarvePlaceholder").classList.add("hidden");
+          $("vidCarveResults").classList.remove("hidden");
+          $("vidCarveBody").innerHTML = carveHits.length
+            ? carveHits.map(h => {
+                const cls = h.severity === "HIGH" ? "pill-risk" : (h.severity === "REVIEW" ? "pill-warn" : "pill-info");
+                return `<tr><td><code>${escapeHtml(h.signature)}</code></td><td>${escapeHtml(fmtHex(h.offset, 6))}</td><td>${escapeHtml(h.region)}</td><td><span class="${cls}">${escapeHtml(h.severity)}</span>${h.region === "Container / Body" ? " (may occur inside compressed stream)" : ""}</td></tr>`;
+              }).join("")
+            : `<tr><td colspan="4" style="color:var(--muted);">No embedded ZIP/PDF/PNG/JPEG/ELF/RAR/GZIP signatures found in scanned ranges.</td></tr>`;
+
+          $("vidSigChips").innerHTML = stringsInfo.signatures.length
+            ? stringsInfo.signatures.map(s => `<span class="chip flag">${escapeHtml(s.term)} @ ${escapeHtml(fmtHex(s.offset, 5))}</span>`).join("")
+            : `<span class="chip">No known AI/editor strings matched</span>`;
+          $("vidStringsPre").textContent = stringsInfo.sample_strings.length ? stringsInfo.sample_strings.join("\n") : "(No readable ASCII metadata strings found)";
+
+          $("vidStatus").textContent = "Step 4/4: Rendering up to 10 frames via HTML5 <video> for temporal continuity…";
+          const blob = new Blob([rawBytes], { type: file.type || "video/mp4" });
+          const blobUrl = URL.createObjectURL(blob);
+          state.video.blobUrl = blobUrl;
+
+          let temporal = null;
+          try {
+            temporal = await extractVideoFramesAndContinuity(blobUrl);
+          } catch (vErr) {
+            temporal = { error: vErr.message };
+            $("vidStatus").textContent = "Container & carving done. Frame extraction skipped: " + vErr.message;
+          }
+
+          state.video.report = {
+            is_isobmff: boxInfo.isMp4,
+            major_brand: boxInfo.majorBrand,
+            box_count: boxInfo.boxes.length,
+            last_box_end: boxInfo.lastBoxEnd,
+            trailing_bytes: boxInfo.trailingBytes,
+            carved_signatures: carveHits,
+            matched_strings: stringsInfo.signatures,
+            temporal_continuity: temporal
+          };
+          if (!temporal.error) {
+            $("vidStatus").textContent = "Layer 2 video forensics complete. SHA-256 verified first before decoding.";
+          }
+        } catch (err) {
+          $("vidStatus").textContent = "Error: " + err.message;
+        }
+      }
+
+      /* =====================================================================
+       * LAYER 3: AUDIO FORENSICS LAB (Real FFT + Goertzel ENF + Web Audio)
+       * ===================================================================== */
+      function fftRadix2(re, im) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            let t = re[i]; re[i] = re[j]; re[j] = t;
+            t = im[i]; im[i] = im[j]; im[j] = t;
+          }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const half = len >> 1;
+          const ang = (-2 * Math.PI) / len;
+          const wStepRe = Math.cos(ang), wStepIm = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wr = 1, wi = 0;
+            for (let j = 0; j < half; j++) {
+              const a = i + j, b = a + half;
+              const tr = wr * re[b] - wi * im[b];
+              const ti = wr * im[b] + wi * re[b];
+              re[b] = re[a] - tr;
+              im[b] = im[a] - ti;
+              re[a] += tr;
+              im[a] += ti;
+              const nwr = wr * wStepRe - wi * wStepIm;
+              wi = wr * wStepIm + wi * wStepRe;
+              wr = nwr;
+            }
+          }
+        }
+      }
+
+      function goertzelMag(samples, start, len, sr, freqHz) {
+        const omega = (2 * Math.PI * freqHz) / sr;
+        const coeff = 2 * Math.cos(omega);
+        let q0 = 0, q1 = 0, q2 = 0;
+        const end = Math.min(samples.length, start + len);
+        const actual = end - start;
+        if (actual < 16) return 0;
+        for (let i = start; i < end; i++) {
+          // Hann taper reduces spectral leakage for narrowband ENF
+          const w = 0.5 * (1 - Math.cos((2 * Math.PI * (i - start)) / (actual - 1)));
+          q0 = coeff * q1 - q2 + samples[i] * w;
+          q2 = q1;
+          q1 = q0;
+        }
+        return Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - q1 * q2 * coeff)) / (actual * 0.25);
+      }
+
+      function analyzeWaveformAnomalies(samples, sr) {
+        const n = samples.length;
+        let peak = 0, sq = 0, clips = 0;
+        for (let i = 0; i < n; i++) {
+          const a = Math.abs(samples[i]);
+          if (a > peak) peak = a;
+          sq += samples[i] * samples[i];
+          if (a >= 0.999) clips++;
+        }
+        const rms = Math.sqrt(sq / Math.max(1, n));
+        const peakDb = peak > 1e-9 ? 20 * Math.log10(peak) : -120;
+        const rmsDb = rms > 1e-9 ? 20 * Math.log10(rms) : -120;
+
+        // Digital silence runs == 0 (>= 20 ms)
+        const minSilSamples = Math.max(1, Math.round(sr * 0.02));
+        const silences = [];
+        let runStart = -1;
+        for (let i = 0; i < n; i++) {
+          if (Math.abs(samples[i]) <= 1e-6) {
+            if (runStart === -1) runStart = i;
+          } else if (runStart !== -1) {
+            if (i - runStart >= minSilSamples) silences.push([runStart / sr, i / sr]);
+            runStart = -1;
+          }
+        }
+        if (runStart !== -1 && n - runStart >= minSilSamples) silences.push([runStart / sr, n / sr]);
+
+        // Phase / amplitude splice discontinuities
+        const jumps = [];
+        const minGap = Math.round(sr * 0.02);
+        const jumpThresh = Math.max(0.35, Math.min(0.95, rms * 6.5));
+        let lastJump = -minGap;
+        for (let i = 1; i < n; i++) {
+          const diff = Math.abs(samples[i] - samples[i - 1]);
+          if (diff > jumpThresh && i - lastJump >= minGap) {
+            jumps.push(i / sr);
+            lastJump = i;
+            if (jumps.length >= 40) break;
+          }
+        }
+
+        // Draw waveform canvas
+        const canvas = $("audWaveCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const dur = n / sr;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // Silence shaded regions
+        ctx.fillStyle = "rgba(100,116,139,0.22)";
+        silences.forEach(([s, e]) => {
+          const x0 = (s / dur) * W, x1 = (e / dur) * W;
+          ctx.fillRect(x0, 0, Math.max(2, x1 - x0), H);
+        });
+
+        // Zero line
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+        // Envelope
+        const spp = Math.max(1, Math.floor(n / W));
+        ctx.fillStyle = "#1e3a5f";
+        for (let x = 0; x < W; x++) {
+          const s0 = x * spp;
+          const s1 = Math.min(n, s0 + spp);
+          let mn = 0, mx = 0, hasClip = false;
+          for (let i = s0; i < s1; i++) {
+            const v = samples[i];
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+            if (Math.abs(v) >= 0.999) hasClip = true;
+          }
+          const yTop = H / 2 - mx * (H * 0.44);
+          const yBot = H / 2 - mn * (H * 0.44);
+          ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+          if (hasClip) {
+            ctx.fillStyle = "#b91c1c";
+            ctx.fillRect(x, 2, 2, 6);
+            ctx.fillRect(x, H - 8, 2, 6);
+            ctx.fillStyle = "#1e3a5f";
+          }
+        }
+
+        // Phase jump markers
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.4;
+        jumps.forEach(t => {
+          const x = (t / dur) * W;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        });
+        ctx.restore();
+
+        return {
+          peak_dbfs: Number(peakDb.toFixed(2)),
+          rms_dbfs: Number(rmsDb.toFixed(2)),
+          clipping_samples: clips,
+          clipping_pct: Number(((clips / Math.max(1, n)) * 100).toFixed(4)),
+          silence_drop_count: silences.length,
+          silence_drops_sec: silences.slice(0, 20).map(([a, b]) => [Number(a.toFixed(3)), Number(b.toFixed(3))]),
+          phase_discontinuity_count: jumps.length,
+          phase_discontinuities_sec: jumps.map(t => Number(t.toFixed(3)))
+        };
+      }
+
+      function analyzeSpectrogram(samples, sr) {
+        const fftSize = sr >= 32000 ? 1024 : 512;
+        const bins = fftSize >> 1;
+        const maxFrames = 320;
+        const hop = Math.max(Math.floor(fftSize / 4), Math.floor((samples.length - fftSize) / maxFrames));
+        const frames = [];
+        const windowFn = new Float32Array(fftSize);
+        for (let i = 0; i < fftSize; i++) windowFn[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+
+        const re = new Float32Array(fftSize);
+        const im = new Float32Array(fftSize);
+        const avgBinDb = new Float64Array(bins);
+        const flux = [];
+        let prevMag = null;
+
+        for (let off = 0; off + fftSize <= samples.length && frames.length < maxFrames; off += hop) {
+          for (let i = 0; i < fftSize; i++) {
+            re[i] = samples[off + i] * windowFn[i];
+            im[i] = 0;
+          }
+          fftRadix2(re, im);
+          const colDb = new Float32Array(bins);
+          const mag = new Float32Array(bins);
+          let fVal = 0;
+          for (let b = 0; b < bins; b++) {
+            const m = Math.hypot(re[b], im[b]) / (fftSize * 0.25);
+            mag[b] = m;
+            const db = Math.max(-90, Math.min(0, 20 * Math.log10(m + 1e-9)));
+            colDb[b] = db;
+            avgBinDb[b] += db;
+            if (prevMag && m > prevMag[b]) fVal += (m - prevMag[b]);
+          }
+          if (prevMag) flux.push({ t: (off + fftSize / 2) / sr, v: fVal });
+          prevMag = mag;
+          frames.push(colDb);
+        }
+
+        const nF = frames.length || 1;
+        for (let b = 0; b < bins; b++) avgBinDb[b] /= nF;
+
+        // Cutoff detection: highest frequency bin within 32 dB of peak avg energy (above 1 kHz)
+        const peakAvg = Math.max(...Array.from(avgBinDb));
+        const cutoffThresh = Math.max(-72, peakAvg - 36);
+        let cutoffBin = bins - 1;
+        for (let b = bins - 1; b >= 0; b--) {
+          if (avgBinDb[b] > cutoffThresh) { cutoffBin = b; break; }
+        }
+        const cutoffHz = (cutoffBin * sr) / fftSize;
+
+        // Spectral flux edit-cut spikes
+        const fMean = flux.length ? flux.reduce((a, x) => a + x.v, 0) / flux.length : 0;
+        const fStd = flux.length ? Math.sqrt(flux.reduce((a, x) => a + (x.v - fMean) * (x.v - fMean), 0) / flux.length) : 0;
+        const cutThresh = fMean + 3.0 * fStd;
+        const cutTimes = [];
+        for (let i = 0; i < flux.length; i++) {
+          if (fStd > 1e-6 && flux[i].v > cutThresh) {
+            if (!cutTimes.length || flux[i].t - cutTimes[cutTimes.length - 1] >= 0.25) {
+              cutTimes.push(Number(flux[i].t.toFixed(2)));
+            }
+          }
+        }
+
+        // Render spectrogram heatmap canvas
+        const canvas = $("audSpecCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const padL = 48, padB = 24, padT = 10, padR = 10;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, W, H);
+
+        if (frames.length) {
+          const imgData = ctx.createImageData(pw, ph);
+          const data = imgData.data;
+          for (let x = 0; x < pw; x++) {
+            const fi = Math.min(frames.length - 1, Math.floor((x / pw) * frames.length));
+            const col = frames[fi];
+            for (let y = 0; y < ph; y++) {
+              const bi = Math.min(bins - 1, Math.floor(((ph - 1 - y) / ph) * bins));
+              const norm = (col[bi] + 90) / 90;
+              const [r, g, b] = heatmapColor(norm);
+              const p = (y * pw + x) * 4;
+              data[p] = r; data[p + 1] = g; data[p + 2] = b; data[p + 3] = 255;
+            }
+          }
+          ctx.putImageData(imgData, padL, padT);
+
+          // Cutoff horizontal line
+          const nyquist = sr / 2;
+          const cy = padT + ph - (cutoffHz / nyquist) * ph;
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "#fef3c7";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + pw, cy); ctx.stroke();
+          ctx.restore();
+
+          // Edit-cut vertical flux lines
+          const dur = samples.length / sr;
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 1.4;
+          cutTimes.slice(0, 20).forEach(t => {
+            const cx = padL + (t / dur) * pw;
+            ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Axes labels
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "10px sans-serif";
+        const nyquist = sr / 2;
+        for (let i = 0; i <= 4; i++) {
+          const hz = (nyquist * i) / 4;
+          const y = padT + ph - (i / 4) * ph;
+          ctx.fillText((hz / 1000).toFixed(1) + "k", 6, Math.max(12, Math.min(H - padB, y + 3)));
+        }
+        const dur = samples.length / sr;
+        for (let i = 0; i <= 5; i++) {
+          const t = (dur * i) / 5;
+          const x = padL + (i / 5) * pw;
+          ctx.fillText(t.toFixed(1) + "s", Math.min(W - 32, x), H - 7);
+        }
+
+        $("specFftInfo").textContent = fftSize + " / " + (nyquist / 1000).toFixed(1) + " kHz";
+        $("specCutoff").textContent = Math.round(cutoffHz).toLocaleString() + " Hz";
+        $("specCutCount").textContent = String(cutTimes.length);
+        $("specCutList").innerHTML = cutTimes.length
+          ? cutTimes.slice(0, 14).map(t => `<span class="chip flag">flux cut @ ${t.toFixed(2)}s</span>`).join("")
+          : `<span class="chip">No sharp broadband edit-cut flux spikes detected</span>`;
+
+        return {
+          fft_size: fftSize,
+          nyquist_hz: Math.round(nyquist),
+          detected_cutoff_hz: Math.round(cutoffHz),
+          flux_cut_count: cutTimes.length,
+          flux_cut_timestamps_sec: cutTimes.slice(0, 30)
+        };
+      }
+
+      function analyzeEnf(samples, sr) {
+        const winSec = 2.0, hopSec = 0.5;
+        const winLen = Math.round(sr * winSec);
+        const hopLen = Math.round(sr * hopSec);
+        const track = (centerHz) => {
+          const out = [];
+          if (samples.length < winLen) {
+            const c = goertzelMag(samples, 0, samples.length, sr, centerHz);
+            const fl = 0.5 * (goertzelMag(samples, 0, samples.length, sr, centerHz - 3) + goertzelMag(samples, 0, samples.length, sr, centerHz + 3));
+            const snr = 20 * Math.log10((c + 1e-12) / (fl + 1e-12));
+            return [{ t: samples.length / (2 * sr), freq: centerHz, snr }];
+          }
+          for (let off = 0; off + winLen <= samples.length && out.length < 120; off += hopLen) {
+            let bestF = centerHz, bestM = -1;
+            for (let f = centerHz - 0.5; f <= centerHz + 0.501; f += 0.1) {
+              const m = goertzelMag(samples, off, winLen, sr, f);
+              if (m > bestM) { bestM = m; bestF = f; }
+            }
+            const fl = 0.25 * (
+              goertzelMag(samples, off, winLen, sr, centerHz - 4) +
+              goertzelMag(samples, off, winLen, sr, centerHz - 2.5) +
+              goertzelMag(samples, off, winLen, sr, centerHz + 2.5) +
+              goertzelMag(samples, off, winLen, sr, centerHz + 4)
+            );
+            const snr = 20 * Math.log10((bestM + 1e-12) / (fl + 1e-12));
+            out.push({ t: (off + winLen / 2) / sr, freq: Number(bestF.toFixed(2)), snr: Number(snr.toFixed(2)) });
+          }
+          return out;
+        };
+
+        const t50 = track(50);
+        const t60 = track(60);
+        const avg = (arr, k) => arr.reduce((a, x) => a + x[k], 0) / Math.max(1, arr.length);
+        const std = (arr, k) => {
+          const m = avg(arr, k);
+          return Math.sqrt(arr.reduce((a, x) => a + (x[k] - m) * (x[k] - m), 0) / Math.max(1, arr.length));
+        };
+
+        const snr50 = avg(t50, "snr"), snr60 = avg(t60, "snr");
+        const f50 = avg(t50, "freq"), f60 = avg(t60, "freq");
+        const best = snr50 >= snr60 ? { label: "50 Hz", arr: t50, snr: snr50, region: "50 Hz (UAE / EU / India)" } : { label: "60 Hz", arr: t60, snr: snr60, region: "60 Hz (North America)" };
+        const domText = best.snr >= 6 ? best.region : "Weak / Not detected";
+        const fStd = std(best.arr, "freq");
+        let jumps = 0;
+        for (let i = 1; i < best.arr.length; i++) {
+          if (Math.abs(best.arr[i].freq - best.arr[i - 1].freq) >= 0.35 && best.arr[i].snr >= 4) jumps++;
+        }
+
+        $("enfDom").textContent = domText;
+        $("enf50").textContent = f50.toFixed(2) + " Hz / " + snr50.toFixed(1) + " dB";
+        $("enf60").textContent = f60.toFixed(2) + " Hz / " + snr60.toFixed(1) + " dB";
+        $("enfStd").textContent = fStd.toFixed(3) + " Hz";
+        $("enfJumps").textContent = String(jumps);
+
+        // Draw ENF SNR comparison chart
+        const canvas = $("audEnfCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const padL = 48, padR = 16, padT = 16, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        const allSnr = [...t50, ...t60].map(x => x.snr);
+        const minS = Math.min(-6, ...allSnr);
+        const maxS = Math.max(12, ...allSnr) + 2;
+        const span = Math.max(1, maxS - minS);
+
+        ctx.strokeStyle = "#e2e6ec";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px sans-serif";
+          ctx.fillText((maxS - (span * i) / 4).toFixed(0) + " dB", 4, y + 3);
+        }
+        // 6 dB detection guide
+        const y6 = padT + ((maxS - 6) / span) * ph;
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#94a3b8";
+        ctx.beginPath(); ctx.moveTo(padL, y6); ctx.lineTo(W - padR, y6); ctx.stroke(); ctx.restore();
+
+        const plot = (arr, color) => {
+          if (!arr.length) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          arr.forEach((p, i) => {
+            const x = padL + (arr.length === 1 ? pw / 2 : (i / (arr.length - 1)) * pw);
+            const y = padT + ((maxS - p.snr) / span) * ph;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        };
+        plot(t50, "#1e3a5f");
+        plot(t60, "#b45309");
+
+        // Inline legend
+        ctx.fillStyle = "#1e3a5f"; ctx.fillRect(padL + 8, 8, 14, 3);
+        ctx.fillStyle = "#334155"; ctx.font = "11px sans-serif"; ctx.fillText("50 Hz (UAE/EU/IN)", padL + 26, 13);
+        ctx.fillStyle = "#b45309"; ctx.fillRect(padL + 150, 8, 14, 3);
+        ctx.fillStyle = "#334155"; ctx.fillText("60 Hz (North America)", padL + 168, 13);
+
+        return {
+          dominant: domText,
+          band_50hz: { mean_hz: Number(f50.toFixed(3)), mean_snr_db: Number(snr50.toFixed(2)), windows: t50.length },
+          band_60hz: { mean_hz: Number(f60.toFixed(3)), mean_snr_db: Number(snr60.toFixed(2)), windows: t60.length },
+          dominant_freq_std_hz: Number(fStd.toFixed(4)),
+          step_jump_candidates: jumps,
+          disclaimer: "ENF timestamp/location verification strictly requires comparing extracted frequency drift against external utility grid reference logs for the target region and timeframe."
+        };
+      }
+
+      function ensureAudioContext() {
+        if (!state.audio.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audio.ctx = new AC();
+        }
+        return state.audio.ctx;
+      }
+
+      function buildReversedBuffer(srcBuf) {
+        const ctx = ensureAudioContext();
+        const rev = ctx.createBuffer(srcBuf.numberOfChannels, srcBuf.length, srcBuf.sampleRate);
+        for (let ch = 0; ch < srcBuf.numberOfChannels; ch++) {
+          const s = srcBuf.getChannelData(ch);
+          const d = rev.getChannelData(ch);
+          for (let i = 0; i < s.length; i++) d[i] = s[s.length - 1 - i];
+        }
+        return rev;
+      }
+
+      function updateFilterStatusText() {
+        const parts = ["Source" + (state.audio.reverse ? " (REVERSED copy)" : ""), state.audio.speed + "×"];
+        if (state.audio.bandpass) parts.push("Bandpass 300–3400 Hz");
+        if (state.audio.notch50) parts.push("Notch 50 Hz (Q=10)");
+        if (state.audio.notch60) parts.push("Notch 60 Hz (Q=10)");
+        parts.push("Output");
+        $("audFilterChain").textContent = "Active graph: " + parts.join(" → ") + " (Original SHA-256 untouched)";
+      }
+
+      function stopAudioPlayback() {
+        if (state.audio.sourceNode) {
+          try { state.audio.sourceNode.onended = null; state.audio.sourceNode.stop(); } catch (_) {}
+          state.audio.sourceNode.disconnect();
+          state.audio.sourceNode = null;
+        }
+        if (state.audio.rafId) { cancelAnimationFrame(state.audio.rafId); state.audio.rafId = null; }
+        state.audio.playing = false;
+        $("audPlayBtn").textContent = "Play";
+      }
+
+      function startAudioPlayback(fromSec) {
+        const a = state.audio;
+        if (!a.decodedBuffer) return;
+        stopAudioPlayback();
+        const ctx = ensureAudioContext();
+        if (ctx.state === "suspended") ctx.resume();
+
+        const buf = a.reverse ? (a.reversedBuffer || (a.reversedBuffer = buildReversedBuffer(a.decodedBuffer))) : a.decodedBuffer;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = a.speed;
+
+        let tail = src;
+        if (a.bandpass) {
+          const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 300; hp.Q.value = 0.707;
+          const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; lp.Q.value = 0.707;
+          tail.connect(hp); hp.connect(lp); tail = lp;
+        }
+        if (a.notch50) {
+          const n50 = ctx.createBiquadFilter(); n50.type = "notch"; n50.frequency.value = 50; n50.Q.value = 10;
+          tail.connect(n50); tail = n50;
+        }
+        if (a.notch60) {
+          const n60 = ctx.createBiquadFilter(); n60.type = "notch"; n60.frequency.value = 60; n60.Q.value = 10;
+          tail.connect(n60); tail = n60;
+        }
+        tail.connect(ctx.destination);
+
+        const offset = Math.max(0, Math.min(a.duration - 0.01, fromSec || 0));
+        a.sourceNode = src;
+        a.startOffset = offset;
+        a.startedAtCtx = ctx.currentTime;
+        a.playing = true;
+        $("audPlayBtn").textContent = "Pause";
+        updateFilterStatusText();
+
+        src.onended = () => {
+          if (a.sourceNode === src) {
+            a.startOffset = 0;
+            stopAudioPlayback();
+            $("audProgress").style.width = "0%";
+            $("audTimeReadout").textContent = "0.00 / " + a.duration.toFixed(2) + "s";
+          }
+        };
+        src.start(0, offset);
+
+        const tick = () => {
+          if (!a.playing) return;
+          const pos = Math.min(a.duration, a.startOffset + (ctx.currentTime - a.startedAtCtx) * a.speed);
+          $("audProgress").style.width = (pos / Math.max(0.01, a.duration)) * 100 + "%";
+          $("audTimeReadout").textContent = pos.toFixed(2) + " / " + a.duration.toFixed(2) + "s";
+          a.rafId = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
+      function restartIfPlaying() {
+        updateFilterStatusText();
+        if (state.audio.playing) {
+          const ctx = ensureAudioContext();
+          const cur = Math.min(state.audio.duration - 0.01, state.audio.startOffset + (ctx.currentTime - state.audio.startedAtCtx) * state.audio.speed);
+          startAudioPlayback(Math.max(0, cur));
+        }
+      }
+
+      $("audPlayBtn").addEventListener("click", () => {
+        if (!state.audio.decodedBuffer) return;
+        if (state.audio.playing) {
+          const ctx = ensureAudioContext();
+          state.audio.startOffset = Math.min(state.audio.duration, state.audio.startOffset + (ctx.currentTime - state.audio.startedAtCtx) * state.audio.speed);
+          stopAudioPlayback();
+        } else {
+          startAudioPlayback(state.audio.startOffset);
+        }
+      });
+      $("audStopBtn").addEventListener("click", () => {
+        stopAudioPlayback();
+        state.audio.startOffset = 0;
+        $("audProgress").style.width = "0%";
+        $("audTimeReadout").textContent = "0.00 / " + (state.audio.duration || 0).toFixed(2) + "s";
+      });
+      $("audTrack").addEventListener("click", e => {
+        if (!state.audio.decodedBuffer) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const pos = frac * state.audio.duration;
+        state.audio.startOffset = pos;
+        $("audProgress").style.width = frac * 100 + "%";
+        $("audTimeReadout").textContent = pos.toFixed(2) + " / " + state.audio.duration.toFixed(2) + "s";
+        if (state.audio.playing) startAudioPlayback(pos);
+      });
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.audio.speed = parseFloat(btn.dataset.speed) || 1;
+          document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("on", b === btn));
+          restartIfPlaying();
+        });
+      });
+      $("audReverseBtn").addEventListener("click", () => {
+        state.audio.reverse = !state.audio.reverse;
+        $("audReverseBtn").classList.toggle("on", state.audio.reverse);
+        $("audReverseBtn").textContent = "Reverse Buffer: " + (state.audio.reverse ? "ON" : "OFF");
+        restartIfPlaying();
+      });
+      $("audBandpassBtn").addEventListener("click", () => {
+        state.audio.bandpass = !state.audio.bandpass;
+        $("audBandpassBtn").classList.toggle("on", state.audio.bandpass);
+        $("audBandpassBtn").textContent = "Speech Bandpass (300–3400 Hz): " + (state.audio.bandpass ? "ON" : "OFF");
+        restartIfPlaying();
+      });
+      $("audNotch50Btn").addEventListener("click", () => {
+        state.audio.notch50 = !state.audio.notch50;
+        $("audNotch50Btn").classList.toggle("on", state.audio.notch50);
+        $("audNotch50Btn").textContent = "Notch 50 Hz: " + (state.audio.notch50 ? "ON" : "OFF");
+        restartIfPlaying();
+      });
+      $("audNotch60Btn").addEventListener("click", () => {
+        state.audio.notch60 = !state.audio.notch60;
+        $("audNotch60Btn").classList.toggle("on", state.audio.notch60);
+        $("audNotch60Btn").textContent = "Notch 60 Hz: " + (state.audio.notch60 ? "ON" : "OFF");
+        restartIfPlaying();
+      });
+
+      async function handleAudioFile(file) {
+        stopAudioPlayback();
+        $("audDropLabel").textContent = file.name + " (" + fmtBytes(file.size) + ")";
+        $("audStatus").textContent = "Step 1/4: Computing SHA-256 on raw bytes first…";
+        try {
+          const rawBytes = await computeSha256First(file, "audio");
+          state.audio.rawBytes = rawBytes;
+          state.audio.fileName = file.name;
+          state.audio.reversedBuffer = null;
+          state.audio.startOffset = 0;
+
+          const stringsInfo = scanStringsAndSignatures(rawBytes, 4 * 1024 * 1024, 512 * 1024);
+          $("audSigChips").innerHTML = stringsInfo.signatures.length
+            ? stringsInfo.signatures.map(s => `<span class="chip flag">${escapeHtml(s.term)} @ ${escapeHtml(fmtHex(s.offset, 5))}</span>`).join("")
+            : `<span class="chip">No AI/TTS or editor tags matched in raw bytes</span>`;
+
+          $("audStatus").textContent = "Step 2/4: Decoding audio copy (read-only slice) via Web Audio API…";
+          const ctx = ensureAudioContext();
+          const decoded = await ctx.decodeAudioData(rawBytes.slice().buffer);
+          state.audio.decodedBuffer = decoded;
+          state.audio.sampleRate = decoded.sampleRate;
+          state.audio.duration = decoded.duration;
+          $("audPlayBtn").disabled = false;
+          $("audStopBtn").disabled = false;
+          $("audTimeReadout").textContent = "0.00 / " + decoded.duration.toFixed(2) + "s";
+          updateFilterStatusText();
+
+          // Mix down to mono Float32 (cap analysis to first 60s for responsiveness)
+          const maxSamples = Math.min(decoded.length, decoded.sampleRate * 60);
+          const mono = new Float32Array(maxSamples);
+          const chs = decoded.numberOfChannels;
+          for (let c = 0; c < chs; c++) {
+            const cd = decoded.getChannelData(c);
+            for (let i = 0; i < maxSamples; i++) mono[i] += cd[i] / chs;
+          }
+          state.audio.monoSamples = mono;
+          $("audAnalyzedNote").textContent = "Analyzed first " + (maxSamples / decoded.sampleRate).toFixed(2) + "s · " + chs + " ch → mono";
+
+          $("audStatus").textContent = "Step 3/4: Analyzing waveform anomalies & computing real FFT spectrogram…";
+          const wave = analyzeWaveformAnomalies(mono, decoded.sampleRate);
+          $("audDurRate").textContent = decoded.duration.toFixed(2) + "s / " + (decoded.sampleRate / 1000).toFixed(1) + " kHz";
+          $("audPeakRms").textContent = wave.peak_dbfs.toFixed(1) + " / " + wave.rms_dbfs.toFixed(1) + " dB";
+          $("audClipPct").textContent = wave.clipping_pct.toFixed(3) + "% (" + wave.clipping_samples + ")";
+          $("audSilenceCnt").textContent = String(wave.silence_drop_count);
+          $("audPhaseCnt").textContent = String(wave.phase_discontinuity_count);
+
+          const spec = analyzeSpectrogram(mono, decoded.sampleRate);
+
+          $("audStatus").textContent = "Step 4/4: Running ENF 50 Hz / 60 Hz Goertzel narrowband tracker…";
+          const enf = analyzeEnf(mono, decoded.sampleRate);
+
+          state.audio.report = {
+            duration_sec: Number(decoded.duration.toFixed(3)),
+            sample_rate_hz: decoded.sampleRate,
+            channels: chs,
+            analyzed_window_sec: Number((maxSamples / decoded.sampleRate).toFixed(3)),
+            waveform: wave,
+            spectrogram: spec,
+            enf_analysis: enf,
+            matched_strings: stringsInfo.signatures
+          };
+          $("audStatus").textContent = "Layer 3 audio forensics complete. SHA-256 verified first before decoding.";
+        } catch (err) {
+          $("audStatus").textContent = "Error: " + err.message;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
