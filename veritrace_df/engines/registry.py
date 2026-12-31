@@ -7,8 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..forensics.pipeline import VeriTracePipeline
-from .audio_aasist import analyze_audio
-from .visual_detector import analyze_visual
+from .primary_blueprint import analyze_audio_blueprint, analyze_visual_blueprint
 from .xai_gradcam import generate_xai
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -151,9 +150,9 @@ def list_upstream_repos(third_party_dir: Optional[Path] = None) -> List[Dict[str
 
 
 def build_combined_pipeline() -> VeriTracePipeline:
-    """Return a VeriTracePipeline wired with all three engine adapter hooks."""
+    """Return a VeriTracePipeline wired to the primary 4-model blueprint stack."""
     return VeriTracePipeline(
-        visual_hook=analyze_visual,
-        audio_hook=analyze_audio,
+        visual_hook=analyze_visual_blueprint,
+        audio_hook=analyze_audio_blueprint,
         xai_hook=generate_xai,
     )
