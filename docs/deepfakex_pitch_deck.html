@@ -865,7 +865,7 @@
 
         <footer class="slide-footer">
           <span>Independent research prototype · Not officially endorsed by or affiliated with Dubai Police.</span>
-          <span class="mono">SLIDE 01 / 11</span>
+          <span class="mono">SLIDE 01 / 12</span>
         </footer>
       </section>
 
@@ -963,7 +963,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 02 / 11</span>
+          <span class="mono">SLIDE 02 / 12</span>
         </footer>
       </section>
 
@@ -1086,7 +1086,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 03 / 11</span>
+          <span class="mono">SLIDE 03 / 12</span>
         </footer>
       </section>
 
@@ -1250,7 +1250,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 04 / 11</span>
+          <span class="mono">SLIDE 04 / 12</span>
         </footer>
       </section>
 
@@ -1375,7 +1375,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 05 / 11</span>
+          <span class="mono">SLIDE 05 / 12</span>
         </footer>
       </section>
 
@@ -1560,7 +1560,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 06 / 11</span>
+          <span class="mono">SLIDE 06 / 12</span>
         </footer>
       </section>
 
@@ -1693,7 +1693,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 07 / 11</span>
+          <span class="mono">SLIDE 07 / 12</span>
         </footer>
       </section>
 
@@ -1837,7 +1837,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 08 / 11</span>
+          <span class="mono">SLIDE 08 / 12</span>
         </footer>
       </section>
 
@@ -1941,17 +1941,88 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 09 / 11</span>
+          <span class="mono">SLIDE 09 / 12</span>
         </footer>
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════ -->
-      <!-- SLIDE 10: APPLICANT BACKGROUND & DFIR EXPERIENCE                   -->
+      <!-- SLIDE 10: HOW WE TRAIN & CALIBRATE OUR AI MODELS                   -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
-      <section class="slide" data-slide="10" aria-label="Slide 10: Applicant Background and DFIR Experience">
+      <section class="slide" data-slide="10" aria-label="Slide 10: How We Train and Calibrate Our AI Models">
         <div class="slide-header">
           <div>
-            <div class="slide-kicker">09 · Applicant Profile &amp; Verified Experience</div>
+            <div class="slide-kicker">09 · Paper-Grounded Training Pipeline</div>
+            <h2 class="slide-title-text">How We Train &amp; Calibrate Our AI Models</h2>
+            <p class="slide-subtitle">Reproducible fine-tuning workflow in veritrace_df/training/train_from_papers.py grounded in our 73-PDF research archive.</p>
+          </div>
+          <div class="header-tag">Zero Neon · Institutional</div>
+        </div>
+
+        <div class="slide-body" style="gap:18px;">
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;">
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:16px 15px;">
+              <div style="font-size:10px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;">1 · Datasets</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;margin:5px 0 8px;">Real + Synthetic Corpora</div>
+              <div style="font-size:11.6px;line-height:1.45;color:#475569;"><strong>Visual:</strong> FF++, Celeb-DF, DFDC, GenImage, CommunityForensics<br/><strong>Audio:</strong> ASVspoof 19/21/24, WaveFake, MLAAD, FakeAVCeleb</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:16px 15px;">
+              <div style="font-size:10px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;">2 · Augmentation</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;margin:5px 0 8px;">SBI &amp; Social Robustness</div>
+              <div style="font-size:11.6px;line-height:1.45;color:#475569;">Self-Blended Images (<code>p=0.25</code>)<br/>JPEG re-encoding <code>q=35–92</code> (<code>p=0.45</code>)<br/>Gaussian blur (<code>p=0.20</code>) mimicking WhatsApp, Instagram &amp; YouTube</div>
+            </div>
+            <div style="background:#1e3a5f;color:#ffffff;border:1px solid #1e3a5f;border-radius:10px;padding:16px 15px;">
+              <div style="font-size:10px;font-weight:700;color:#eaf0f8;letter-spacing:0.06em;text-transform:uppercase;">3 · Fine-Tuning</div>
+              <div style="font-size:15px;font-weight:700;color:#ffffff;margin:5px 0 8px;">Loss &amp; Optimization</div>
+              <div style="font-size:11.6px;line-height:1.45;color:#eaf0f8;">Label smoothing (<code>0.05</code>)<br/>AdamW + cosine LR schedule<br/>Paired with runtime 2D FFT spectral physics &amp; frame checks</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:16px 15px;">
+              <div style="font-size:10px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;">4 · Calibration</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;margin:5px 0 8px;">Anti-FP &amp; ECE Gates</div>
+              <div style="font-size:11.6px;line-height:1.45;color:#475569;">Accuracy, Precision, Recall, F1<br/>Expected Calibration Error (ECE)<br/>Target: real-photo FP <strong>&lt; 5%</strong> on unseen generator holdouts</div>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:16px 15px;">
+              <div style="font-size:10px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;">5 · Export</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;margin:5px 0 8px;">FP32 ONNX &amp; R2</div>
+              <div style="font-size:11.6px;line-height:1.45;color:#475569;">FP32 ONNX (<code>opset 17</code>) for browser Transformers.js<br/>Or store weights in private Cloudflare R2 for GPU worker</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;flex:1;">
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="font-size:11.5px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;">Executable Training Command (Colab / Kaggle T4 GPU)</div>
+              <pre style="margin:0;background:#f1f3f6;border:1px solid #e2e6ec;border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.5;color:#0f172a;font-family:Consolas,monospace;white-space:pre-wrap;">python -m veritrace_df.training.train_from_papers \
+  --data-dir /content/dataset --image-size 224 --epochs 5 \
+  --batch-size 16 --sbi-prob 0.25 --jpeg-prob 0.45 \
+  --blur-prob 0.20 --label-smoothing 0.05 \
+  --export-onnx ./artifacts/venguard_vision_fp32.onnx</pre>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:12.6px;line-height:1.48;color:#334155;">
+              <div style="font-size:11.5px;font-weight:700;color:#1e3a5f;letter-spacing:0.06em;text-transform:uppercase;">Audio Track &amp; Release Gate Checklist</div>
+              <div>• <strong>Audio Fine-Tuning:</strong> ASVspoof 2019/2024 LA + WaveFake + regional Arabic/English &amp; Gulf-accent speech clips prior to ONNX export.</div>
+              <div>• <strong>Gate 1 — Cross-Dataset:</strong> Evaluate AUC/F1 on unseen generators (e.g., FLUX / Sora holdouts).</div>
+              <div>• <strong>Gate 2 — Real-Photo FP:</strong> Keep false-positive rate <strong>&lt; 5%</strong> after WhatsApp/Instagram JPEG compression.</div>
+              <div>• <strong>Gate 3 — Calibration:</strong> Maintain <strong>ECE &lt; 0.08</strong> before promoting checkpoints to live production.</div>
+            </div>
+          </div>
+
+          <div style="background:#eaf0f8;border-radius:8px;padding:10px 16px;font-size:12px;color:#1e3a5f;">
+            <strong>Honest Research Note:</strong> Research PDFs supply architectures, loss functions, and augmentation recipes — actual weight training requires labeled real + synthetic datasets executed on GPU hardware (not pre-trained inside PDFs).
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Venguard Jh Security · VeriTrace DF v3.4 · Created by Jaydip Hadiya</span>
+          <span class="mono">SLIDE 10 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SLIDE 11: APPLICANT BACKGROUND & DFIR EXPERIENCE                   -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="slide" data-slide="11" aria-label="Slide 11: Applicant Background and DFIR Experience">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">10 · Applicant Profile &amp; Verified Experience</div>
             <h2 class="slide-title-text">Jaydip Hadiya — DFIR &amp; Security Background</h2>
             <p class="slide-subtitle">Sourced directly from github.com/hadiya-jaydip · United Arab Emirates · GitHub member since July 2018.</p>
           </div>
@@ -2011,17 +2082,17 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Created by Jaydip Hadiya</span>
-          <span class="mono">SLIDE 10 / 11</span>
+          <span class="mono">SLIDE 10 / 12</span>
         </footer>
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════ -->
-      <!-- SLIDE 11: LINKS, RESPONSIBLE DISCLOSURE & CLOSING                  -->
+      <!-- SLIDE 12: LINKS, RESPONSIBLE DISCLOSURE & CLOSING                  -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
-      <section class="slide" data-slide="11" aria-label="Slide 11: Links, Responsible Disclosure and Closing">
+      <section class="slide" data-slide="12" aria-label="Slide 12: Links, Responsible Disclosure and Closing">
         <div class="slide-header">
           <div>
-            <div class="slide-kicker">10 · Submission Summary &amp; Disclosure</div>
+            <div class="slide-kicker">11 · Submission Summary &amp; Disclosure</div>
             <h2 class="slide-title-text">Links, Responsible Disclosure &amp; Closing</h2>
             <p class="slide-subtitle">Explore the live prototype, inspect the complete source code, and review our transparent scope and research-prototype disclosures.</p>
           </div>
@@ -2094,7 +2165,7 @@
 
         <footer class="slide-footer">
           <span>Venguard Jh Security · VeriTrace DF v3.4 · Dubai Police DeepfakeX Challenge</span>
-          <span class="mono">SLIDE 10 / 11</span>
+          <span class="mono">SLIDE 10 / 12</span>
         </footer>
       </section>
 
